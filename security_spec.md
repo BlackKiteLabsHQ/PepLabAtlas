@@ -4,7 +4,7 @@
 1. **Strict UID Ownership & Zero Enumeration**: Every user profile (`/users/{userId}`), checklist (`/users/{userId}/checklists/{dateId}`), and clinician brief (`/users/{userId}/briefs/{briefId}`) is strictly owned by `request.auth.uid == userId`. Collection-level listing of `/users` is permanently disabled (`allow list: if false`).
 2. **Master Gate Integrity**: Subcollections (`checklists`, `briefs`) verify parent `/users/{userId}` document existence on `get`, `create`, `update`, and `delete` (`exists(/databases/$(database)/documents/users/$(userId))`). List queries evaluate `resource.data.uid == request.auth.uid` without `get()`/`exists()` reads.
 3. **Immutable Provenance & Temporal Integrity**: `uid`, `createdAt`, and `dateKey` cannot be altered after creation. All `createdAt`, `updatedAt`, and `consentAcceptedAt` timestamps must match `request.time`.
-4. **Strict Key & Volumetric Boundaries**: Every create and update enforces exact `keys().hasAll(...)` + `keys().hasOnly(...)` and `affectedKeys().hasOnly(...)` allowlists, type validation, array length caps, and string `.size()` limits matching `firebase-blueprint.json`.
+4. **Strict Key & Volumetric Boundaries**: Every create and update enforces exact `keys().hasAll(...)` + `keys().hasOnly(...)` and `affectedKeys().hasOnly(...)` allowlists, type validation, array length caps, and string `.size()` limits matching `firestore-schema.json`.
 5. **Verified Identity**: All writes require `request.auth != null && request.auth.token.email_verified == true`.
 
 ## 2. The "Dirty Dozen" Attack Payloads (All Must Yield `PERMISSION_DENIED`)

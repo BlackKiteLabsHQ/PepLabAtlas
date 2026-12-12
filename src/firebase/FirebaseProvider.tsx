@@ -10,6 +10,7 @@ import {
   OperationType,
   auth,
   db,
+  firebaseConfigured,
   googleProvider,
   handleFirestoreError,
   testConnection,
@@ -48,10 +49,19 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!firebaseConfigured) {
+      setAuthReady(true);
+      setFirestoreConnected(false);
+      return;
+    }
     void testConnection().then((ok) => setFirestoreConnected(ok));
   }, []);
 
   useEffect(() => {
+    if (!firebaseConfigured) {
+      setAuthReady(true);
+      return;
+    }
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
@@ -74,7 +84,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   useEffect(() => {
-    if (!authReady || !user) return;
+    if (!firebaseConfigured || !authReady || !user) return;
     const uid = user.uid;
     const dateKey = getTodayDateKey();
 
@@ -123,6 +133,10 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const signInWithGoogle = async () => {
     setAuthError(null);
+    if (!firebaseConfigured) {
+      setAuthError('Firebase is not configured. Copy .env.example to .env.local and add your Firebase project settings.');
+      return;
+    }
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
@@ -132,12 +146,39 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const signOutUser = async () => {
     setAuthError(null);
+    if (!firebaseConfigured) return;
     try {
       await firebaseSignOut(auth);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Sign-out failed.');
     }
   };
+
+  if (!firebaseConfigured) {
+    return (
+      <div className="min-h-screen bg-slate-50 px-6 py-16 text-slate-900 dark:bg-[#07090E] dark:text-[#F1F5F9]">
+        <main className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-[#1E293B] dark:bg-[#101621]">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-700 dark:text-cyan-400">
+            PeptideLab Atlas · Deployment setup
+          </p>
+          <h1 className="mb-4 text-2xl font-semibold">Firebase configuration required</h1>
+          <p className="mb-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            This deployment has no Firebase project configured. Add your own Firebase web app settings to enable Google sign-in and cloud-synced data.
+          </p>
+          <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-slate-700 dark:text-slate-200">
+            <li>Create a Firebase project and register a Web app.</li>
+            <li>Enable Google as a sign-in provider in Firebase Authentication.</li>
+            <li>Create a Firestore database and deploy the repository's <code>firestore.rules</code>.</li>
+            <li>Copy <code>.env.example</code> to <code>.env.local</code> and enter your Firebase web app settings.</li>
+            <li>Restart the development server or rebuild the app.</li>
+          </ol>
+          <p className="mt-5 text-xs leading-5 text-slate-500 dark:text-slate-400">
+            Firebase configuration is public client-side configuration. Protect your data with Authentication, Firestore Security Rules, and authorized-domain restrictions; never place service-account credentials in this app.
+          </p>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <FirebaseContext.Provider
