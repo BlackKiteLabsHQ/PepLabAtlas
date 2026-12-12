@@ -1,13 +1,22 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Bookmark, Calculator, Check, Clock, Search, ShieldAlert, X } from 'lucide-react';
+import { ArrowRight, Bookmark, Calculator, Calendar, Check, Clock, Grid3X3, Search, ShieldAlert, X } from 'lucide-react';
 import { BODY_SYSTEM_META, PEPTIDE_COMPOUNDS } from '../data/peptides';
 import type { PeptideCompound } from '../types/peptide';
+import {
+  AFFINITY_TIER_META,
+  DEFAULT_MULTI_CRITERIA_FILTER,
+  SELECTIVITY_META,
+  filterAndSortCompounds,
+  getCompoundPharmacologyMeta,
+  type MultiCriteriaFilterState,
+} from '../utils/compoundFilterEngine';
 import {
   clearRecentDossierIds,
   loadRecentDossierIds,
   recordRecentDossierId,
   saveRecentDossierIds,
 } from '../utils/recentDossiers';
+import { MultiCriteriaFilterPanel } from './MultiCriteriaFilterPanel';
 import { PharmacologySection } from './PharmacologySection';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -19,6 +28,8 @@ interface CompoundExplorerProps {
   onInspectDossier: (compound: PeptideCompound) => void;
   onOpenIn3D: (compound: PeptideCompound) => void;
   onOpenCalculator?: (compound?: PeptideCompound) => void;
+  onOpenSynergyMatrix?: () => void;
+  onOpenCycleCalendar?: () => void;
   onToggleInteractionCompound: (compoundId: string) => void;
   onToggleSavedCompound: (compoundId: string) => void;
   onGoToInteractions: () => void;
@@ -35,13 +46,17 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
   onInspectDossier,
   onOpenIn3D,
   onOpenCalculator,
+  onOpenSynergyMatrix,
+  onOpenCycleCalendar,
   onToggleInteractionCompound,
   onToggleSavedCompound,
   onGoToInteractions,
 }) => {
   const [workspaceMode, setWorkspaceMode] = useState<ExplorerWorkspaceMode>('library');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filter, setFilter] = useState<RegulatoryFilter>('all');
+  const [filterState, setFilterState] = useState<MultiCriteriaFilterState>(
+    DEFAULT_MULTI_CRITERIA_FILTER
+  );
+  const [filtersExpanded, setFiltersExpanded] = useState(true);
   const [recentDossierIds, setRecentDossierIds] = useState<string[]>(() =>
     loadRecentDossierIds()
   );
@@ -75,21 +90,14 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
     [selectedCompoundId]
   );
 
-  const filtered = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return PEPTIDE_COMPOUNDS.filter((c) => {
-      if (filter === 'approved_rx' && c.regulatoryStatus !== 'approved_rx') return false;
-      if (filter === 'investigational' && c.regulatoryStatus !== 'investigational') return false;
-      if (filter === 'grade_a' && c.evidenceGrade !== 'A') return false;
-      if (!q) return true;
-      return (
-        c.name.toLowerCase().includes(q) ||
-        c.pharmacologicalClass.toLowerCase().includes(q) ||
-        c.aliases.some((a) => a.toLowerCase().includes(q)) ||
-        c.primaryReceptors.some((r) => r.toLowerCase().includes(q))
-      );
-    });
-  }, [searchQuery, filter]);
+  const filtered = useMemo(
+    () => filterAndSortCompounds(PEPTIDE_COMPOUNDS, filterState),
+    [filterState]
+  );
+
+  const handleResetFilters = () => {
+    setFilterState(DEFAULT_MULTI_CRITERIA_FILTER);
+  };
 
   return (
     <div className="space-y-8">
@@ -122,6 +130,26 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
               >
                 <Calculator className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
                 Reconstitution Calculator
+              </button>
+            )}
+            {onOpenSynergyMatrix && (
+              <button
+                type="button"
+                onClick={onOpenSynergyMatrix}
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-[#1E293B] bg-white dark:bg-[#0F141F] text-slate-900 dark:text-[#F1F5F9] hover:border-cyan-600 dark:hover:border-cyan-500/60 transition-colors whitespace-nowrap"
+              >
+                <Grid3X3 className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
+                Synergy Matrix
+              </button>
+            )}
+            {onOpenCycleCalendar && (
+              <button
+                type="button"
+                onClick={onOpenCycleCalendar}
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-[#1E293B] bg-white dark:bg-[#0F141F] text-slate-900 dark:text-[#F1F5F9] hover:border-cyan-600 dark:hover:border-cyan-500/60 transition-colors whitespace-nowrap"
+              >
+                <Calendar className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
+                Cycle Calendar
               </button>
             )}
             <PWAInstallButton />
@@ -214,15 +242,17 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
         />
       ) : (
         <>
-          {/* Search & Segmented Filters */}
+          {/* Search & Segmented Regulatory Filters */}
           <section className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="relative flex-1 max-w-md">
               <Search className="w-4 h-4 text-slate-500 dark:text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search compounds, receptors, or classes..."
+                value={filterState.searchQuery}
+                onChange={(e) =>
+                  setFilterState((prev) => ({ ...prev, searchQuery: e.target.value }))
+                }
+                placeholder="Search compounds, receptors, MoA, or Kd..."
                 aria-label="Search compounds"
                 className="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-white dark:bg-[#0F141F] border border-slate-300 dark:border-[#1E293B] text-slate-900 dark:text-[#F1F5F9] placeholder-slate-400 dark:placeholder-[#64748B] focus:outline-none focus:border-cyan-600 dark:focus:border-cyan-500"
               />
@@ -240,9 +270,11 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setFilter(tab.id)}
+                  onClick={() =>
+                    setFilterState((prev) => ({ ...prev, regulatoryFilter: tab.id }))
+                  }
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                    filter === tab.id
+                    filterState.regulatoryFilter === tab.id
                       ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                       : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
                   }`}
@@ -252,6 +284,17 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
               ))}
             </div>
           </section>
+
+          {/* Multi-Criteria Mechanism of Action & Receptor Affinity Filter Panel */}
+          <MultiCriteriaFilterPanel
+            compounds={PEPTIDE_COMPOUNDS}
+            filteredCount={filtered.length}
+            filterState={filterState}
+            isExpanded={filtersExpanded}
+            onToggleExpanded={() => setFiltersExpanded((prev) => !prev)}
+            onChangeFilter={setFilterState}
+            onResetFilters={handleResetFilters}
+          />
 
           {/* Recent Searches (Locally Persisted Previously Viewed Dossiers) */}
           <section
@@ -319,11 +362,18 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
 
           {/* Compound Grid (Single-Elevation Flat Cards, Zero-Pill Metadata) */}
       {filtered.length === 0 ? (
-        <div className="bg-slate-50 dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-10 text-center space-y-2">
+        <div className="bg-slate-50 dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-10 text-center space-y-3">
           <p className="text-sm font-medium text-slate-900 dark:text-[#F1F5F9]">No matching compounds found</p>
-          <p className="text-xs text-slate-600 dark:text-[#94A3B8]">
-            Try clearing your search term or switching the regulatory filter.
+          <p className="text-xs text-slate-600 dark:text-[#94A3B8] max-w-md mx-auto">
+            No cataloged peptides satisfy all currently selected mechanism of action, affinity tier, and receptor constraints.
           </p>
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-cyan-700 text-white hover:bg-cyan-800 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 transition-colors"
+          >
+            Reset All Filters
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -331,6 +381,9 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
             const isSelected = compound.id === selectedCompoundId;
             const inChecker = checkedCompoundIds.includes(compound.id);
             const isSaved = savedCompoundIds.includes(compound.id);
+            const pharmaMeta = getCompoundPharmacologyMeta(compound);
+            const affinityMeta = AFFINITY_TIER_META[pharmaMeta.affinityTier];
+            const selectivityMeta = SELECTIVITY_META[pharmaMeta.selectivity];
 
             return (
               <article
@@ -400,9 +453,20 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
                     {compound.plainLanguageOverview}
                   </p>
 
-                  <div className="text-xs text-slate-600 dark:text-[#94A3B8]">
-                    Receptors: {compound.primaryReceptors.join(' / ')} · Systems:{' '}
-                    {compound.targetSystems.map((s) => BODY_SYSTEM_META[s].label).join(', ')}
+                  {/* Mechanism & Receptor Affinity Telemetry Lines */}
+                  <div className="pt-2.5 border-t border-slate-100 dark:border-[#1E293B]/70 space-y-1 text-xs">
+                    <div className="text-slate-700 dark:text-[#CBD5E1]">
+                      <span className="text-slate-500 dark:text-[#64748B]">MoA:</span>{' '}
+                      {pharmaMeta.primaryMoaLabel}
+                    </div>
+                    <div className="font-mono-tabular text-cyan-800 dark:text-cyan-300">
+                      <span className="text-slate-500 dark:text-[#64748B]">Affinity:</span>{' '}
+                      {affinityMeta.label} ({affinityMeta.rangeLabel}) · {pharmaMeta.affinityBenchmarkLabel}
+                    </div>
+                    <div className="text-slate-600 dark:text-[#94A3B8]">
+                      Receptors: {compound.primaryReceptors.join(' / ')} · {selectivityMeta.label} · Systems:{' '}
+                      {compound.targetSystems.map((s) => BODY_SYSTEM_META[s].label).join(', ')}
+                    </div>
                   </div>
                 </div>
 

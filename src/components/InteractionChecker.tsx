@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ArrowRight, Check, RotateCcw, ShieldAlert } from 'lucide-react';
+import { ArrowRight, Check, Grid3X3, RotateCcw, ShieldAlert } from 'lucide-react';
 import {
   HEALTH_CONDITIONS,
   MEDICATION_CLASSES,
@@ -16,6 +16,7 @@ interface InteractionCheckerProps {
   onToggleMedication: (id: string) => void;
   onToggleCondition: (id: string) => void;
   onResetAll: () => void;
+  onOpenSynergyMatrix?: () => void;
   onPrepareBrief: () => void;
 }
 
@@ -58,6 +59,7 @@ export const InteractionChecker: React.FC<InteractionCheckerProps> = ({
   onToggleMedication,
   onToggleCondition,
   onResetAll,
+  onOpenSynergyMatrix,
   onPrepareBrief,
 }) => {
   const evaluation = useMemo(
@@ -85,6 +87,16 @@ export const InteractionChecker: React.FC<InteractionCheckerProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          {onOpenSynergyMatrix && (
+            <button
+              type="button"
+              onClick={onOpenSynergyMatrix}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#1E293B] bg-white dark:bg-[#0F141F] text-slate-900 dark:text-[#F1F5F9] hover:border-cyan-600 dark:hover:border-cyan-500/60 transition-colors whitespace-nowrap"
+            >
+              <Grid3X3 className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
+              Synergy &amp; PK Matrix
+            </button>
+          )}
           <button
             type="button"
             onClick={onResetAll}

@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Beaker,
   BookOpen,
+  Calendar,
   Check,
   Copy,
   FlaskConical,
@@ -28,6 +29,7 @@ import { ReconstitutionVisualizer } from './ReconstitutionVisualizer';
 interface ReconstitutionCalculatorProps {
   initialCompound?: PeptideCompound | null;
   onInspectDossier?: (compound: PeptideCompound) => void;
+  onOpenCycleCalendar?: () => void;
 }
 
 type DiluentTypeId = 'bac_water' | 'swfi' | 'normal_saline' | 'acetic_acid';
@@ -86,6 +88,7 @@ function loadSavedPresets(): SavedCalcPreset[] {
 export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> = ({
   initialCompound,
   onInspectDossier,
+  onOpenCycleCalendar,
 }) => {
   const [selectedCompoundId, setSelectedCompoundId] = useState<string>(
     () => initialCompound?.id ?? PEPTIDE_COMPOUNDS[0]?.id ?? 'custom'
@@ -292,6 +295,16 @@ export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> =
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {onOpenCycleCalendar && (
+            <button
+              type="button"
+              onClick={onOpenCycleCalendar}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#1E293B] bg-white dark:bg-[#0F141F] text-slate-700 dark:text-[#CBD5E1] hover:border-cyan-600 dark:hover:border-cyan-500/60 transition-colors whitespace-nowrap"
+            >
+              <Calendar className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
+              Cycle Calendar
+            </button>
+          )}
           <button
             type="button"
             onClick={handleReset}

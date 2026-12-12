@@ -3,12 +3,14 @@ import { LogOut, X } from 'lucide-react';
 import { ClinicianBriefView } from './components/ClinicianBriefView';
 import { CompoundDossier } from './components/CompoundDossier';
 import { CompoundExplorer } from './components/CompoundExplorer';
+import { CycleCalendarWorkspace } from './components/CycleCalendarWorkspace';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { InteractionChecker } from './components/InteractionChecker';
 import { LabWorkspace } from './components/LabWorkspace';
 import { NutritionWorkspace } from './components/NutritionWorkspace';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ReconstitutionCalculator } from './components/ReconstitutionCalculator';
+import { SynergyMatrixWorkspace } from './components/SynergyMatrixWorkspace';
 import { TopBar, type AppView } from './components/TopBar';
 import { PEPTIDE_COMPOUNDS } from './data/peptides';
 import { FirebaseProvider, useFirebase } from './firebase/FirebaseProvider';
@@ -156,6 +158,8 @@ function AppShell() {
               setActiveView('lab');
             }}
             onOpenCalculator={handleOpenCalculator}
+            onOpenSynergyMatrix={() => setActiveView('synergy')}
+            onOpenCycleCalendar={() => setActiveView('cycles')}
             onToggleInteractionCompound={(id) => toggleItem(id, setCheckedCompoundIds)}
             onToggleSavedCompound={handleToggleSavedCompound}
             onGoToInteractions={() => setActiveView('interactions')}
@@ -170,6 +174,22 @@ function AppShell() {
           <ReconstitutionCalculator
             initialCompound={calculatorCompound}
             onInspectDossier={handleOpenDossier}
+            onOpenCycleCalendar={() => setActiveView('cycles')}
+          />
+        ) : activeView === 'synergy' ? (
+          <SynergyMatrixWorkspace
+            selectedCompoundIds={checkedCompoundIds}
+            onSetSelectedCompoundIds={setCheckedCompoundIds}
+            onInspectDossier={handleOpenDossier}
+            onGoToInteractions={() => setActiveView('interactions')}
+            onOpenCycleCalendar={() => setActiveView('cycles')}
+            onPrepareBrief={() => setActiveView('brief')}
+          />
+        ) : activeView === 'cycles' ? (
+          <CycleCalendarWorkspace
+            activeCompoundIds={checkedCompoundIds}
+            onInspectDossier={handleOpenDossier}
+            onOpenCalculator={handleOpenCalculator}
           />
         ) : activeView === 'interactions' ? (
           <InteractionChecker
@@ -184,6 +204,7 @@ function AppShell() {
               setCheckedMedicationIds([]);
               setCheckedConditionIds([]);
             }}
+            onOpenSynergyMatrix={() => setActiveView('synergy')}
             onPrepareBrief={() => setActiveView('brief')}
           />
         ) : activeView === 'nutrition' ? (

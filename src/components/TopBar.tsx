@@ -2,7 +2,7 @@ import React from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 
-export type AppView = 'explorer' | 'lab' | 'calculator' | 'interactions' | 'nutrition' | 'brief';
+export type AppView = 'explorer' | 'lab' | 'calculator' | 'synergy' | 'cycles' | 'interactions' | 'nutrition' | 'brief';
 
 interface TopBarProps {
   activeView: AppView;
@@ -15,6 +15,8 @@ const NAV_ITEMS: { id: AppView; label: string }[] = [
   { id: 'explorer', label: 'Explorer' },
   { id: 'lab', label: '3D Lab' },
   { id: 'calculator', label: 'Calculator' },
+  { id: 'synergy', label: 'Synergy' },
+  { id: 'cycles', label: 'Cycles' },
   { id: 'interactions', label: 'Interactions' },
   { id: 'nutrition', label: 'Nutrition' },
   { id: 'brief', label: 'Clinician Brief' },
@@ -90,10 +92,10 @@ export const TopBar: React.FC<TopBarProps> = ({
           </div>
         </div>
 
-        {/* Zone 2: 5 concise single-line text navigation links */}
+        {/* Zone 2: Concise single-line text navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="flex items-center gap-5 sm:gap-6 overflow-x-auto no-scrollbar border-t border-slate-200 dark:border-[#1E293B] lg:border-t-0 py-2 lg:py-0 lg:order-2"
+          className="flex items-center gap-3 xl:gap-5 overflow-x-auto no-scrollbar border-t border-slate-200 dark:border-[#1E293B] lg:border-t-0 py-2 lg:py-0 lg:order-2"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeView === item.id;
@@ -102,7 +104,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`py-1 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 border-b-2 focus-visible:outline-2 focus-visible:outline-cyan-600 ${
+                className={`py-1 text-xs xl:text-sm font-medium transition-colors whitespace-nowrap shrink-0 border-b-2 focus-visible:outline-2 focus-visible:outline-cyan-600 ${
                   isActive
                     ? 'text-cyan-700 border-cyan-700 dark:text-cyan-400 dark:border-cyan-400'
                     : 'text-slate-600 border-transparent hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
