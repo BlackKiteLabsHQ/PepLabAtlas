@@ -4,6 +4,8 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -20,7 +22,7 @@ import type {
   UserProfileDoc,
 } from '../types/peptide';
 
-export const CONSENT_VERSION = '2026-11-v1';
+export const CONSENT_VERSION = '2026-12-v1';
 
 const VALID_GOALS: ResearchGoal[] = [
   'metabolic_health',
@@ -93,10 +95,10 @@ export async function ensureUserProfile(
       hydrationTargetLiters: 2.5,
       selectedConditions: [] as string[],
       selectedMedications: [] as string[],
-      savedCompoundIds: ['semaglutide'] as string[],
-      consentAccepted: true,
+      savedCompoundIds: [] as string[],
+      consentAccepted: false,
       consentVersion: CONSENT_VERSION,
-      consentAcceptedAt: serverTimestamp(),
+      consentAcceptedAt: null,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
@@ -105,6 +107,20 @@ export async function ensureUserProfile(
     return (createdSnap.data() as UserProfileDoc) ?? (payload as UserProfileDoc);
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, path);
+  }
+}
+
+export async function acceptEducationalConsent(uid: string): Promise<void> {
+  const path = 'users/' + uid;
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      consentAccepted: true,
+      consentVersion: CONSENT_VERSION,
+      consentAcceptedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, path);
   }
 }
 
@@ -257,17 +273,26 @@ export async function exportUserAccountData(uid: string): Promise<{
 }
 
 export async function deleteAllUserAccountData(uid: string): Promise<void> {
+  const path = 'users/' + uid;
   try {
-    const checklistsSnap = await getDocs(collection(db, 'users', uid, 'checklists'));
-    const briefsSnap = await getDocs(collection(db, 'users', uid, 'briefs'));
+    // Keep the parent profile until all child documents are removed because
+    // Firestore Rules require it to exist for subcollection deletion.
+    for (const childCollection of ['checklists', 'briefs'] as const) {
+      const childRef = collection(db, 'users', uid, childCollection);
+      while (true) {
+        const page = await getDocs(query(childRef, limit(450)));
+        if (page.empty) break;
 
-    const batch = writeBatch(db);
-    checklistsSnap.docs.forEach((d) => batch.delete(d.ref));
-    briefsSnap.docs.forEach((d) => batch.delete(d.ref));
-    await batch.commit();
+        const batch = writeBatch(db);
+        page.docs.forEach((document) => batch.delete(document.ref));
+        await batch.commit();
+
+        if (page.size < 450) break;
+      }
+    }
 
     await deleteDoc(doc(db, 'users', uid));
   } catch (err) {
-    handleFirestoreError(err, OperationType.DELETE, `users/${uid}`);
+    handleFirestoreError(err, OperationType.DELETE, path);
   }
 }

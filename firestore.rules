@@ -30,8 +30,48 @@ service cloud.firestore {
       return resource.data;
     }
 
-    function isBoundedStringArray(arr, maxLen) {
-      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 64));
+    function hasCurrentConsent(userId) {
+      let profilePath = /databases/$(database)/documents/users/$(userId);
+      return exists(profilePath)
+        && get(profilePath).data.consentAccepted == true
+        && get(profilePath).data.consentVersion == '2026-12-v1';
+    }
+
+    // Use the application's finite ID catalogues rather than per-index loops.
+    // hasOnly rejects non-string values and unknown IDs while keeping rule
+    // evaluation comfortably below Firestore's expression budget.
+    function isValidConditionArray(arr) {
+      return arr is list && arr.size() <= 10 && arr.hasOnly([
+        'pregnancy_lactation', 'mtc_men2', 'pancreatitis_history',
+        'gastroparesis', 'active_malignancy', 'uncontrolled_hypertension',
+        'renal_impairment'
+      ]);
+    }
+
+    function isValidMedicationArray(arr) {
+      return arr is list && arr.size() <= 10 && arr.hasOnly([
+        'insulin_sulfonylurea', 'oral_narrow_index', 'antihypertensives',
+        'anticoagulants_nsaid', 'corticosteroids'
+      ]);
+    }
+
+    function isValidCompoundArray(arr) {
+      return arr is list && arr.size() <= 12 && arr.hasOnly([
+        'semaglutide', 'tirzepatide', 'liraglutide', 'tesamorelin',
+        'bremelanotide', 'bpc157', 'tb500', 'cjc1295', 'dulaglutide',
+        'retatrutide', 'cagrilintide', 'sermorelin', 'ipamorelin',
+        'aod9604', 'ghk_cu', 'mots_c', 'thymosin_alpha_1', 'll37',
+        'kpv', 'selank', 'semax', 'epitalon', 'dsip', 'oxytocin',
+        'kisspeptin', 'gonadorelin', 'desmopressin', 'octreotide',
+        'teriparatide'
+      ]);
+    }
+
+    function isValidChecklistItemArray(arr) {
+      return arr is list && arr.size() <= 24 && arr.hasOnly([
+        'morning_electrolytes', 'distributed_protein', 'soluble_fiber_pace',
+        'low_grease_prep', 'evening_gi_rest', 'resistance_movement'
+      ]);
     }
 
     function isValidUserProfileData(data, userId) {
@@ -76,12 +116,13 @@ service cloud.firestore {
         && data.giSensitivity is string && data.giSensitivity.size() <= 16 && data.giSensitivity in ['low', 'moderate', 'high']
         && (data.proteinTargetGrams is int || data.proteinTargetGrams is float) && data.proteinTargetGrams >= 30 && data.proteinTargetGrams <= 350
         && (data.hydrationTargetLiters is int || data.hydrationTargetLiters is float) && data.hydrationTargetLiters >= 1.0 && data.hydrationTargetLiters <= 6.0
-        && isBoundedStringArray(data.selectedConditions, 10)
-        && isBoundedStringArray(data.selectedMedications, 10)
-        && isBoundedStringArray(data.savedCompoundIds, 12)
+        && isValidConditionArray(data.selectedConditions)
+        && isValidMedicationArray(data.selectedMedications)
+        && isValidCompoundArray(data.savedCompoundIds)
         && data.consentAccepted is bool
         && data.consentVersion is string && data.consentVersion.size() >= 1 && data.consentVersion.size() <= 32 && data.consentVersion.matches('^[a-zA-Z0-9_\\-]+$')
-        && data.consentAcceptedAt is timestamp
+        && ((data.consentAccepted == true && data.consentAcceptedAt is timestamp)
+          || (data.consentAccepted == false && data.consentAcceptedAt == null))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -111,7 +152,7 @@ service cloud.firestore {
         ])
         && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == request.auth.uid && data.uid == userId
         && data.dateKey is string && data.dateKey.size() == 10 && data.dateKey == dateId && isValidDateKey(data.dateKey)
-        && isBoundedStringArray(data.completedItemIds, 24)
+        && isValidChecklistItemArray(data.completedItemIds)
         && (data.hydrationLitersLogged is int || data.hydrationLitersLogged is float) && data.hydrationLitersLogged >= 0 && data.hydrationLitersLogged <= 8
         && (data.proteinGramsLogged is int || data.proteinGramsLogged is float) && data.proteinGramsLogged >= 0 && data.proteinGramsLogged <= 400
         && (data.giComfortScore is int || data.giComfortScore is float) && data.giComfortScore >= 1 && data.giComfortScore <= 5
@@ -147,9 +188,9 @@ service cloud.firestore {
         ])
         && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == request.auth.uid && data.uid == userId
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
-        && isBoundedStringArray(data.compoundIds, 12)
-        && isBoundedStringArray(data.medicationClasses, 10)
-        && isBoundedStringArray(data.conditions, 10)
+        && isValidCompoundArray(data.compoundIds)
+        && isValidMedicationArray(data.medicationClasses)
+        && isValidConditionArray(data.conditions)
         && data.highestRiskLevel is string && data.highestRiskLevel.size() <= 24 && data.highestRiskLevel in ['none', 'monitor', 'moderate', 'major', 'contraindicated']
         && data.customQuestions is string && data.customQuestions.size() <= 1500
         && data.nutritionNotes is string && data.nutritionNotes.size() <= 800
@@ -167,7 +208,8 @@ service cloud.firestore {
         && isValidUserProfileData(incoming(), userId)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
-        && incoming().consentAcceptedAt == request.time;
+        && incoming().consentAccepted == false
+        && incoming().consentAcceptedAt == null;
 
       allow update: if isVerifiedUser()
         && isValidId(userId)
@@ -181,13 +223,17 @@ service cloud.firestore {
             'displayName', 'researchGoal', 'dietaryPattern', 'giSensitivity',
             'proteinTargetGrams', 'hydrationTargetLiters', 'selectedConditions',
             'selectedMedications', 'savedCompoundIds', 'updatedAt'
-          ]) && incoming().consentAccepted == existing().consentAccepted
+          ]) && existing().consentAccepted == true
+             && existing().consentVersion == '2026-12-v1'
+             && incoming().consentAccepted == existing().consentAccepted
              && incoming().consentVersion == existing().consentVersion
              && incoming().consentAcceptedAt == existing().consentAcceptedAt)
           ||
           (incoming().diff(existing()).affectedKeys().hasOnly([
             'consentAccepted', 'consentVersion', 'consentAcceptedAt', 'updatedAt'
-          ]) && incoming().consentAcceptedAt == request.time)
+          ]) && incoming().consentAccepted == true
+             && incoming().consentVersion == '2026-12-v1'
+             && incoming().consentAcceptedAt == request.time)
         );
 
       allow delete: if isVerifiedUser() && isValidId(userId) && request.auth.uid == userId;
@@ -202,7 +248,7 @@ service cloud.firestore {
         allow list: if isSignedIn()
           && isValidId(userId)
           && request.auth.uid == userId
-          && resource.data.uid == request.auth.uid;
+          && exists(/databases/$(database)/documents/users/$(userId));
 
         allow create: if isVerifiedUser()
           && isValidId(userId)
@@ -211,7 +257,7 @@ service cloud.firestore {
           && isValidChecklistData(incoming(), userId, dateId)
           && incoming().createdAt == request.time
           && incoming().updatedAt == request.time
-          && exists(/databases/$(database)/documents/users/$(userId));
+          && hasCurrentConsent(userId);
 
         allow update: if isVerifiedUser()
           && isValidId(userId)
@@ -230,7 +276,7 @@ service cloud.firestore {
             'notes',
             'updatedAt'
           ])
-          && exists(/databases/$(database)/documents/users/$(userId));
+          && hasCurrentConsent(userId);
 
         allow delete: if isVerifiedUser()
           && isValidId(userId)
@@ -249,7 +295,7 @@ service cloud.firestore {
         allow list: if isSignedIn()
           && isValidId(userId)
           && request.auth.uid == userId
-          && resource.data.uid == request.auth.uid;
+          && exists(/databases/$(database)/documents/users/$(userId));
 
         allow create: if isVerifiedUser()
           && isValidId(userId)
@@ -258,7 +304,7 @@ service cloud.firestore {
           && isValidBriefData(incoming(), userId)
           && incoming().createdAt == request.time
           && incoming().updatedAt == request.time
-          && exists(/databases/$(database)/documents/users/$(userId));
+          && hasCurrentConsent(userId);
 
         allow update: if isVerifiedUser()
           && isValidId(userId)
@@ -278,7 +324,7 @@ service cloud.firestore {
             'nutritionNotes',
             'updatedAt'
           ])
-          && exists(/databases/$(database)/documents/users/$(userId));
+          && hasCurrentConsent(userId);
 
         allow delete: if isVerifiedUser()
           && isValidId(userId)

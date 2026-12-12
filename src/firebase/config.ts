@@ -80,10 +80,13 @@ export async function testConnection(): Promise<boolean> {
     await getDocFromServer(doc(db, 'test', 'connection'));
     return true;
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration: client is offline.');
-      return false;
+    // Permission denied is expected for this deliberately unlisted test path;
+    // it proves the Firestore endpoint is reachable.
+    if (typeof error === 'object' && error !== null && 'code' in error) {
+      const code = (error as { code?: unknown }).code;
+      return code === 'permission-denied' || code === 'unauthenticated';
     }
-    return true;
+    console.error('Unable to verify Firestore connectivity.', error);
+    return false;
   }
 }

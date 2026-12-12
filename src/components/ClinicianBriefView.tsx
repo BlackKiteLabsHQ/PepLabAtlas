@@ -40,6 +40,7 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
   const [nutritionNotes, setNutritionNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [deletingAll, setDeletingAll] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const evaluation = useMemo(
@@ -210,10 +211,19 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
   };
 
   const handleDeleteAllData = async () => {
-    if (!user) return;
-    await deleteAllUserAccountData(user.uid);
-    await signOutUser();
-    setConfirmDeleteAll(false);
+    if (!user || deletingAll) return;
+    setDeletingAll(true);
+    setFeedback(null);
+    try {
+      await deleteAllUserAccountData(user.uid);
+      await signOutUser();
+      setConfirmDeleteAll(false);
+      setFeedback('Your cloud account data was deleted.');
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : 'Account data deletion failed. No successful deletion is being reported.');
+    } finally {
+      setDeletingAll(false);
+    }
   };
 
   const riskBadgeClass =
@@ -694,10 +704,11 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
                     <div className="flex gap-2">
                       <button
                         type="button"
+                        disabled={deletingAll}
                         onClick={() => void handleDeleteAllData()}
                         className="flex-1 py-1.5 text-xs font-medium rounded bg-rose-600 text-white hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400"
                       >
-                        Confirm Delete
+                        {deletingAll ? 'Deleting…' : 'Confirm Delete'}
                       </button>
                       <button
                         type="button"
