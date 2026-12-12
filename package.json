@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test:rules": "bunx firebase-tools@15.39.0 emulators:exec --only firestore --project demo-peptidelab-atlas \"bun test tests/firestore.rules.test.ts\""
+    "test:rules": "JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 PATH=/usr/lib/jvm/java-25-openjdk-amd64/bin:$PATH bunx --package firebase-tools@15.39.0 firebase emulators:exec --only firestore --project demo-peptidelab-atlas \"bun test tests/firestore.rules.test.ts\""
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",

@@ -1,22 +1,70 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { LogOut, X } from 'lucide-react';
-import { ClinicianBriefView } from './components/ClinicianBriefView';
-import { CompoundDossier } from './components/CompoundDossier';
-import { CompoundExplorer } from './components/CompoundExplorer';
-import { CycleCalendarWorkspace } from './components/CycleCalendarWorkspace';
+
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { InteractionChecker } from './components/InteractionChecker';
-import { LabWorkspace } from './components/LabWorkspace';
-import { NutritionWorkspace } from './components/NutritionWorkspace';
+
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { ReconstitutionCalculator } from './components/ReconstitutionCalculator';
-import { SynergyMatrixWorkspace } from './components/SynergyMatrixWorkspace';
+
 import { TopBar, type AppView } from './components/TopBar';
 import { PEPTIDE_COMPOUNDS } from './data/peptides';
 import { FirebaseProvider, useFirebase } from './firebase/FirebaseProvider';
 import { updateUserProfileFields } from './firebase/userService';
 import type { PeptideCompound } from './types/peptide';
 import { recordRecentDossierId } from './utils/recentDossiers';
+
+const ClinicianBriefView = lazy(() =>
+  import('./components/ClinicianBriefView').then(({ClinicianBriefView}) => ({
+    default: ClinicianBriefView,
+  }))
+);
+
+const CompoundDossier = lazy(() =>
+  import('./components/CompoundDossier').then(({CompoundDossier}) => ({
+    default: CompoundDossier,
+  }))
+);
+
+const CompoundExplorer = lazy(() =>
+  import('./components/CompoundExplorer').then(({CompoundExplorer}) => ({
+    default: CompoundExplorer,
+  }))
+);
+
+const CycleCalendarWorkspace = lazy(() =>
+  import('./components/CycleCalendarWorkspace').then(({CycleCalendarWorkspace}) => ({
+    default: CycleCalendarWorkspace,
+  }))
+);
+
+const InteractionChecker = lazy(() =>
+  import('./components/InteractionChecker').then(({InteractionChecker}) => ({
+    default: InteractionChecker,
+  }))
+);
+
+const LabWorkspace = lazy(() =>
+  import('./components/LabWorkspace').then(({LabWorkspace}) => ({
+    default: LabWorkspace,
+  }))
+);
+
+const NutritionWorkspace = lazy(() =>
+  import('./components/NutritionWorkspace').then(({NutritionWorkspace}) => ({
+    default: NutritionWorkspace,
+  }))
+);
+
+const ReconstitutionCalculator = lazy(() =>
+  import('./components/ReconstitutionCalculator').then(({ReconstitutionCalculator}) => ({
+    default: ReconstitutionCalculator,
+  }))
+);
+
+const SynergyMatrixWorkspace = lazy(() =>
+  import('./components/SynergyMatrixWorkspace').then(({SynergyMatrixWorkspace}) => ({
+    default: SynergyMatrixWorkspace,
+  }))
+);
 
 function AppShell() {
   const { user, profile, authError, signInWithGoogle, signOutUser, clearAuthError } =
@@ -129,7 +177,17 @@ function AppShell() {
       )}
 
       <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {dossierCompound ? (
+        <Suspense
+          fallback={
+            <div
+              className="min-h-[40vh] flex items-center justify-center text-sm text-slate-500"
+              role="status"
+            >
+              Loading workspace…
+            </div>
+          }
+        >
+          {dossierCompound ? (
           <CompoundDossier
             compound={dossierCompound}
             inSafetyCheck={checkedCompoundIds.includes(dossierCompound.id)}
@@ -220,7 +278,8 @@ function AppShell() {
             selectedMedicationIds={checkedMedicationIds}
             selectedConditionIds={checkedConditionIds}
           />
-        )}
+          )}
+        </Suspense>
       </main>
 
       <footer className="no-print border-t border-slate-200 dark:border-[#1E293B] py-6 px-4 sm:px-6">

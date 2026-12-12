@@ -100,8 +100,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -111,7 +111,25 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
+      },
+    },
+    build: {
+      // Keep heavy libraries out of the initial application entry and share
+      // them across the lazy-loaded workspaces that need them.
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {name: 'three-vendor', test: /node_modules[\/]three[\/]/, maxSize: 350_000},
+              {name: 'firebase-auth-vendor', test: /node_modules[\/]@firebase[\/]auth[\/]/, maxSize: 350_000},
+              {name: 'firebase-firestore-vendor', test: /node_modules[\/]@firebase[\/]firestore[\/]/, maxSize: 350_000},
+              {name: 'firebase-vendor', test: /node_modules[\/](?:firebase|@firebase)[\/]/, maxSize: 350_000},
+              {name: 'charts-vendor', test: /node_modules[\/](?:recharts|d3-[^/]+)[\/]/, maxSize: 350_000},
+              {name: 'react-vendor', test: /node_modules[\/](?:react|react-dom|scheduler)[\/]/},
+            ],
+          },
+        },
       },
     },
     server: {
