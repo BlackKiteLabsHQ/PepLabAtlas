@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Peptidelab Atlas — Peptide Science, Nutrition &amp; Safety Guidance</title>
+    <meta
+      name="description"
+      content="Evidence-grounded peptide science, supportive nutrition guidance, interactive 3D molecular and body-system explorer, and deterministic interaction screening."
+    />
+    <meta property="og:title" content="Peptidelab Atlas — Peptide Science, Nutrition &amp; Safety Guidance" />
+    <meta
+      property="og:description"
+      content="Evidence-grounded peptide science, supportive nutrition guidance, interactive 3D molecular and body-system explorer, and deterministic interaction screening."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#07090E" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Peptidelab" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('peptidelab_theme_v1');
+          var isLight = saved === 'light';
+          var root = document.documentElement;
+          if (isLight) {
+            root.classList.remove('dark');
+            root.dataset.theme = 'light';
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#FFFFFF');
+          } else {
+            root.classList.add('dark');
+            root.dataset.theme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-white text-slate-900 dark:bg-[#07090E] dark:text-[#F1F5F9] antialiased selection:bg-cyan-500/20 selection:text-cyan-950 dark:selection:bg-cyan-500/30 dark:selection:text-cyan-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

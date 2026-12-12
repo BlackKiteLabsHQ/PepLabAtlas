@@ -1,0 +1,144 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --background: #ffffff;
+    --surface: #f8fafc;
+    --surface-elevated: #f1f5f9;
+    --border: #cbd5e1;
+    --text-primary: #0f172a;
+    --text-muted: #475569;
+    --primary: #0e7490;
+    color-scheme: light;
+  }
+
+  html.dark {
+    --background: #07090e;
+    --surface: #0f141f;
+    --surface-elevated: #151c2c;
+    --border: #1e293b;
+    --text-primary: #f1f5f9;
+    --text-muted: #94a3b8;
+    --primary: #06b6d4;
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--background);
+    color: var(--text-primary);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    text-wrap: balance;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 16mm 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+    font-size: 10pt;
+    line-height: 1.45;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-grid-single {
+    display: block !important;
+  }
+
+  .print-surface {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .print-surface h1,
+  .print-surface h2,
+  .print-surface h3,
+  .print-surface strong,
+  .print-ink-primary {
+    color: #0f172a !important;
+  }
+
+  .print-ink-secondary {
+    color: #334155 !important;
+  }
+
+  .print-ink-muted {
+    color: #475569 !important;
+  }
+
+  .print-section-label {
+    color: #0e7490 !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .print-border {
+    border-color: #cbd5e1 !important;
+  }
+
+  .print-card {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-redflag {
+    background: #fff1f2 !important;
+    border-color: #fda4af !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-redflag-title,
+  .print-severity-high {
+    color: #9f1239 !important;
+  }
+
+  .print-severity-moderate {
+    color: #92400e !important;
+  }
+
+  .print-severity-low {
+    color: #065f46 !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-surface h2,
+  .print-surface h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}

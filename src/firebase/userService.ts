@@ -1,0 +1,273 @@
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore';
+import { OperationType, db, handleFirestoreError } from './config';
+import type {
+  ChecklistEntryDoc,
+  ClinicianBriefDoc,
+  DietaryPattern,
+  GiSensitivity,
+  ResearchGoal,
+  RiskSeverity,
+  UserProfileDoc,
+} from '../types/peptide';
+
+export const CONSENT_VERSION = '2026-11-v1';
+
+const VALID_GOALS: ResearchGoal[] = [
+  'metabolic_health',
+  'tissue_recovery',
+  'longevity_science',
+  'clinician_prep',
+];
+
+const VALID_DIETS: DietaryPattern[] = [
+  'balanced_whole_foods',
+  'high_protein',
+  'plant_forward',
+  'mediterranean',
+  'gi_gentle',
+];
+
+const VALID_SENSITIVITY: GiSensitivity[] = ['low', 'moderate', 'high'];
+
+function clampString(val: string, maxLen: number, fallback = ''): string {
+  const trimmed = (val || '').trim();
+  if (!trimmed) return fallback;
+  return trimmed.slice(0, maxLen);
+}
+
+function sanitizeStringArray(arr: string[], maxItems: number): string[] {
+  const clean: string[] = [];
+  const seen = new Set<string>();
+  for (const item of arr) {
+    const s = String(item).trim().slice(0, 64);
+    if (s && !seen.has(s)) {
+      seen.add(s);
+      clean.push(s);
+      if (clean.length >= maxItems) break;
+    }
+  }
+  return clean;
+}
+
+function clampNumber(val: number, min: number, max: number): number {
+  if (!Number.isFinite(val)) return min;
+  return Math.min(max, Math.max(min, val));
+}
+
+export function getTodayDateKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export async function ensureUserProfile(
+  uid: string,
+  fallbackDisplayName: string
+): Promise<UserProfileDoc> {
+  const path = `users/${uid}`;
+  const ref = doc(db, 'users', uid);
+  try {
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      return snap.data() as UserProfileDoc;
+    }
+    const payload = {
+      uid,
+      displayName: clampString(fallbackDisplayName, 80, 'Researcher'),
+      researchGoal: 'clinician_prep' as ResearchGoal,
+      dietaryPattern: 'balanced_whole_foods' as DietaryPattern,
+      giSensitivity: 'low' as GiSensitivity,
+      proteinTargetGrams: 110,
+      hydrationTargetLiters: 2.5,
+      selectedConditions: [] as string[],
+      selectedMedications: [] as string[],
+      savedCompoundIds: ['semaglutide'] as string[],
+      consentAccepted: true,
+      consentVersion: CONSENT_VERSION,
+      consentAcceptedAt: serverTimestamp(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    await setDoc(ref, payload);
+    const createdSnap = await getDoc(ref);
+    return (createdSnap.data() as UserProfileDoc) ?? (payload as UserProfileDoc);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, path);
+  }
+}
+
+export async function updateUserProfileFields(
+  uid: string,
+  updates: {
+    displayName: string;
+    researchGoal: ResearchGoal;
+    dietaryPattern: DietaryPattern;
+    giSensitivity: GiSensitivity;
+    proteinTargetGrams: number;
+    hydrationTargetLiters: number;
+    selectedConditions: string[];
+    selectedMedications: string[];
+    savedCompoundIds: string[];
+  }
+): Promise<void> {
+  const path = `users/${uid}`;
+  const ref = doc(db, 'users', uid);
+  const safeGoal = VALID_GOALS.includes(updates.researchGoal)
+    ? updates.researchGoal
+    : 'clinician_prep';
+  const safeDiet = VALID_DIETS.includes(updates.dietaryPattern)
+    ? updates.dietaryPattern
+    : 'balanced_whole_foods';
+  const safeSens = VALID_SENSITIVITY.includes(updates.giSensitivity)
+    ? updates.giSensitivity
+    : 'low';
+
+  try {
+    await updateDoc(ref, {
+      displayName: clampString(updates.displayName, 80, 'Researcher'),
+      researchGoal: safeGoal,
+      dietaryPattern: safeDiet,
+      giSensitivity: safeSens,
+      proteinTargetGrams: Math.round(clampNumber(updates.proteinTargetGrams, 30, 350)),
+      hydrationTargetLiters: Number(clampNumber(updates.hydrationTargetLiters, 1.0, 6.0).toFixed(1)),
+      selectedConditions: sanitizeStringArray(updates.selectedConditions, 10),
+      selectedMedications: sanitizeStringArray(updates.selectedMedications, 10),
+      savedCompoundIds: sanitizeStringArray(updates.savedCompoundIds, 12),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, path);
+  }
+}
+
+export async function saveDailyChecklist(
+  uid: string,
+  dateKey: string,
+  entry: {
+    completedItemIds: string[];
+    hydrationLitersLogged: number;
+    proteinGramsLogged: number;
+    giComfortScore: number;
+    notes: string;
+  }
+): Promise<void> {
+  const path = `users/${uid}/checklists/${dateKey}`;
+  const ref = doc(db, 'users', uid, 'checklists', dateKey);
+  try {
+    const existingSnap = await getDoc(ref);
+    const sanitized = {
+      completedItemIds: sanitizeStringArray(entry.completedItemIds, 24),
+      hydrationLitersLogged: Number(clampNumber(entry.hydrationLitersLogged, 0, 8).toFixed(2)),
+      proteinGramsLogged: Math.round(clampNumber(entry.proteinGramsLogged, 0, 400)),
+      giComfortScore: Math.round(clampNumber(entry.giComfortScore, 1, 5)),
+      notes: (entry.notes || '').slice(0, 500),
+      updatedAt: serverTimestamp(),
+    };
+    if (existingSnap.exists()) {
+      await updateDoc(ref, sanitized);
+    } else {
+      await setDoc(ref, {
+        uid,
+        dateKey,
+        ...sanitized,
+        createdAt: serverTimestamp(),
+      });
+    }
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, path);
+  }
+}
+
+export async function createClinicianBrief(
+  uid: string,
+  brief: {
+    title: string;
+    compoundIds: string[];
+    medicationClasses: string[];
+    conditions: string[];
+    highestRiskLevel: RiskSeverity;
+    customQuestions: string;
+    nutritionNotes: string;
+  }
+): Promise<string> {
+  const briefId = `brief_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const path = `users/${uid}/briefs/${briefId}`;
+  const ref = doc(db, 'users', uid, 'briefs', briefId);
+  try {
+    await setDoc(ref, {
+      uid,
+      title: clampString(brief.title, 120, 'Clinician Discussion Brief'),
+      compoundIds: sanitizeStringArray(brief.compoundIds, 12),
+      medicationClasses: sanitizeStringArray(brief.medicationClasses, 10),
+      conditions: sanitizeStringArray(brief.conditions, 10),
+      highestRiskLevel: brief.highestRiskLevel,
+      customQuestions: (brief.customQuestions || '').slice(0, 1500),
+      nutritionNotes: (brief.nutritionNotes || '').slice(0, 800),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return briefId;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, path);
+  }
+}
+
+export async function deleteClinicianBrief(uid: string, briefId: string): Promise<void> {
+  const path = `users/${uid}/briefs/${briefId}`;
+  const ref = doc(db, 'users', uid, 'briefs', briefId);
+  try {
+    await deleteDoc(ref);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, path);
+  }
+}
+
+export async function exportUserAccountData(uid: string): Promise<{
+  exportedAt: string;
+  profile: UserProfileDoc | null;
+  checklists: ChecklistEntryDoc[];
+  briefs: ClinicianBriefDoc[];
+}> {
+  try {
+    const profileSnap = await getDoc(doc(db, 'users', uid));
+    const checklistsSnap = await getDocs(collection(db, 'users', uid, 'checklists'));
+    const briefsSnap = await getDocs(collection(db, 'users', uid, 'briefs'));
+
+    return {
+      exportedAt: new Date().toISOString(),
+      profile: profileSnap.exists() ? (profileSnap.data() as UserProfileDoc) : null,
+      checklists: checklistsSnap.docs.map((d) => d.data() as ChecklistEntryDoc),
+      briefs: briefsSnap.docs.map((d) => ({ id: d.id, ...(d.data() as ClinicianBriefDoc) })),
+    };
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, `users/${uid}`);
+  }
+}
+
+export async function deleteAllUserAccountData(uid: string): Promise<void> {
+  try {
+    const checklistsSnap = await getDocs(collection(db, 'users', uid, 'checklists'));
+    const briefsSnap = await getDocs(collection(db, 'users', uid, 'briefs'));
+
+    const batch = writeBatch(db);
+    checklistsSnap.docs.forEach((d) => batch.delete(d.ref));
+    briefsSnap.docs.forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+
+    await deleteDoc(doc(db, 'users', uid));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, `users/${uid}`);
+  }
+}
