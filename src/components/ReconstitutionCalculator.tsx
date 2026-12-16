@@ -892,7 +892,7 @@ export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> =
           />
 
           {/* Guardrails & Accuracy Warnings */}
-          {result.valid && result.warnings.length > 0 && (
+          {result.warnings.length > 0 && (
             <section className="space-y-2.5" aria-label="Accuracy and volume warnings">
               {result.warnings.map((w) => (
                 <div

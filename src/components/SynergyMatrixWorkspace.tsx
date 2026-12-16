@@ -52,10 +52,8 @@ function getTierBadgeClasses(tier: SynergyCompatibilityTier): string {
       return 'bg-amber-50 text-amber-900 border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/50';
     case 'caution_overlap':
       return 'bg-yellow-50 text-yellow-900 border-yellow-300 dark:bg-amber-400/10 dark:text-amber-200 dark:border-amber-400/40';
-    case 'complementary_clinical':
-      return 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/45';
-    case 'orthogonal_investigational':
-      return 'bg-cyan-50 text-cyan-800 border-cyan-300 dark:bg-cyan-500/10 dark:text-cyan-300 dark:border-cyan-500/40';
+    case 'insufficient_combination_evidence':
+      return 'bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-500/15 dark:text-slate-300 dark:border-slate-500/40';
   }
 }
 
@@ -68,10 +66,8 @@ function getMatrixCellClasses(tier: SynergyCompatibilityTier, selected: boolean)
       return `bg-amber-100 text-amber-900 hover:bg-amber-200 dark:bg-amber-500/20 dark:text-amber-200 dark:hover:bg-amber-500/30 ${ring}`;
     case 'caution_overlap':
       return `bg-yellow-50 text-yellow-900 hover:bg-yellow-100 dark:bg-amber-400/10 dark:text-amber-200 dark:hover:bg-amber-400/20 ${ring}`;
-    case 'complementary_clinical':
-      return `bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-200 dark:hover:bg-emerald-500/30 ${ring}`;
-    case 'orthogonal_investigational':
-      return `bg-cyan-50 text-cyan-800 hover:bg-cyan-100 dark:bg-cyan-500/15 dark:text-cyan-200 dark:hover:bg-cyan-500/25 ${ring}`;
+    case 'insufficient_combination_evidence':
+      return `bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-500/15 dark:text-slate-300 dark:hover:bg-slate-500/25 ${ring}`;
   }
 }
 
@@ -468,7 +464,7 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
                 <div className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
                   <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
-                    Complementary vs. Overlapping Organ-System Pathways
+                    Distinct vs. Overlapping Organ-System Pathways
                   </h2>
                 </div>
 
@@ -477,16 +473,16 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
                     const statusLabel =
                       sys.status === 'overlapping_receptor'
                         ? '▲ Shared Receptor Overlap'
-                        : sys.status === 'multi_complementary'
-                          ? '● Complementary Multi-Pathway'
+                        : sys.status === 'multi_distinct'
+                          ? '● Multiple Distinct Pathways'
                           : sys.status === 'single_pathway'
                             ? '○ Single Compound Active'
                             : '— Not Targeted';
                     const statusColor =
                       sys.status === 'overlapping_receptor'
                         ? 'text-amber-700 dark:text-amber-400'
-                        : sys.status === 'multi_complementary'
-                          ? 'text-emerald-700 dark:text-emerald-400'
+                        : sys.status === 'multi_distinct'
+                          ? 'text-slate-600 dark:text-slate-300'
                           : sys.status === 'single_pathway'
                             ? 'text-cyan-700 dark:text-cyan-400'
                             : 'text-slate-400 dark:text-[#64748B]';
