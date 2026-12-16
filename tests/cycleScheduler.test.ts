@@ -5,6 +5,7 @@ import {
   generateProtocolCsv,
   generateProtocolIcs,
   normalizeResearchTimeline,
+  getTrackCyclePhaseForWeek,
   type ProtocolSchedule,
 } from '../src/utils/cycleScheduler';
 
@@ -88,6 +89,25 @@ describe('research observation scheduler safety boundary', () => {
     };
     const { days } = buildProtocolScheduleDays(investigational);
     expect(days.filter((day) => day.events.length > 0).map((day) => day.weekdayIndex)).toEqual([1, 3, 5]);
+  });
+
+  test('generates the expected number of checkpoints for daily, interval, and weekday cadence', () => {
+    const withCadence = (cadence: 'daily' | 'every_n_days' | 'weekdays_5_on_2_off', intervalDays = 2) => ({
+      ...protocol,
+      tracks: [{ ...protocol.tracks[0], cadence, intervalDays }],
+    });
+    expect(buildProtocolScheduleDays(withCadence('daily')).trackSummaries[0].totalCheckpoints).toBe(7);
+    expect(buildProtocolScheduleDays(withCadence('every_n_days', 2)).trackSummaries[0].totalCheckpoints).toBe(4);
+    expect(buildProtocolScheduleDays(withCadence('weekdays_5_on_2_off')).trackSummaries[0].totalCheckpoints).toBe(5);
+  });
+
+  test('applies finite and repeating ON/OFF observation phases consistently', () => {
+    const track = { ...protocol.tracks[0], startWeek: 2, onWeeks: 1, offWeeks: 1, repeatCycle: false };
+    expect(getTrackCyclePhaseForWeek(track, 1)).toBe('before');
+    expect(getTrackCyclePhaseForWeek(track, 2)).toBe('on');
+    expect(getTrackCyclePhaseForWeek(track, 3)).toBe('washout');
+    expect(getTrackCyclePhaseForWeek(track, 4)).toBe('ended');
+    expect(getTrackCyclePhaseForWeek({ ...track, repeatCycle: true }, 4)).toBe('on');
   });
 
   test('generates observation checkpoints without calculating dose or draw quantities', () => {

@@ -10,6 +10,7 @@ import {
   Save,
   ShieldAlert,
   Sparkles,
+  Trash2,
   Utensils,
 } from 'lucide-react';
 import {
@@ -236,6 +237,27 @@ export const NutritionWorkspace: React.FC<NutritionWorkspaceProps> = ({
     });
   };
 
+  const handleClearGuestData = () => {
+    if (user) return;
+    try {
+      localStorage.removeItem(GUEST_STORAGE_KEY);
+    } catch {
+      setStatusMessage('Unable to clear guest tracker data from this browser. Check the browser storage settings.');
+      return;
+    }
+    setResearchGoal('clinician_prep');
+    setDietaryPattern('balanced_whole_foods');
+    setGiSensitivity('low');
+    setProteinTarget(110);
+    setHydrationTarget(2.5);
+    setCompletedIds([]);
+    setHydrationLogged(1.5);
+    setProteinLogged(75);
+    setGiComfort(4);
+    setNotes('');
+    setStatusMessage('Guest tracker data was cleared from this browser profile.');
+  };
+
   const handleSaveProfile = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!user) {
@@ -258,6 +280,8 @@ export const NutritionWorkspace: React.FC<NutritionWorkspaceProps> = ({
         savedCompoundIds: profile?.savedCompoundIds ?? prioritizedCompoundIds,
       });
       setStatusMessage('Profile preferences saved to cloud.');
+    } catch {
+      setStatusMessage('Unable to save profile preferences. Check your connection and try again.');
     } finally {
       setSavingProfile(false);
     }
@@ -280,6 +304,8 @@ export const NutritionWorkspace: React.FC<NutritionWorkspaceProps> = ({
         notes,
       });
       setStatusMessage(`Checklist for ${dateKey} synced to cloud.`);
+    } catch {
+      setStatusMessage('Unable to sync the checklist. Your current entries remain visible; try saving again.');
     } finally {
       setSavingChecklist(false);
     }
@@ -405,6 +431,22 @@ export const NutritionWorkspace: React.FC<NutritionWorkspaceProps> = ({
       {statusMessage && (
         <div className="bg-cyan-50 dark:bg-[#0F141F] border border-cyan-500/50 rounded-lg px-4 py-2.5 text-xs text-cyan-800 dark:text-cyan-300">
           {statusMessage}
+        </div>
+      )}
+
+      {!user && subTab === 'tracker' && (
+        <div role="note" className="bg-amber-50 dark:bg-[#0F141F] border border-amber-300 dark:border-amber-500/50 rounded-lg px-4 py-3 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-3">
+          <p className="min-w-0 flex-1">
+            <strong>Local storage privacy:</strong> Guest tracker entries, notes, and preferences are stored in this browser profile on this device using localStorage. This app does not encrypt that local data. Anyone with access to this browser profile may be able to view it. Avoid entering highly sensitive details on shared devices.
+          </p>
+          <button
+            type="button"
+            onClick={handleClearGuestData}
+            className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/60 px-3 py-2 font-medium hover:bg-amber-100 dark:hover:bg-amber-500/10 shrink-0"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            Clear guest data
+          </button>
         </div>
       )}
 

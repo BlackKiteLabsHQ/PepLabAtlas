@@ -78,6 +78,69 @@ describe('reconstitution calculation safety validation', () => {
     expect(result.valid).toBe(true);
   });
 
+  test('rejects zero, negative, and non-finite required inputs', () => {
+    for (const vialMassValue of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const result = calculateForwardReconstitution({
+        ...baseInput,
+        vialMassValue,
+        syringePresetId: 'u100_05',
+      });
+      expect(result.valid).toBe(false);
+      expect(result.concentrationMcgPerMl).toBe(0);
+    }
+  });
+
+  test('clamps purity to the supported calculation range', () => {
+    const belowRange = calculateForwardReconstitution({ ...baseInput, purityPercent: 0, syringePresetId: 'u100_05' });
+    const aboveRange = calculateForwardReconstitution({ ...baseInput, purityPercent: 150, syringePresetId: 'u100_05' });
+    expect(belowRange.purityPercent).toBe(10);
+    expect(belowRange.effectiveVialMcg).toBeCloseTo(500);
+    expect(aboveRange.purityPercent).toBe(100);
+    expect(aboveRange.effectiveVialMcg).toBeCloseTo(5000);
+  });
+
+  test('forward and reverse calculations round-trip for equivalent instrument draws', () => {
+    const forward = calculateForwardReconstitution({
+      ...baseInput,
+      purityPercent: 80,
+      targetDoseValue: 200,
+      syringePresetId: 'u100_05',
+    });
+    const reverse = calculateReverseReconstitution({
+      vialMassValue: 5,
+      vialMassUnit: 'mg',
+      purityPercent: 80,
+      targetDoseValue: 200,
+      targetDoseUnit: 'mcg',
+      desiredDrawUnits: forward.syringeUnits,
+      syringePresetId: 'u100_05',
+    });
+    expect(forward.valid).toBe(true);
+    expect(reverse.valid).toBe(true);
+    expect(reverse.diluentMl).toBeCloseTo(forward.diluentMl);
+    expect(reverse.drawMl).toBeCloseTo(forward.drawMl);
+    expect(reverse.concentrationMcgPerMl).toBeCloseTo(forward.concentrationMcgPerMl);
+  });
+
+  test('calculates molarity and dose amount consistently when molecular weight is supplied', () => {
+    const result = calculateForwardReconstitution({
+      ...baseInput,
+      molecularWeightDa: 1000,
+      syringePresetId: 'u100_05',
+    });
+    expect(result.molarityMicromolar).toBeCloseTo(2500);
+    expect(result.doseMolesNanomol).toBeCloseTo(100);
+  });
+
+  test('marks reference rows that exceed the selected instrument capacity', () => {
+    const result = calculateForwardReconstitution({
+      ...baseInput,
+      targetDoseValue: 1000,
+      syringePresetId: 'u100_03',
+    });
+    expect(result.referenceRows.some((row) => !row.fitsSyringe)).toBe(true);
+  });
+
   test('produces equivalent results for mg/mL and mcg/uL input combinations', () => {
     const mgMl = calculateForwardReconstitution({ ...baseInput, syringePresetId: 'u100_05' });
     const mcgUl = calculateForwardReconstitution({

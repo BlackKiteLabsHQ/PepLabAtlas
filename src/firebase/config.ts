@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { GoogleAuthProvider, getAuth } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import { buildFirestoreDiagnostic, getFirebaseErrorCode, getFirestoreUserMessage } from './diagnostics';
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
@@ -32,47 +33,16 @@ export enum OperationType {
   WRITE = 'write',
 }
 
-export interface FirestoreErrorInfo {
-  error: string;
-  operationType: OperationType;
-  path: string | null;
-  authInfo: {
-    userId?: string | null;
-    email?: string | null;
-    emailVerified?: boolean | null;
-    isAnonymous?: boolean | null;
-    tenantId?: string | null;
-    providerInfo?: {
-      providerId?: string | null;
-      email?: string | null;
-    }[];
-  };
-}
-
 export function handleFirestoreError(
   error: unknown,
   operationType: OperationType,
   path: string | null
 ): never {
-  const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: auth.currentUser?.uid ?? null,
-      email: auth.currentUser?.email ?? null,
-      emailVerified: auth.currentUser?.emailVerified ?? null,
-      isAnonymous: auth.currentUser?.isAnonymous ?? null,
-      tenantId: auth.currentUser?.tenantId ?? null,
-      providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
-    },
-    operationType,
-    path,
-  };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+  const diagnostic = buildFirestoreDiagnostic(error, operationType, path);
+  // Log only an allow-listed Firebase error code and coarse resource category.
+  // Never log raw error text, document paths, UIDs, emails, or auth-provider data.
+  console.error('Firestore operation failed.', diagnostic);
+  throw new Error(getFirestoreUserMessage(diagnostic.errorCode, operationType));
 }
 
 export async function testConnection(): Promise<boolean> {
@@ -82,11 +52,9 @@ export async function testConnection(): Promise<boolean> {
   } catch (error) {
     // Permission denied is expected for this deliberately unlisted test path;
     // it proves the Firestore endpoint is reachable.
-    if (typeof error === 'object' && error !== null && 'code' in error) {
-      const code = (error as { code?: unknown }).code;
-      return code === 'permission-denied' || code === 'unauthenticated';
-    }
-    console.error('Unable to verify Firestore connectivity.', error);
+    const code = getFirebaseErrorCode(error);
+    if (code === 'permission-denied' || code === 'unauthenticated') return true;
+    console.warn('Firestore connectivity check failed.', { errorCode: code });
     return false;
   }
 }

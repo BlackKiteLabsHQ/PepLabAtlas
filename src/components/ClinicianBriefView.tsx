@@ -41,6 +41,7 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
   const [saving, setSaving] = useState(false);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
   const [deletingAll, setDeletingAll] = useState(false);
+  const [deletingBriefId, setDeletingBriefId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const evaluation = useMemo(
@@ -189,7 +190,9 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
         customQuestions,
         nutritionNotes,
       });
-      setFeedback('Discussion brief saved to your encrypted cloud archive.');
+      setFeedback('Discussion brief saved to your cloud account. Data is stored in Firebase; this app does not provide application-layer encryption.');
+    } catch {
+      setFeedback('Unable to save the discussion brief. Check your connection and try again.');
     } finally {
       setSaving(false);
     }
@@ -197,17 +200,35 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
 
   const handleExportAllData = async () => {
     if (!user) return;
-    const data = await exportUserAccountData(user.uid);
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
-      type: 'application/json;charset=utf-8',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `peptidelab-atlas-export-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setFeedback('Full account data exported as JSON.');
+    try {
+      const data = await exportUserAccountData(user.uid);
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: 'application/json;charset=utf-8',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `peptidelab-atlas-export-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setFeedback('Full account data exported as JSON.');
+    } catch {
+      setFeedback('Unable to export account data. Check your connection and try again.');
+    }
+  };
+
+  const handleDeleteBrief = async (briefId: string) => {
+    if (!user || deletingBriefId) return;
+    setDeletingBriefId(briefId);
+    setFeedback(null);
+    try {
+      await deleteClinicianBrief(user.uid, briefId);
+      setFeedback('Saved discussion brief deleted.');
+    } catch {
+      setFeedback('Unable to delete the saved brief. Check your connection and try again.');
+    } finally {
+      setDeletingBriefId(null);
+    }
   };
 
   const handleDeleteAllData = async () => {
@@ -637,6 +658,11 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
               </h2>
             </div>
 
+            {user && briefs.length > 0 && (
+              <p className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
+                Showing the latest 50 saved briefs. Export All Cloud Data includes the complete saved history.
+              </p>
+            )}
             {!user ? (
               <p className="text-xs text-slate-600 dark:text-[#94A3B8]">
                 Sign in with Google to store dated discussion briefs and retrieve them across devices.
@@ -658,8 +684,10 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
                     {b.id && (
                       <button
                         type="button"
-                        onClick={() => void deleteClinicianBrief(user.uid, b.id!)}
+                        onClick={() => void handleDeleteBrief(b.id!)}
+                        disabled={deletingBriefId === b.id}
                         aria-label={`Delete ${b.title}`}
+                        aria-busy={deletingBriefId === b.id}
                         className="p-1.5 text-slate-500 hover:text-rose-700 dark:text-[#94A3B8] dark:hover:text-rose-400 transition-colors shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />

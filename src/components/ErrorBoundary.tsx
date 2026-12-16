@@ -15,15 +15,16 @@ export class ErrorBoundary extends React.Component<
     this.state = { hasError: false, message: '' };
   }
 
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+  static getDerivedStateFromError(_error: Error): ErrorBoundaryState {
     return {
       hasError: true,
-      message: error.message || 'An unexpected error occurred.',
+      message: 'An unexpected application error interrupted this workspace. Reload the page and try again. If it continues, contact support.',
     };
   }
 
-  componentDidCatch(error: Error, info: React.ErrorInfo): void {
-    console.error('Application ErrorBoundary:', error, info);
+  componentDidCatch(_error: Error, _info: React.ErrorInfo): void {
+    // Avoid logging raw exception text or component state that may contain user data.
+    console.error('Application error boundary triggered.');
   }
 
   render() {

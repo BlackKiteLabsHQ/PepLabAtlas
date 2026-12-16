@@ -5,7 +5,7 @@ import {
   signInWithPopup,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
-import { collection, doc, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { collection, doc, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import {
   OperationType,
   auth,
@@ -132,9 +132,11 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     );
 
     const briefsPath = `users/${uid}/briefs`;
+    // Bound the live workspace subscription; full export remains paginated and complete.
     const briefsQuery = query(
       collection(db, 'users', uid, 'briefs'),
-      orderBy('createdAt', 'desc')
+      orderBy('createdAt', 'desc'),
+      limit(50)
     );
     const unsubBriefs = onSnapshot(
       briefsQuery,
@@ -186,8 +188,8 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     }
     try {
       await signInWithPopup(auth, googleProvider);
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Sign-in cancelled or failed.');
+    } catch {
+      setAuthError('Google sign-in could not be completed. Check your popup settings and try again.');
     }
   };
 
@@ -196,8 +198,8 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({
     if (!firebaseConfigured) return;
     try {
       await firebaseSignOut(auth);
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Sign-out failed.');
+    } catch {
+      setAuthError('Unable to sign out cleanly. Refresh the page and try again.');
     }
   };
 

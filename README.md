@@ -63,7 +63,9 @@ Useful project commands:
 
 ```bash
 bun run lint       # TypeScript type-check
+bun run test:unit  # Calculation, scheduler, interaction, diagnostics and pagination tests
 bun run test:rules # Firestore security-rules tests using the Firestore emulator
+bun run test:all   # Run unit and Firestore rules tests
 bun run build      # Production build into dist/
 bun run preview    # Preview the production build locally
 ```
@@ -72,7 +74,7 @@ bun run preview    # Preview the production build locally
 
 ## Create and configure Firebase
 
-The application uses Firebase Authentication with Google sign-in and Cloud Firestore for user profiles, checklists, and clinician briefs. Set up a separate Firebase project for each environment if you need isolation between development, staging, and production.
+The application uses Firebase Authentication with Google sign-in and Cloud Firestore for user profiles, checklists, and clinician briefs. Guest nutrition tracker drafts are stored in browser localStorage on the current device until browser site data is cleared. Set up a separate Firebase project for each environment if you need isolation between development, staging, and production.
 
 ### 1. Create a Firebase project
 
@@ -273,6 +275,9 @@ Do not deploy rules copied from an old project or replace these rules with permi
 - **Database location:** Firestore's database location is fixed at creation. Choose carefully before creating the production database.
 - **Public client configuration:** Firebase Web API keys and `VITE_*` settings are public. Never embed service-account credentials or Admin SDK keys in the frontend.
 - **Access control:** Keep Google Authentication enabled, restrict authorized domains, deploy restrictive Firestore rules, and consider enabling Firebase App Check after validating the application's integration.
+- **Guest data:** Guest tracker drafts use browser localStorage and are not encrypted by this application. Avoid entering highly sensitive details on shared devices; use the Nutrition Tracker’s Clear guest data control to remove its guest snapshot.
+- **Cloud data encryption:** Firebase provides platform-managed protections, but this application does not implement application-layer encryption for saved profiles, checklists, or briefs. Do not describe the cloud archive as end-to-end or app-encrypted.
+- **Bounded reads:** The saved-brief workspace listens to the latest 50 records. The account JSON export paginates through the complete checklist and brief history.
 
 ## Project files
 
