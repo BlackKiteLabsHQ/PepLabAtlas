@@ -24,6 +24,7 @@ import {
 } from 'firebase/firestore';
 import { OperationType, auth, db, googleProvider, handleFirestoreError } from './config';
 import { readAllPages } from './pagination';
+import { runAccountDeletion } from './accountDeletion';
 import type {
   ChecklistEntryDoc,
   ClinicianBriefDoc,
@@ -349,11 +350,8 @@ export async function deleteCurrentUserAccount(user: User): Promise<void> {
     throw new Error('Google reauthentication failed. No account data was deleted. Please try again.');
   }
 
-  await deleteAllUserAccountData(user.uid);
-
-  try {
-    await deleteUser(user);
-  } catch {
-    throw new Error('Your Firestore data was deleted, but your Firebase Authentication account could not be deleted. Sign in again and retry account deletion.');
-  }
+  await runAccountDeletion({
+    deleteFirestoreData: () => deleteAllUserAccountData(user.uid),
+    deleteAuthenticationAccount: () => deleteUser(user),
+  });
 }

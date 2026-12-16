@@ -29,7 +29,7 @@ The child collections are deleted before the parent profile because the Firestor
 
 - **Google provider only:** Accounts not linked to Google are rejected by this client-side workflow and the user is instructed to contact support.
 - **Recent authentication:** Firebase requires recent authentication for account deletion. Google reauthentication is therefore performed before Firestore deletion.
-- **Not an atomic transaction:** Firestore and Firebase Authentication are separate services. If Firestore deletion succeeds but Auth deletion fails, the application reports that the Firestore data is gone but the Auth account remains. The user is instructed to sign in again and retry account deletion. The Firestore deletion operation is safe to retry when the relevant records are already absent.
+- **Not an atomic transaction:** Firestore and Firebase Authentication are separate services and this client-only application has no trusted server-side deletion coordinator. The tested orchestration deletes Firestore data first and does not attempt Auth deletion if Firestore cleanup fails. If Firestore deletion succeeds but Auth deletion fails, the application reports partial completion without exposing provider error details. The user can sign in again and retry; cleanup tolerates already-absent Firestore documents. A truly coordinated workflow requires a trusted backend and durable deletion-job state.
 - **Verification:** A success message alone is not sufficient evidence. Confirm the Authentication user and Firestore records are both absent.
 
 ## Production acceptance test

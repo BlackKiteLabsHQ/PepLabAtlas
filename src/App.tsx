@@ -167,6 +167,25 @@ function AppShell() {
         }}
       />
 
+      <aside
+        aria-label="Public demonstration environment notice"
+        className="no-print border-b border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100"
+      >
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            <strong>Public demo environment:</strong> This site is hosted at{' '}
+            <a
+              href="https://peplabatlas.unaux.com/"
+              className="font-semibold underline underline-offset-2"
+            >
+              peplabatlas.unaux.com
+            </a>{' '}
+            solely to demonstrate PepLab Atlas features and appearance. Hosting-level security is not guaranteed, and security headers cannot be configured on this free subdomain. Do not enter real personal, medical, or other sensitive information.
+          </p>
+          <span className="shrink-0 font-semibold uppercase tracking-wide">Demonstration only</span>
+        </div>
+      </aside>
+
       {profileSaveError && (
         <div role="alert" className="no-print bg-rose-50 dark:bg-rose-500/10 border-b border-rose-200 dark:border-rose-500/40 px-4 sm:px-6 py-2.5 text-xs text-rose-800 dark:text-rose-200">
           <div className="max-w-[1400px] mx-auto">{profileSaveError}</div>
