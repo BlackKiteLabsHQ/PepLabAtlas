@@ -1,4 +1,9 @@
 import {
+  deleteUser,
+  reauthenticateWithPopup,
+  type User,
+} from 'firebase/auth';
+import {
   collection,
   deleteDoc,
   doc,
@@ -11,7 +16,7 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { OperationType, db, handleFirestoreError } from './config';
+import { OperationType, auth, db, googleProvider, handleFirestoreError } from './config';
 import type {
   ChecklistEntryDoc,
   ClinicianBriefDoc,
@@ -294,5 +299,39 @@ export async function deleteAllUserAccountData(uid: string): Promise<void> {
     await deleteDoc(doc(db, 'users', uid));
   } catch (err) {
     handleFirestoreError(err, OperationType.DELETE, path);
+  }
+}
+
+/** Reauthenticate, remove all Firestore data, then delete the Firebase Auth user. */
+export async function deleteCurrentUserAccount(user: User): Promise<void> {
+  if (!auth.currentUser || auth.currentUser.uid !== user.uid) {
+    throw new Error('Your sign-in session is no longer active. Sign in again before deleting your account.');
+  }
+
+  if (!user.providerData.some((provider) => provider.providerId === 'google.com')) {
+    throw new Error('This account is not linked to Google sign-in. Contact support to complete account deletion.');
+  }
+
+  // Firebase requires recent authentication for account deletion. Reauthenticate
+  // before deleting Firestore data so a failed/cancelled popup leaves data intact.
+  try {
+    await reauthenticateWithPopup(user, googleProvider);
+  } catch (error) {
+    const code = typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code: unknown }).code)
+      : '';
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      throw new Error('Account deletion was cancelled during Google reauthentication. No account data was deleted.');
+    }
+    throw new Error('Google reauthentication failed. No account data was deleted. Please try again.');
+  }
+
+  await deleteAllUserAccountData(user.uid);
+
+  try {
+    await deleteUser(user);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'Unknown Firebase Authentication error.';
+    throw new Error(`Your Firestore data was deleted, but your Firebase Authentication account could not be deleted. Sign in again and retry account deletion. Details: ${detail}`);
   }
 }

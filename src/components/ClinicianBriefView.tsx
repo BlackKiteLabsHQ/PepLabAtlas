@@ -17,7 +17,7 @@ import {
 import { useFirebase } from '../firebase/FirebaseProvider';
 import {
   createClinicianBrief,
-  deleteAllUserAccountData,
+  deleteCurrentUserAccount,
   deleteClinicianBrief,
   exportUserAccountData,
 } from '../firebase/userService';
@@ -34,7 +34,7 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
   selectedMedicationIds,
   selectedConditionIds,
 }) => {
-  const { user, profile, briefs, signOutUser } = useFirebase();
+  const { user, profile, briefs } = useFirebase();
   const [title, setTitle] = useState('Clinician Discussion Brief');
   const [customQuestions, setCustomQuestions] = useState('');
   const [nutritionNotes, setNutritionNotes] = useState('');
@@ -215,10 +215,9 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
     setDeletingAll(true);
     setFeedback(null);
     try {
-      await deleteAllUserAccountData(user.uid);
-      await signOutUser();
+      await deleteCurrentUserAccount(user);
       setConfirmDeleteAll(false);
-      setFeedback('Your cloud account data was deleted.');
+      setFeedback('Your Firebase Authentication account and all associated cloud data were deleted.');
     } catch (error) {
       setFeedback(error instanceof Error ? error.message : 'Account data deletion failed. No successful deletion is being reported.');
     } finally {
@@ -699,7 +698,7 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
                 ) : (
                   <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-500/50 space-y-2">
                     <p className="text-xs text-rose-800 dark:text-rose-200">
-                      Permanently delete your profile, daily logs, and saved clinician briefs?
+                      Permanently delete your sign-in account, profile, daily logs, and saved clinician briefs? Google will ask you to verify your identity first. This cannot be undone.
                     </p>
                     <div className="flex gap-2">
                       <button
