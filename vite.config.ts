@@ -125,7 +125,7 @@ export default defineConfig(() => {
               {name: 'firebase-auth-vendor', test: /node_modules[\/]@firebase[\/]auth[\/]/, maxSize: 350_000},
               {name: 'firebase-firestore-vendor', test: /node_modules[\/]@firebase[\/]firestore[\/]/, maxSize: 350_000},
               {name: 'firebase-vendor', test: /node_modules[\/](?:firebase|@firebase)[\/]/, maxSize: 350_000},
-              {name: 'charts-vendor', test: /node_modules[\/](?:recharts|d3-[^/]+)[\/]/, maxSize: 350_000},
+              {name: 'charts-vendor', test: /node_modules[\/](?:recharts|d3-[^/]+)[\/]/},
               {name: 'react-vendor', test: /node_modules[\/](?:react|react-dom|scheduler)[\/]/},
             ],
           },
