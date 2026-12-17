@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { ArrowRight, Check, Grid3X3, RotateCcw, ShieldAlert } from 'lucide-react';
 import { EVIDENCE_SOURCE_BY_ID } from '../data/evidenceSources';
+import { sourceStatusLabel } from '../utils/evidenceProvenance';
 import {
   HEALTH_CONDITIONS,
   MEDICATION_CLASSES,
@@ -297,6 +298,7 @@ export const InteractionChecker: React.FC<InteractionCheckerProps> = ({
                                 >
                                   {source.publisher}: {source.title}
                                   {source.sections?.length ? ` (${source.sections.join(', ')})` : ''}
+                                  · {sourceStatusLabel(source.verificationStatus)}
                                 </a>
                               );
                             })}
