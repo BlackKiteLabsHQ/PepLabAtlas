@@ -1,8 +1,8 @@
 # PepLab Atlas — Record-by-record evidence mapping
 
-**Review date:** 17 December 2026  
-**Scope:** all 29 exported compound records (31 evidence items) and all 66 interaction rules.  
-**Purpose:** traceability and evidence classification; not clinical sign-off.  
+**Review date:** 17 December 2026
+**Scope:** all 29 exported compound records (31 evidence items) and all 66 interaction rules.
+**Purpose:** traceability and evidence classification; not clinical sign-off.
 **Decision rule:** absence of evidence is not evidence of absence; mechanistic plausibility is not a demonstrated clinical interaction.
 
 ## Evidence categories
@@ -166,3 +166,77 @@ The exported catalogue now contains 7 label-backed formal contraindications, 45 
 ## F. Release gate
 
 This mapping identifies the support level for every compound and interaction record. It does **not** constitute independent clinical approval. Records marked mechanistic, extrapolated, unverified or insufficient must be revised or clearly labelled before public release. A qualified clinical pharmacologist/pharmacist and South African regulatory reviewer must sign off on final severity and jurisdiction claims.
+
+## G. Follow-up source-to-claim audit — 17 December 2026
+
+This follow-up checked the live interaction-rule text against current primary/regulatory sources. No severity values were changed in this pass.
+
+### Confirmed source corrections and wording boundaries
+
+- `rule-tirz-insulin`: replace the broad SURPASS programme citation with the FDA ZEPBOUND Prescribing Information, §§5.7 and 7.1. The label directly addresses concomitant insulin/insulin-secretagogue use and hypoglycemia risk.
+- `rule-sema-oral`: distinguish injectable from oral semaglutide. The WEGOVY label reports no effect on tested oral-drug absorption in the cited 1 mg weekly injection studies, while oral semaglutide tablets increased levothyroxine exposure by 33%. Do not imply the same effect for warfarin or oral contraceptives.
+- `rule-ddavp-nsaid`: DailyMed desmopressin acetate injection §7.1 names NSAIDs among drugs that may increase hyponatremia risk and recommends more frequent serum sodium monitoring. It does not direct universal NSAID avoidance; the discussion prompt has been narrowed accordingly.
+- `rule-ddavp-renal`: DailyMed desmopressin acetate tablets §4 explicitly contraindicates moderate-to-severe renal impairment at CrCl <50 mL/min. This statement is formulation-specific and must not be generalized to all desmopressin products.
+- `rule-oxy-ddavp`: the oxytocin and desmopressin labels provide separate pharmacology/safety context, not a direct combination outcome study. The rule wording now identifies this as an extrapolated additive concern and notes route, dose and fluid-exposure dependence.
+- `rule-pt141-bp`: VYLEESI labelling supports transient BP increase/HR reduction and formal contraindication in uncontrolled hypertension or known cardiovascular disease. It does not establish a specific interaction with antihypertensive drugs; the rule now says so.
+- `rule-tesa-serm`: the prior Endocrine Society guideline citation did not substantiate the specific combination. The rule is now explicitly described as GHRH-axis mechanistic extrapolation without direct pair evidence.
+- `rule-reta-insulin`, `rule-cagri-insulin`, and `rule-cagri-gastroparesis`: wording now distinguishes investigational/class extrapolation from a demonstrated compound-specific interaction.
+
+### Verified primary/regulatory sources
+
+- FDA, ZEPBOUND Prescribing Information (2026), §§5.7 and 7.1: https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/217806s037lbl.pdf
+- FDA, WEGOVY Prescribing Information (2026), §7.2: https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/215256s029lbl.pdf
+- DailyMed, desmopressin acetate injection, §7.1: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1052a869-b64d-655d-e063-6294a90ad0e2
+- DailyMed, desmopressin acetate tablets, §4 (updated 19 November 2026): https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0cd550f1-d4a8-42e0-9328-84a462e6effe
+- SAHPRA, Oxytocin 10 IU/mL Product Information, §4.8: https://medsinfoportal.sahpra.org.za/pi/c94e8afa173c313de416fb74a4a5afe3.pdf
+- FDA, VYLEESI Prescribing Information (2026), §§4 and 5.1: https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/210557s005lbl.pdf
+- FDA, EGRIFTA SV Prescribing Information, §4: https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/022505s018lbl.pdf
+- FDA, WEGOVY Prescribing Information (2026), §4: https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/215256s029lbl.pdf
+- FDA, MOUNJARO Prescribing Information (2026), §4: https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/215866s041lbl.pdf
+- FDA, SAXENDA Prescribing Information (2026), §4: https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/206321s025lbl.pdf
+- FDA, TRULICITY Prescribing Information (2026), §4: https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/125469s065lbl.pdf
+
+### Still requiring qualified clinical review
+
+The following are not resolved merely by improving their wording: the severity assigned to mechanism-only compound combinations; class extrapolations involving cagrilintide, retatrutide, secretagogues and corticosteroids; whether the two `monitor` entries with no established direct interaction should remain visible in the interaction checker; and the precise population/route/formulation limits for each label-derived rule. No severity change is recommended without a qualified clinical pharmacologist/pharmacist review.
+
+
+## H. Structured interaction-source migration update — 17 December 2026
+
+This section supersedes earlier source-count statements in this document where they differ. The application now has a structured registry with **49 source records**. All 66 interaction rules have an explicit evidence-basis classification; **64 of 66 have at least one structured source link**. Two rules intentionally remain unlinked because no relevant human interaction evidence or authoritative product-label source was identified: Semax with antihypertensives and TB-500 with cancer risk. Evidence-basis distribution across all rules: 28 `direct_label`, 2 `formulation_specific_label`, 20 `mechanistic_extrapolation`, 12 `no_direct_evidence`, 2 `class_context`, and 2 `direct_human_study`. No severity classifications were changed.
+
+All seven formal contraindication records now have linked current product-label sources:
+
+- `rule-sema-mtc` — WEGOVY, personal/family MTC or MEN2.
+- `rule-tirz-mtc` — ZEPBOUND, personal/family MTC or MEN2.
+- `rule-lira-mtc` — SAXENDA, personal/family MTC or MEN2.
+- `rule-dula-mtc` — TRULICITY, personal/family MTC or MEN2.
+- `rule-pt141-htn` — VYLEESI, uncontrolled hypertension or known cardiovascular disease.
+- `rule-tesa-cancer` — EGRIFTA SV, active malignancy; formulation/product-specific.
+- `rule-ddavp-renal` — desmopressin acetate tablets, CrCl <50 mL/min; formulation-specific.
+
+### Prior pancreatitis wording correction
+
+The current semaglutide, tirzepatide and dulaglutide label sources support warnings about acute pancreatitis and instructions to discontinue/evaluate when pancreatitis is suspected. They do not establish a universal formal contraindication based solely on prior pancreatitis. In addition, the FDA-approved 2025 TRULICITY label revision removed the former limitation that said patients with prior pancreatitis had not been studied and that alternative therapies should be considered. The corresponding three catalogue rules now use `no_direct_evidence` for the *prior-history-specific restriction* and link the current label for context; this is not a claim that pancreatitis risk is absent. No severity value was changed.
+
+### Additional source-linked label claims
+
+The source-linked batch also covers non-recommended GLP-1 coadministration language, insulin/sulfonylurea hypoglycaemia warnings, narrow-index/oral-drug absorption cautions, severe-gastroparesis precautions, octreotide/cyclosporine and glucose-monitoring label statements, and teriparatide/digitalis and osteosarcoma-risk label statements. These sources do not establish direct clinical outcomes for unstudied combinations or investigational compounds.
+
+The registry URLs and section applicability were checked against official FDA, DailyMed and SAHPRA records during this increment. No interaction severity values were changed. Automated validation now asserts that all seven contraindication rules have source links and that prior-pancreatitis-specific records are not classified as direct-label contraindications.
+
+
+### Compound evidence source migration update
+
+All **31 evidence items across 29 compounds** now have structured source links. Corrections include the exact BPC-157 2018 review; FDA TB-500 fragment safety record; CJC-1295 DAC variant; the correct oxytocin review; kisspeptin PMID 26192876; and the enuresis-only scope of the desmopressin guideline. FDA bulk-substance safety information is linked as regulatory context, not as efficacy evidence or a formal contraindication.
+
+
+### Interaction rule evidence pass
+
+Remaining rules now carry explicit evidence-basis metadata and scoped sources where relevant. Newly added primary records include the 2025 REDEFINE 1/2 CagriSema Phase 3a trials, DailyMed SYMLIN label (amylin-class context only), and DailyMed EGRIFTA WR label (specific glucocorticoid replacement warning). The exact-pair evidence gap is retained for combinations without direct human studies. Empty source links are intentional where no relevant evidence source was identified; they are not to be replaced with inferred citations.
+
+
+The generic investigational-product advisory now links to the FDA's general compounded-drug risk guidance with `regulatory_context` basis. Its applicability note is explicitly limited to U.S. compounded preparations and does not claim to determine South African or other jurisdictional registration status.
+
+
+Semax regulatory wording now cites the FDA's July 2026 Pharmacy Compounding Advisory Committee review. The note is explicitly limited to the U.S. 503A compounding assessment and does not assert whether Semax is registered or authorised in Russia, the EU, South Africa or another jurisdiction.

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, ArrowLeft, Atom, Calculator, Check, Clock, ShieldAlert, Utensils } from 'lucide-react';
 import { getMicronutrientGuide } from '../data/nutritionGuidanceData';
+import { EVIDENCE_SOURCE_BY_ID } from '../data/evidenceSources';
 import { BODY_SYSTEM_META } from '../data/peptides';
 import type { PeptideCompound } from '../types/peptide';
 import { PharmacologySection } from './PharmacologySection';
@@ -200,6 +201,27 @@ export const CompoundDossier: React.FC<CompoundDossierProps> = ({
                 <div className="text-xs font-mono-tabular text-slate-500 dark:text-[#64748B]">
                   Source: {ev.citation}
                 </div>
+                {ev.sourceIds && ev.sourceIds.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    <span className="text-slate-600 dark:text-[#94A3B8]">Linked source records:</span>
+                    {ev.sourceIds.map((sourceId) => {
+                      const source = EVIDENCE_SOURCE_BY_ID[sourceId];
+                      if (!source) return null;
+                      return (
+                        <a
+                          key={source.id}
+                          href={source.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={source.applicabilityNote}
+                          className="text-cyan-700 dark:text-cyan-400 underline underline-offset-2 hover:text-cyan-900 dark:hover:text-cyan-300"
+                        >
+                          {source.title}
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             ))}
           </div>

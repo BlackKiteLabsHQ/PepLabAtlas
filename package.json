@@ -10,7 +10,7 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit && eslint --ignore-pattern 'dev-dist/**' .",
     "test:rules": "JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 PATH=/usr/lib/jvm/java-25-openjdk-amd64/bin:$PATH bunx --package firebase-tools@15.39.0 firebase emulators:exec --only firestore --project demo-peptidelab-atlas \"bun test tests/firestore.rules.test.ts\"",
-    "test:unit": "bun test tests/accountDeletion.test.ts tests/diagnostics.test.ts tests/interactionEngine.test.ts tests/pagination.test.ts tests/reconstitutionMath.test.ts tests/synergyMatrixEngine.test.ts tests/cycleScheduler.test.ts",
+    "test:unit": "bun test tests/accountDeletion.test.ts tests/diagnostics.test.ts tests/interactionEngine.test.ts tests/pagination.test.ts tests/reconstitutionMath.test.ts tests/synergyMatrixEngine.test.ts tests/cycleScheduler.test.ts tests/evidenceRegistry.test.ts tests/nutritionGuidance.test.ts",
     "test:all": "bun run test:unit && bun run test:rules"
   },
   "dependencies": {

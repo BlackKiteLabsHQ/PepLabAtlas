@@ -14,6 +14,8 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Confirm with your prescriber that only one GLP-1 receptor agonist is used at a time.',
     citation: 'FDA WEGOVY Prescribing Information — concomitant use with other GLP-1 RAs not recommended',
+    sourceIds: ['fda-wegovy-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -28,6 +30,8 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Discuss transitioning between incretin therapies rather than combining them.',
     citation: 'FDA ZEPBOUND Prescribing Information — coadministration with any other GLP-1 receptor agonist is not recommended; no direct dulaglutide/tirzepatide combination trial identified',
+    sourceIds: ['fda-zepbound-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -42,6 +46,8 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Ask your clinician to clarify a single GLP-1 therapy plan.',
     citation: 'FDA SAXENDA Prescribing Information — concomitant GLP-1 RA use not recommended',
+    sourceIds: ['fda-saxenda-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -52,11 +58,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Unstudied Retatrutide + Semaglutide Combination — No Approved Contraindication',
     mechanism:
-      'Retatrutide already contains potent GLP-1 receptor agonism alongside GIP and glucagon activity; overlapping with semaglutide risks severe GI stasis and autonomic stress.',
+      'Retatrutide is investigational and has no approved interaction label. Its Phase 2 trial does not establish safety or outcomes when combined with semaglutide. GLP-1 pathway overlap is a mechanistic concern only; pair-specific clinical risk is unknown.',
     discussionPrompt:
       'Do not combine investigational multi-agonists with prescribed incretin medications.',
-    citation: 'Mechanistic extrapolation only; no retatrutide coadministration label or clinical trial identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-reta-ev-1', 'fda-wegovy-pi-2026'],
   },
   {
     id: 'rule-reta-tirz',
@@ -66,11 +76,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Unstudied Retatrutide + Tirzepatide Combination — No Approved Contraindication',
     mechanism:
-      'Both agents share GIPR and GLP-1R activation; combining them creates severe overlapping receptor exposure and GI toxicity.',
+      'Retatrutide and tirzepatide share GIP/GLP-1 receptor activity, but no direct coadministration trial was identified. The retatrutide Phase 2 trial and tirzepatide label do not establish pair-specific safety or severity.',
     discussionPrompt:
       'Review approved single-agent metabolic options with your physician.',
-    citation: 'Mechanistic extrapolation only; no retatrutide/tirzepatide coadministration trial identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-reta-ev-1', 'fda-zepbound-pi-2026'],
   },
   {
     id: 'rule-reta-lira',
@@ -80,11 +94,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Unstudied Retatrutide + Liraglutide Combination — No Approved Contraindication',
     mechanism:
-      'Concurrent exposure compounds delayed gastric emptying and nausea.',
+      'Retatrutide is investigational. GLP-1 pathway overlap with liraglutide is mechanistic extrapolation; no direct coadministration outcome evidence was identified.',
     discussionPrompt:
       'Discuss evidence-based approved therapies with your clinician.',
-    citation: 'Mechanistic extrapolation only; no retatrutide/liraglutide coadministration trial identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-reta-ev-1', 'fda-saxenda-pi-2026'],
   },
   {
     id: 'rule-reta-dula',
@@ -94,11 +112,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Unstudied Retatrutide + Dulaglutide Combination — No Approved Contraindication',
     mechanism:
-      'Concurrent GLP-1 receptor stimulation increases severe GI motility inhibition risk.',
+      'Retatrutide is investigational. GLP-1 pathway overlap with dulaglutide is mechanistic extrapolation; no direct coadministration outcome evidence was identified.',
     discussionPrompt:
       'Avoid combining unapproved multi-agonists with prescription GLP-1 therapies.',
-    citation: 'Mechanistic extrapolation only; no retatrutide/dulaglutide coadministration trial identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-reta-ev-1', 'dailymed-trulicity-pi-2026'],
   },
   {
     id: 'rule-cagri-sema',
@@ -108,11 +130,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'moderate',
     title: 'Additive Gastric Slowing & Nausea (Investigational Co-Therapy)',
     mechanism:
-      'Amylin and GLP-1 agonists both delay gastric emptying and reduce appetite; although co-formulated in Phase 3 trials (CagriSema), unmonitored overlap can cause marked nausea and dehydration.',
+      'Coadministration of fixed-dose cagrilintide 2.4 mg plus semaglutide 2.4 mg was studied in two 68-week Phase 3a trials (REDEFINE 1 and 2). Gastrointestinal adverse events were common and mostly mild-to-moderate. This is direct evidence for the studied fixed combination and populations, not evidence that arbitrary doses, titration schedules or other combinations are safe.',
     discussionPrompt:
       'Ask your clinician about trial status and hydration planning rather than self-combining agents.',
     citation: 'Garvey et al., NEJM 2025 REDEFINE 1 (DOI 10.1056/NEJMoa2502081) and REDEFINE 2 (DOI 10.1056/NEJMoa2502082) — fixed cagrilintide/semaglutide combination trials',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'direct_human_study',
+
+    sourceIds: ['nejm-redefine1-cagrisema-2025', 'nejm-redefine2-cagrisema-2025'],
   },
   {
     id: 'rule-cagri-tirz',
@@ -122,11 +148,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Unstudied Amylin + Dual GIP/GLP-1 Gastric Stasis Risk',
     mechanism:
-      'Combining an investigational amylin analog with tirzepatide compounds delayed gastric emptying without established safety trials.',
+      'Cagrilintide and tirzepatide have no identified direct coadministration trial. Delayed gastric emptying and gastrointestinal tolerability are plausible overlapping pharmacology, but pair-specific risk and severity are unknown.',
     discussionPrompt:
       'Discuss GI motility safety with your endocrinologist before layering appetite-suppressing agents.',
-    citation: 'Mechanistic amylin/incretin extrapolation; no cagrilintide/tirzepatide combination trial identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. R. Chen, PharmD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-cagri-ev-1', 'fda-zepbound-pi-2026'],
   },
 
   // Overlapping Somatotropic / GH Axis combinations
@@ -136,12 +166,14 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     compoundId: 'tesamorelin',
     targetId: 'sermorelin',
     severity: 'major',
-    title: 'Duplicate Pituitary GHRH Receptor Stimulation',
+    title: 'Theoretical GHRH-Axis Overlap — Combination Evidence Unavailable',
     mechanism:
-      'Both tesamorelin and sermorelin target pituitary GHRH receptors, creating redundant GH/IGF-1 elevation, fluid retention, and insulin resistance risk.',
+      'Both act through the GHRH/GH axis, but the cited tesamorelin trial and historical sermorelin review do not study the combination. Additive GH/IGF-1 effects and clinical outcomes are unquantified.',
     discussionPrompt:
-      'Ask your endocrinologist to review IGF-1 lab targets and avoid duplicate GHRH analogs.',
-    citation: 'Endocrine Society Clinical Practice Guidelines',
+      'Discuss the evidence gap and any product-specific monitoring considerations with a qualified clinician; this is not a demonstrated clinical interaction.',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
+    sourceIds: ['study-tesa-ev-1', 'study-serm-ev-1'],
+        evidenceBasis: 'mechanistic_extrapolation',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -152,11 +184,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Duplicate Unapproved GHRH(1-29) Stimulation',
     mechanism:
-      'Both agents are GHRH(1-29) analogs acting on the identical pituitary receptor.',
+      'CJC-1295 DAC and sermorelin have separate component-level literature. No direct CJC-1295/sermorelin coadministration study was identified. Do not infer a demonstrated additive clinical effect.',
     discussionPrompt:
       'Review evidence-based endocrine evaluation with your physician.',
-    citation: 'Mechanistic GHRH-axis overlap only; no direct CJC-1295/sermorelin combination study identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-cjc-ev-1', 'study-serm-ev-1'],
   },
   {
     id: 'rule-cjc-ipa',
@@ -166,11 +202,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Unapproved Dual GHRH + GHSR-1a Secretagogue Amplification',
     mechanism:
-      'Synergistic pituitary GH release from combining GHRH and ghrelin-mimetic peptides lacks Phase III human safety trials and elevates risk of supra-physiological IGF-1, edema, and impaired glucose tolerance.',
+      'CJC-1295 DAC and ipamorelin have separate component-level evidence. No human trial of this exact pair was identified; synergy, supraphysiologic IGF-1 and clinical harms are not established outcomes.',
     discussionPrompt:
       'Discuss potential IGF-1, glucose, and proliferative risks with an endocrinologist.',
-    citation: 'Mechanistic secretagogue extrapolation; no direct CJC-1295/ipamorelin combination outcome study identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-cjc-ev-1', 'study-ipa-ev-1'],
   },
   {
     id: 'rule-tesa-ipa',
@@ -180,11 +220,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Amplified GH/IGF-1 Exposure (Rx GHRH + Investigational Ghrelin Mimetic)',
     mechanism:
-      'Combining prescribed tesamorelin with an unapproved ghrelin secretagogue can excessively raise IGF-1 and impair insulin sensitivity.',
+      'Tesamorelin and ipamorelin act on distinct GH-secretagogue pathways, but the cited trials studied each separately. No direct combination trial was identified; additive endocrine and metabolic effects remain theoretical.',
     discussionPrompt:
       'Inform your prescriber about all secretagogues before IGF-1 and HbA1c labs.',
-    citation: 'Mechanistic GH/IGF-1 extrapolation; no direct tesamorelin/ipamorelin combination study identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-tesa-ev-1', 'study-ipa-ev-1'],
   },
   {
     id: 'rule-oct-tesa',
@@ -194,11 +238,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Direct Pharmacodynamic Antagonism (Somatostatin vs. GHRH)',
     mechanism:
-      'Octreotide suppresses pituitary growth hormone secretion via SSTR2/5, directly opposing the mechanism of GHRH analogs like tesamorelin.',
+      'Octreotide suppresses GH secretion and tesamorelin stimulates GH release. Their opposing pharmacology supports a mechanistic interaction hypothesis, but these labels do not establish a clinical outcome or dosing recommendation for the combination.',
     discussionPrompt:
       'Review all endocrine medications with your endocrinologist to avoid conflicting therapies.',
-    citation: 'Pharmacodynamic mechanism only; direct octreotide/tesamorelin clinical interaction evidence not identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['dailymed-sandostatin-pi', 'fda-egrifta-sv-pi-2024'],
   },
   {
     id: 'rule-oxy-ddavp',
@@ -208,10 +256,12 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Additive Antidiuretic & Hyponatremia Risk',
     mechanism:
-      'Oxytocin shares partial sequence homology with vasopressin and exhibits weak antidiuretic activity; combining with desmopressin compounds water retention and severe hyponatremia risk.',
+      'Separate product information describes weak antidiuretic activity and context-dependent water-intoxication risk with oxytocin, and hyponatremia/fluid-retention risk with desmopressin. An additive effect is a pharmacologic concern, but direct clinical coadministration outcome evidence was not identified. Oxytocin risk depends on route, dose and fluid exposure.',
     discussionPrompt:
       'Ask your physician about serum sodium monitoring and fluid limits.',
-    citation: 'FDA Prescribing Information — Pitocin / DDAVP',
+    citation: 'SAHPRA Oxytocin 10 IU/mL Product Information, Section 4.8; DailyMed desmopressin acetate injection Prescribing Information, Sections 5.1 and 7.1 — separate product warnings, not a direct pair study',
+    sourceIds: ['sahpra-oxytocin-pi', 'dailymed-desmopressin-injection-pi'],
+        evidenceBasis: 'class_context',
     reviewedBy: 'Dr. R. Chen, PharmD',
   },
   {
@@ -222,11 +272,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'moderate',
     title: 'Overlapping Hypothalamic-Pituitary Gonadotropin Stimulation',
     mechanism:
-      'Kisspeptin stimulates endogenous GnRH release, overlapping directly with exogenous gonadorelin and risking pituitary GnRHR desensitization.',
+      'Kisspeptin stimulates endogenous GnRH release; gonadorelin is exogenous GnRH. The cited kisspeptin trial and historical GnRH review do not establish outcomes from coadministration or pituitary desensitisation in this combination.',
     discussionPrompt:
       'Coordinate reproductive axis testing protocols exclusively with an endocrinologist.',
-    citation: 'Physiologic mechanism only; no direct kisspeptin/gonadorelin coadministration outcome trial identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-kiss-ev-1', 'study-gnrh-ev-1'],
   },
 
   // Drug-Class Interactions for Extended Peptides
@@ -242,6 +296,8 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Ask your prescriber whether insulin or sulfonylurea dose reductions are indicated.',
     citation: 'FDA Prescribing Information — Trulicity',
+    sourceIds: ['dailymed-trulicity-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -256,6 +312,8 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Verify timing and lab monitoring (e.g., TSH, INR) with your pharmacist.',
     citation: 'FDA Prescribing Information — Dulaglutide Section 7',
+    sourceIds: ['dailymed-trulicity-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. R. Chen, PharmD',
   },
   {
@@ -264,12 +322,14 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     compoundId: 'retatrutide',
     targetId: 'insulin_sulfonylurea',
     severity: 'major',
-    title: 'Pronounced Hypoglycemia Risk with Insulin or Sulfonylureas',
+    title: 'Potential Glucose-Lowering Overlap — Retatrutide Evidence Insufficient',
     mechanism:
-      'Potent GIP/GLP-1 insulinotropic signaling can precipitate hypoglycemia alongside exogenous insulin or secretagogues.',
+      'Retatrutide remains investigational. Its Phase 2 study does not establish an interaction with insulin or provide an approved dose-adjustment protocol. Any hypoglycaemia concern with insulin is unquantified and must not be presented as an established retatrutide interaction.',
     discussionPrompt:
-      'Discuss glucose monitoring targets with your diabetes clinician.',
-    citation: 'No approved retatrutide label or direct retatrutide/insulin interaction study identified',
+      'Treat this as an evidence gap, not a validated interaction or dose-adjustment instruction; discuss investigational exposure with a qualified clinician.',
+    citation: 'Evidence basis: no direct evidence. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
+    sourceIds: ['study-reta-ev-1'],
+        evidenceBasis: 'no_direct_evidence',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -278,12 +338,14 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     compoundId: 'cagrilintide',
     targetId: 'insulin_sulfonylurea',
     severity: 'major',
-    title: 'Severe Post-Prandial Hypoglycemia Risk (Amylin + Insulin Class Warning)',
+    title: 'Potential Glucose-Lowering Overlap — Cagrilintide/Insulin Evidence Insufficient',
     mechanism:
-      'Amylin analogs slow gastric nutrient delivery and suppress glucagon; paired with mealtime insulin or sulfonylureas, severe hypoglycemia can occur.',
+      'Pramlintide product information provides amylin-class context for insulin-associated hypoglycaemia, but pramlintide is not cagrilintide. The cited cagrilintide monotherapy trial does not establish cagrilintide/insulin coadministration risk or dose adjustment.',
     discussionPrompt:
-      'Review mealtime insulin adjustment protocols with your endocrinologist.',
-    citation: 'Pramlintide label is class context only; no cagrilintide/insulin product label or direct interaction study identified',
+      'Treat this as a class-based evidence gap; do not infer a cagrilintide-specific insulin adjustment from this catalogue entry.',
+    citation: 'Evidence basis: class context. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
+    sourceIds: ['dailymed-symlin-pramlintide-pi', 'study-cagri-ev-1'],
+        evidenceBasis: 'class_context',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -296,8 +358,10 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     mechanism:
       'Desmopressin product labeling identifies NSAIDs among concomitant drugs that can increase the risk of water intoxication with hyponatremia; more frequent serum sodium monitoring is advised. This rule does not address bleeding risk.',
     discussionPrompt:
-      'Confirm safe pain-relief alternatives with your prescriber and avoid OTC NSAIDs while taking desmopressin.',
+      'Discuss NSAID use and the label-recommended serum sodium monitoring with the prescriber; this entry does not establish a universal NSAID prohibition.',
     citation: 'DailyMed desmopressin acetate injection Prescribing Information, section 7.1 — drugs that may increase hyponatremia risk',
+    sourceIds: ['dailymed-desmopressin-injection-pi'],
+        evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. R. Chen, PharmD',
   },
   {
@@ -312,6 +376,8 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Ask your endocrinologist about intensified blood glucose monitoring.',
     citation: 'FDA Prescribing Information — Sandostatin',
+    sourceIds: ['dailymed-sandostatin-pi'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -326,6 +392,8 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Ask your pharmacist to check therapeutic drug level monitoring schedules.',
     citation: 'FDA Prescribing Information — Octreotide Section 7',
+    sourceIds: ['dailymed-sandostatin-pi'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. R. Chen, PharmD',
   },
   {
@@ -340,6 +408,8 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Confirm whether digoxin or similar cardiac medications are part of your regimen.',
     citation: 'FDA Prescribing Information — Forteo Section 7',
+    sourceIds: ['fda-forteo-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. R. Chen, PharmD',
   },
   {
@@ -350,11 +420,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'moderate',
     title: 'Blunted GH Response & Additive Insulin Resistance',
     mechanism:
-      'Systemic glucocorticoids suppress pituitary GH responsiveness while both pathways worsen insulin sensitivity.',
+      'No direct sermorelin/corticosteroid interaction study or current sermorelin product label was identified. The cited historical review does not establish a clinically significant interaction or glucose outcome.',
     discussionPrompt:
       'Review glucocorticoid dosing and glycemic labs with your endocrinologist.',
-    citation: 'Mechanistic GH-axis extrapolation; no direct sermorelin/glucocorticoid interaction study identified',
+    citation: 'Evidence basis: no direct evidence. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'no_direct_evidence',
+
+    sourceIds: ['study-serm-ev-1'],
   },
   {
     id: 'rule-ipa-steroids',
@@ -364,11 +438,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'moderate',
     title: 'Additive Glucose Intolerance & Altered GH Axis',
     mechanism:
-      'Concurrent corticosteroid and GH secretagogue exposure increases risk of hyperglycemia.',
+      'The cited ipamorelin proof-of-concept study does not establish an interaction with corticosteroids. A clinically meaningful glucose effect from this combination has not been demonstrated.',
     discussionPrompt:
       'Discuss fasting glucose and HbA1c checks with your physician.',
-    citation: 'Mechanistic glycaemic extrapolation; no direct ipamorelin/glucocorticoid interaction study identified',
+    citation: 'Evidence basis: no direct evidence. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'no_direct_evidence',
+
+    sourceIds: ['study-ipa-ev-1'],
   },
   {
     id: 'rule-semax-bp',
@@ -378,11 +456,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'monitor',
     title: 'Unverified Theoretical Blood Pressure Interaction — Evidence Insufficient',
     mechanism:
-      'No reliable clinical evidence was identified for a Semax-antihypertensive interaction. This is an unverified theoretical hypothesis, not an established interaction.',
+      'No reliable human clinical evidence or product-label source was identified for a Semax–antihypertensive interaction. This is an unverified hypothesis, not an established interaction.',
     discussionPrompt:
       'Track blood pressure readings and review unapproved CNS peptides with your physician.',
-    citation: 'No direct clinical interaction source identified — evidence insufficient',
+    citation: 'No direct clinical interaction evidence or authoritative product-label source identified.',
     reviewedBy: 'Dr. R. Chen, PharmD',
+
+    evidenceBasis: 'no_direct_evidence',
+
+    sourceIds: [],
   },
 
   // Condition Interactions for Extended Peptides
@@ -398,6 +480,8 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Share any personal or family thyroid cancer history immediately with your prescriber.',
     citation: 'FDA Boxed Warning — Trulicity',
+    sourceIds: ['dailymed-trulicity-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -408,11 +492,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'MTC / MEN2: Class-Based Concern Only; No Retatrutide Label Contraindication',
     mechanism:
-      'Retatrutide activates GLP-1 receptors and is excluded in individuals with MTC or MEN2 history.',
+      'Retatrutide includes GLP-1 receptor agonism, and approved GLP-1 product labels carry MTC/MEN2 contraindications. Retatrutide has no approved label; this class analogy does not establish a retatrutide-specific formal contraindication.',
     discussionPrompt:
       'Discuss non-incretin options with your endocrinologist.',
-    citation: 'Retatrutide is investigational; no approved product label or established MTC/MEN2 contraindication identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-reta-ev-1', 'fda-wegovy-pi-2026', 'fda-zepbound-pi-2026'],
   },
   {
     id: 'rule-dula-pancreatitis',
@@ -420,12 +508,14 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     compoundId: 'dulaglutide',
     targetId: 'pancreatitis_history',
     severity: 'major',
-    title: 'History of Pancreatitis Requires Specialist Evaluation',
+    title: 'Acute Pancreatitis Warning — Prior-History Restriction Removed from Current Label',
     mechanism:
-      'Acute pancreatitis has been reported with GLP-1 receptor agonists; alternative therapies are generally preferred.',
+      'Current TRULICITY labeling describes observed acute pancreatitis and directs discontinuation if suspected. The former limitation stating that prior pancreatitis had not been studied and that other therapies should be considered was removed from the label in a 2025 FDA-approved revision. This does not establish absence of clinical risk; it means the old prior-history instruction must not be presented as current label language.',
     discussionPrompt:
-      'Review prior pancreatitis history with your gastroenterologist or endocrinologist.',
-    citation: 'FDA Prescribing Information — Dulaglutide',
+      'Review individual pancreatitis history and current symptoms with the prescriber; do not treat the former label limitation as a current formal contraindication.',
+    citation: 'Current DailyMed TRULICITY Prescribing Information, Section 5.2; FDA supplement approval letter for BLA 125469/S-063 documents removal of the prior-history limitation.',
+    sourceIds: ['dailymed-trulicity-pi-2026', 'fda-trulicity-label-change-2025'],
+    evidenceBasis: 'no_direct_evidence',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -436,11 +526,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'History of Pancreatitis — Retatrutide-Specific Evidence Unverified',
     mechanism:
-      'Retatrutide is investigational. A retatrutide-specific trial protocol exclusion has not been identified in the cited record; do not infer a formal contraindication from class warnings.',
+      'The retatrutide Phase 2 trial does not establish a prior-pancreatitis contraindication or a validated pair-specific interaction. Retatrutide remains investigational; the available source is not a prescribing label.',
     discussionPrompt:
       'Ask your physician about safe non-incretin metabolic strategies.',
-    citation: 'No retatrutide-specific source identified; trial-exclusion claim remains unverified',
+    citation: 'Evidence basis: no direct evidence. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'no_direct_evidence',
+
+    sourceIds: ['study-reta-ev-1'],
   },
   {
     id: 'rule-dula-gastroparesis',
@@ -454,6 +548,8 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Discuss motility symptoms with your gastroenterologist.',
     citation: 'FDA Prescribing Information — Dulaglutide',
+    sourceIds: ['dailymed-trulicity-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -462,12 +558,14 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     compoundId: 'cagrilintide',
     targetId: 'gastroparesis',
     severity: 'major',
-    title: 'Preexisting Severe Gastroparesis',
+    title: 'Potential Gastric-Emptying Concern — Cagrilintide Evidence Insufficient',
     mechanism:
-      'Amylin receptor activation markedly slows gastric emptying, worsening gastroparesis.',
+      'Amylin pharmacology and pramlintide labelling provide class context for delayed gastric emptying. They do not establish a cagrilintide-specific severe-gastroparesis contraindication; direct cagrilintide evidence is insufficient.',
     discussionPrompt:
-      'Avoid motility-slowing agents and consult your gastroenterologist.',
-    citation: 'Amylin-class mechanism extrapolation; no cagrilintide product label or direct severe-gastroparesis study identified',
+      'Do not interpret this as a cagrilintide-specific contraindication; verify the evidence and relevant research or product context with a qualified clinician.',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
+    sourceIds: ['study-cagri-ev-1', 'dailymed-symlin-pramlintide-pi'],
+        evidenceBasis: 'mechanistic_extrapolation',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -476,12 +574,14 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     compoundId: 'desmopressin',
     targetId: 'renal_impairment',
     severity: 'contraindicated',
-    title: 'Contraindicated in Moderate-to-Severe Renal Impairment (CrCl < 50 mL/min)',
+    title: 'Desmopressin Acetate Tablets — Contraindicated at CrCl < 50 mL/min',
     mechanism:
-      'Desmopressin is primarily excreted unchanged by the kidneys; impaired clearance prolongs antidiuretic exposure and markedly increases fatal hyponatremia risk.',
+      'The current DailyMed desmopressin acetate tablet label lists moderate-to-severe renal impairment (creatinine clearance below 50 mL/min) as a contraindication. This is a tablet-label statement and must not be generalized to every desmopressin formulation without checking its own product information.',
     discussionPrompt:
       'Review eGFR and creatinine clearance immediately with your prescribing physician.',
-    citation: 'FDA Prescribing Information — Desmopressin Contraindications',
+    citation: 'DailyMed desmopressin acetate tablets Prescribing Information (updated 19 November 2026), Section 4 — renal impairment contraindication',
+    sourceIds: ['dailymed-desmopressin-tablet-pi'],
+        evidenceBasis: 'formulation_specific_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -496,6 +596,8 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Coordinate osteoporosis therapy selection closely with your oncologist and endocrinologist.',
     citation: 'FDA Prescribing Information — Forteo Warnings',
+    sourceIds: ['fda-forteo-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -506,11 +608,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Theoretical GH/IGF-1 Concern — No Established Sermorelin Contraindication',
     mechanism:
-      'Stimulating pituitary GH and downstream IGF-1 is contraindicated in active neoplasia.',
+      'Tesamorelin labelling contraindicates its own product in active malignancy because it stimulates GH. Sermorelin is a different product; the historical review does not establish a sermorelin-specific cancer contraindication or clinical outcome.',
     discussionPrompt:
       'Consult your oncologist before any growth-hormone-axis agent.',
-    citation: 'Mechanistic extrapolation only; no current sermorelin label contraindication identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-serm-ev-1', 'fda-egrifta-sv-pi-2024'],
   },
   {
     id: 'rule-ipa-cancer',
@@ -520,11 +626,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Theoretical GH/IGF-1 Concern — No Established Ipamorelin Contraindication',
     mechanism:
-      'GHSR-1a stimulation increases GH/IGF-1 signaling, which is contraindicated in active malignancy.',
+      'Tesamorelin label information about GH/IGF-1 and active malignancy is indirect class context only. The ipamorelin trial does not establish cancer outcomes or a formal ipamorelin contraindication.',
     discussionPrompt:
       'Avoid all GH secretagogues and discuss safe support with your oncology team.',
-    citation: 'Mechanistic extrapolation only; no approved ipamorelin product label identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-ipa-ev-1', 'fda-egrifta-sv-pi-2024'],
   },
   {
     id: 'rule-ghk-cancer',
@@ -534,11 +644,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Unstudied Tissue-Remodeling / Angiogenic Pathways in Active Malignancy',
     mechanism:
-      'GHK-Cu modulates TGF-beta, ECM remodeling, and angiogenesis in vitro without clinical oncology safety clearance.',
+      'The cited GHK-Cu review describes preclinical tissue-remodelling and gene-expression findings. It does not establish cancer promotion in humans or a clinical contraindication.',
     discussionPrompt:
       'Discuss any topical or systemic regenerative products with your oncology team.',
-    citation: 'In-vitro GHK-Cu tissue-remodelling literature only; no human oncology outcome evidence identified',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. R. Chen, PharmD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-ghk-ev-1'],
   },
   {
     id: 'rule-epi-cancer',
@@ -548,11 +662,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'In-vitro Telomerase Signal — Clinical Oncology Risk Unestablished',
     mechanism:
-      'Epitalon is claimed in vitro to upregulate telomerase activity; telomerase reactivation is a hallmark of malignant cell immortality and lacks oncology safety clearance.',
+      'The cited epithalon study is in-vitro cell research on telomerase activity. It does not establish cancer risk, cancer promotion or a clinical contraindication in humans.',
     discussionPrompt:
       'Strictly avoid unapproved telomerase-modulating peptides and consult your oncologist.',
-    citation: 'Khavinson et al. 2003 in-vitro fibroblast study; no clinical oncology outcome evidence',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. R. Chen, PharmD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-epi-ev-1'],
   },
   {
     id: 'rule-oxy-htn',
@@ -562,11 +680,15 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'monitor',
     title: 'Route-Specific Haemodynamic Effects — Hypertension Interaction Unestablished',
     mechanism:
-      'Oxytocin product information describes route- and context-dependent haemodynamic effects, including hypotension with rapid IV bolus and water intoxication with high-dose infusion plus electrolyte-free fluids; evidence does not establish an uncontrolled-hypertension interaction.',
+      'The South African oxytocin product information describes hypotension after rapid IV bolus and water intoxication with high-dose infusion plus electrolyte-free fluid. It does not establish uncontrolled hypertension as an interaction or contraindication; route and obstetric context matter.',
     discussionPrompt:
       'Confirm cardiovascular clearance with your physician.',
-    citation: 'SAHPRA Oxytocin 10 IU/mL Product Information, section 4.8 — route-specific haemodynamic effects and water intoxication',
+    citation: 'Evidence basis: no direct evidence. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'no_direct_evidence',
+
+    sourceIds: ['sahpra-oxytocin-pi'],
   },
   {
     id: 'rule-reta-htn',
@@ -576,10 +698,14 @@ export const EXTENDED_INTERACTION_RULES: InteractionRule[] = [
     severity: 'moderate',
     title: 'Phase 2 Heart-Rate Signal — Hypertension Interaction Unestablished',
     mechanism:
-      'Retatrutide Phase 2 reported dose-dependent heart-rate increases that peaked at week 24 and declined thereafter; this does not establish uncontrolled hypertension as a contraindication or direct interaction.',
+      'The retatrutide Phase 2 study reported dose-related heart-rate changes. This is a cardiovascular observation, not evidence that retatrutide causes uncontrolled hypertension or interacts with antihypertensive medicines.',
     discussionPrompt:
       'Discuss resting heart rate and cardiovascular safety with your cardiologist.',
     citation: 'Jastreboff et al., NEJM 2023 Phase 2 retatrutide trial; DOI 10.1056/NEJMoa2301972',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'direct_human_study',
+
+    sourceIds: ['study-reta-ev-1'],
   },
 ];

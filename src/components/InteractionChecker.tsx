@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { ArrowRight, Check, Grid3X3, RotateCcw, ShieldAlert } from 'lucide-react';
+import { EVIDENCE_SOURCE_BY_ID } from '../data/evidenceSources';
 import {
   HEALTH_CONDITIONS,
   MEDICATION_CLASSES,
@@ -279,8 +280,31 @@ export const InteractionChecker: React.FC<InteractionCheckerProps> = ({
                         Discuss with your prescriber:
                       </div>
                       <p className="text-xs text-slate-900 dark:text-[#F1F5F9]">{finding.discussionPrompt}</p>
-                      <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#64748B] pt-1">
-                        Source: {finding.citation} · Reviewer attribution not independently verified
+                      <div className="text-[11px] text-slate-500 dark:text-[#64748B] pt-1 space-y-1">
+                        <p>Evidence basis: {(finding.evidenceBasis ?? 'not yet mapped').replaceAll('_', ' ')} · {finding.citation}</p>
+                        {finding.sourceIds?.length ? (
+                          <div className="flex flex-wrap gap-x-3 gap-y-1">
+                            {finding.sourceIds.map((sourceId) => {
+                              const source = EVIDENCE_SOURCE_BY_ID[sourceId];
+                              if (!source) return null;
+                              return (
+                                <a
+                                  key={source.id}
+                                  href={source.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="underline underline-offset-2 text-cyan-700 dark:text-cyan-400"
+                                >
+                                  {source.publisher}: {source.title}
+                                  {source.sections?.length ? ` (${source.sections.join(', ')})` : ''}
+                                </a>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <p>Structured source link not yet mapped; citation requires manual verification.</p>
+                        )}
+                        <p>Reviewer attribution not independently verified.</p>
                       </div>
                     </div>
                   </article>

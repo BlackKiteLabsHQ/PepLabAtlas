@@ -360,7 +360,7 @@ export const NutritionWorkspace: React.FC<NutritionWorkspaceProps> = ({
             Nutrition Guidance &amp; Daily Tolerance Tracker
           </h1>
           <p className="text-sm text-slate-600 dark:text-[#94A3B8] max-w-[68ch]">
-            Evidence-informed meal timing, protein distribution, hydration, and food-first micronutrient guidance tailored to your dietary pattern, GI sensitivity, and studied compounds.
+            General educational meal-timing, protein-distribution, hydration, and food-first micronutrient frameworks. These are not validated compound-specific nutrition protocols.
           </p>
         </div>
 
@@ -460,7 +460,7 @@ export const NutritionWorkspace: React.FC<NutritionWorkspaceProps> = ({
                 Educational Nutrition Guidance — Consult Your Physician or Registered Dietitian
               </h2>
               <p className="text-xs text-slate-700 dark:text-[#CBD5E1] leading-relaxed max-w-[85ch]">
-                These frameworks summarize supportive whole-food, hydration, and GI-comfort strategies used alongside clinical nutrition care. Individuals with kidney disease, diabetes on insulin/sulfonylureas, gastroparesis, heart failure, or a history of disordered eating should obtain individualized targets from a licensed clinician or registered dietitian.
+                These are general educational frameworks, not validated nutrition protocols for any peptide or medicine. Protein and fluid estimates are rough planning references, not prescriptions or individualized requirements. Kidney or heart disease, fluid restrictions, pregnancy, diabetes treated with insulin/sulfonylureas, gastroparesis, and a history of disordered eating require individualized advice from a licensed clinician or registered dietitian. Do not increase fluid or protein intake based on these estimates when you have a medical restriction.
               </p>
             </div>
           </div>

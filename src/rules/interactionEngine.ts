@@ -72,6 +72,8 @@ export function evaluateSafetyProfile(
               discussionPrompt: rule.discussionPrompt,
               citation: rule.citation,
               reviewedBy: rule.reviewedBy,
+              sourceIds: rule.sourceIds,
+              evidenceBasis: rule.evidenceBasis,
             });
           }
         }
@@ -102,6 +104,8 @@ export function evaluateSafetyProfile(
             discussionPrompt: rule.discussionPrompt,
             citation: rule.citation,
             reviewedBy: rule.reviewedBy,
+            sourceIds: rule.sourceIds,
+            evidenceBasis: rule.evidenceBasis,
           });
         }
       }
@@ -132,6 +136,8 @@ export function evaluateSafetyProfile(
             discussionPrompt: rule.discussionPrompt,
             citation: rule.citation,
             reviewedBy: rule.reviewedBy,
+            sourceIds: rule.sourceIds,
+            evidenceBasis: rule.evidenceBasis,
           });
         }
       }
@@ -196,11 +202,15 @@ export function evaluateSafetyProfile(
     findings.push({
       id: `inv-regulatory-${inv.id}`,
       severity: 'major',
-      title: 'Unapproved / Investigational Regulatory Status',
+      title: 'Investigational / Jurisdiction-Specific Regulatory Status',
       involvedEntities: [inv.name, 'Regulatory & Purity Advisory'],
-      mechanism: inv.regulatoryNote,
+      mechanism: `${inv.regulatoryNote} U.S. FDA compounding guidance applies only to compounded preparations and does not determine registration status in other jurisdictions. Verify the exact product, formulation and indication with the relevant local regulator.`,
       discussionPrompt: `Ask your clinician about evidence-based, approved alternatives to ${inv.name} and review why human RCT safety data is lacking.`,
-      citation: 'FDA Compounding & Unapproved Drug Guidance',
+      citation: 'U.S. FDA guidance for compounded preparations; not a determination of local registration or global approval status.',
+      sourceIds: inv.id === 'semax'
+        ? ['fda-compounded-drugs-general-2026', 'fda-pcac-semax-review-2026']
+        : ['fda-compounded-drugs-general-2026'],
+      evidenceBasis: 'regulatory_context',
       reviewedBy: inv.reviewedBy,
     });
   }
