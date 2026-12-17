@@ -4,6 +4,8 @@ An educational pharmacology and supportive nutrition reference application.
 
 ![PeptideLab Atlas](docs/images/peplab-atlas.png)
 
+> **Support BlackKite Labs:** If you find this project useful, consider [supporting independent development](https://donatr.ee/blackkitelabshq?utm_source=copy&utm_medium=share). Contributions help fund development hardware, AI tools and inference, and project hosting.
+
 ## Contents
 
 - [Requirements](#requirements)
