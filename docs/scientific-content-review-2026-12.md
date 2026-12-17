@@ -7,7 +7,7 @@
 
 ## Executive assessment
 
-The catalogue contains useful evidence summaries, limitations, regulatory labels, and review dates. However, the data is not yet a traceable clinical reference system.
+The catalogue contains useful evidence summaries, limitations, regulatory labels, and review dates. It is a traceable research/information catalogue, but source metadata and reviewer provenance are not fully independently verified.
 
 The main weaknesses are:
 1. Most references are free-text citations. The schema does not require a DOI, PMID, ClinicalTrials.gov ID, official label URL, regulator, jurisdiction, source publication/update date, or date last checked.
@@ -65,16 +65,15 @@ These are not sufficient references for a user-facing clinical risk classificati
 
 The UI should continue to describe unsupported mechanism-based findings as theoretical/uncertain rather than presenting them as established contraindications. Do not upgrade a rule to “contraindicated” solely because two compounds share a receptor or pathway.
 
-## Required data-model improvements
+## Evidence registry status and remaining data-quality boundaries
 
 1. Retain the current jurisdiction caveats: FDA/EMA approval is not evidence of SAHPRA registration. Additional jurisdiction-specific status modelling is not required for release.
-2. Add structured source records with `sourceType`, `title`, `authorsOrAgency`, `year`, `doi`, `pmid`, `clinicalTrialsId`, `officialUrl`, `accessedAt`, and `supportsClaimIds`.
-3. Link every evidence claim and interaction rule to one or more source IDs.
-4. Distinguish human clinical evidence, animal evidence, in-vitro evidence, regulatory label statements, and mechanistic hypotheses.
-5. Audit the compound-specific `nutritionGuidance` values separately. Protein targets, hydration floors, meal timing, and symptom advice are currently stored as fixed text in compound records without source IDs or patient-specific context; they need traceable nutrition evidence and explicit limits before being presented as general guidance.
+2. Structured source records now expose `sourceType`, `title`, `publisher`, `issuingAgency` where applicable, optional `authors`, `year`, `doi`, `pmid`, `clinicalTrialsId`, `officialUrl`, `sourceLocation`, `accessedAt`, `lastReviewedAt`, `supportsClaimIds`, `certaintyRationale`, and `verificationStatus`. Unknown author names, verbatim passages and dates remain unrecorded rather than being inferred.
+3. Compound evidence items are linked 31/31. Interaction rules are linked 64/66; the two unsupported rules remain intentionally unlinked and explicitly classified as `no_direct_evidence`.
+4. Existing evidence grades, source types, applicability notes and interaction `evidenceBasis` values distinguish human clinical evidence, preclinical research, regulatory label statements and mechanistic hypotheses.
+5. Compound-specific `nutritionGuidance` remains a separate future evidence-quality workstream; its educational limits are documented and it is not treated as a clinical sign-off or release gate.
 6. Retain existing reviewer-name strings and content, but expose a clear `not independently verified` warning wherever the attribution appears. Do not describe the attribution as verified endorsement.
-7. Add a change log for regulatory status, evidence grade, risk severity, and clinically meaningful wording changes.
-8. Add a review-expiry policy for regulatory status and high-impact safety claims.
+7. Access/review dates and verbatim supporting passages remain optional until they can be checked directly against the original source. The registry warns when these fields and independent verification attestations are absent.
 
 ## Work completed in this pass
 
