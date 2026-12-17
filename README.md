@@ -63,7 +63,7 @@ Open the local address printed by Vite (the default is `http://127.0.0.1:3000`).
 Useful project commands:
 
 ```bash
-bun run lint       # TypeScript type-check
+bun run lint       # TypeScript type-check and ESLint
 bun run test:unit  # Calculation, scheduler, interaction, diagnostics and pagination tests
 bun run test:rules # Firestore security-rules tests using the Firestore emulator
 bun run test:all   # Run unit and Firestore rules tests
