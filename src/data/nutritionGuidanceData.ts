@@ -341,6 +341,9 @@ export function estimateSupportiveTargets(
   weightKg: number,
   goal: ResearchGoal
 ): { proteinGrams: number; hydrationLiters: number; proteinRangeText: string } {
+  if (!Number.isFinite(weightKg) || weightKg <= 0) {
+    throw new RangeError('Weight must be a finite positive number.');
+  }
   const safeWeight = Math.min(180, Math.max(40, weightKg));
   const multiplier =
     goal === 'tissue_recovery'

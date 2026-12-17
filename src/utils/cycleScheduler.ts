@@ -13,6 +13,7 @@ export type TimeSlotType = 'AM' | 'Midday' | 'PM' | 'Pre-Bed' | 'Split AM/PM';
 
 export type TrackColorId = 'cyan' | 'emerald' | 'amber' | 'sky' | 'violet' | 'rose';
 
+/** Legacy persisted dose fields retained only to read older local timeline records. */
 export interface TitrationStep {
   id: string;
   startWeek: number; // 1-indexed relative to protocol start
@@ -24,10 +25,11 @@ export interface CycleTrack {
   id: string;
   compoundId: string;
   customName?: string;
+  /** Legacy persisted fields; ignored by the research checkpoint scheduler, UI, and exports. */
   doseValue: number;
   doseUnit: MassUnit;
-  vialMassMg: number; // for supply/vial estimation
-  diluentMl: number; // optional reconstitution volume for U-100 draw preview
+  vialMassMg: number;
+  diluentMl: number;
   cadence: CadenceType;
   intervalDays: number; // used when cadence === 'every_n_days'
   weekdays: number[]; // 0=Sun..6=Sat, used for 'days_of_week' or 'weekly'
@@ -47,22 +49,21 @@ export interface ProtocolSchedule {
   startDate: string; // YYYY-MM-DD
   totalWeeks: number;
   tracks: CycleTrack[];
-  completedEventKeys: string[]; // `${dateKey}::${trackId}`
+  completedEventKeys: string[];
+  /** Per-checkpoint date changes keyed by the original generated event key. */
+  eventDateOverrides?: Record<string, string>;
+  /** Individually removed generated checkpoints, keyed by original event key. */
+  excludedEventKeys?: string[]; // `${dateKey}::${trackId}`
   updatedAt: string;
 }
 
-export interface ScheduledDoseEvent {
+export interface ResearchCheckpointEvent {
   eventKey: string;
   dateKey: string;
-  dayIndex: number; // 0-based from protocol startDate
-  weekNumber: number; // 1-based from protocol startDate
+  dayIndex: number; // 0-based from timeline startDate
+  weekNumber: number; // 1-based from timeline startDate
   track: CycleTrack;
   compoundName: string;
-  doseMcg: number;
-  doseDisplay: string;
-  drawVolumeMl: number | null;
-  u100Units: number | null;
-  isTitrationStepStart: boolean;
   cyclePhase: 'on' | 'washout';
 }
 
@@ -72,19 +73,16 @@ export interface DayScheduleSummary {
   weekdayIndex: number; // 0=Sun..6=Sat
   dayIndex: number;
   weekNumber: number;
-  events: ScheduledDoseEvent[];
+  events: ResearchCheckpointEvent[];
   washoutTracks: CycleTrack[];
   overlapTier: SynergyCompatibilityTier | null;
   overlapMessages: string[];
 }
 
-export interface TrackSupplySummary {
+export interface TrackCheckpointSummary {
   track: CycleTrack;
   compoundName: string;
-  totalAdministrations: number;
-  totalMcg: number;
-  totalMg: number;
-  estimatedVials: number;
+  totalCheckpoints: number;
   activeWeekNumbers: number[];
   washoutWeekNumbers: number[];
 }
@@ -161,155 +159,7 @@ export const CADENCE_LABELS: Record<CadenceType, string> = {
   days_of_week: 'Selected Days of Week',
 };
 
-export const PROTOCOL_TEMPLATES: ProtocolTemplate[] = [
-  {
-    id: 'sema-12w-titration',
-    title: '12-Week Weekly Escalation Reference (Semaglutide)',
-    description:
-      'Illustrative weekly cadence modeling 4-week titration steps (250 µg → 500 µg → 1,000 µg) matching clinical trial step intervals.',
-    totalWeeks: 12,
-    tracks: [
-      {
-        compoundId: 'semaglutide',
-        doseValue: 250,
-        doseUnit: 'mcg',
-        vialMassMg: 5,
-        diluentMl: 2,
-        cadence: 'weekly',
-        intervalDays: 7,
-        weekdays: [1], // Monday
-        timeSlot: 'AM',
-        startWeek: 1,
-        onWeeks: 12,
-        offWeeks: 0,
-        repeatCycle: false,
-        colorId: 'cyan',
-        titrationSteps: [
-          { id: 't-step-1', startWeek: 5, doseValue: 500, doseUnit: 'mcg' },
-          { id: 't-step-2', startWeek: 9, doseValue: 1, doseUnit: 'mg' },
-        ],
-        notes: 'Illustrative 4-week titration modeling per STEP trial escalation cadence.',
-      },
-    ],
-  },
-  {
-    id: 'ghrh-5on2off',
-    title: '12-Week 5-On / 2-Off + Washout (Tesamorelin)',
-    description:
-      'Models weekday pituitary GHRHR stimulation (Mon–Fri) for 8 active weeks followed by a 4-week washout phase.',
-    totalWeeks: 12,
-    tracks: [
-      {
-        compoundId: 'tesamorelin',
-        doseValue: 1,
-        doseUnit: 'mg',
-        vialMassMg: 10,
-        diluentMl: 2,
-        cadence: 'weekdays_5_on_2_off',
-        intervalDays: 1,
-        weekdays: [1, 2, 3, 4, 5],
-        timeSlot: 'Pre-Bed',
-        startWeek: 1,
-        onWeeks: 8,
-        offWeeks: 4,
-        repeatCycle: true,
-        colorId: 'emerald',
-        titrationSteps: [],
-        notes: 'Evening fasted schedule modeling 8 weeks on / 4 weeks off cycling.',
-      },
-    ],
-  },
-  {
-    id: 'tissue-cycle-staggered',
-    title: '10-Week Preclinical Tissue Cycle (BPC-157 + TB-500)',
-    description:
-      'Daily BPC-157 paired with twice-weekly TB-500 (Mon/Thu) for 6 active weeks followed by a 4-week washout window.',
-    totalWeeks: 10,
-    tracks: [
-      {
-        compoundId: 'bpc157',
-        doseValue: 250,
-        doseUnit: 'mcg',
-        vialMassMg: 5,
-        diluentMl: 2,
-        cadence: 'daily',
-        intervalDays: 1,
-        weekdays: [0, 1, 2, 3, 4, 5, 6],
-        timeSlot: 'AM',
-        startWeek: 1,
-        onWeeks: 6,
-        offWeeks: 4,
-        repeatCycle: false,
-        colorId: 'sky',
-        titrationSteps: [],
-        notes: 'Investigational preclinical tissue modeling — zero human RCT clearance.',
-      },
-      {
-        compoundId: 'tb500',
-        doseValue: 2,
-        doseUnit: 'mg',
-        vialMassMg: 10,
-        diluentMl: 2,
-        cadence: 'days_of_week',
-        intervalDays: 3,
-        weekdays: [1, 4],
-        timeSlot: 'PM',
-        startWeek: 1,
-        onWeeks: 6,
-        offWeeks: 4,
-        repeatCycle: false,
-        colorId: 'amber',
-        titrationSteps: [],
-        notes: 'Mon/Thu cadence aligned with 6-week active phase + 4-week washout.',
-      },
-    ],
-  },
-  {
-    id: 'neuro-2on1off',
-    title: '8-Week Pulsed Neurotrophic Cycle (Semax + Selank)',
-    description:
-      'Repeating 2-weeks-ON / 1-week-OFF pulsed intranasal cycle on weekdays with alternating start offsets.',
-    totalWeeks: 8,
-    tracks: [
-      {
-        compoundId: 'semax',
-        doseValue: 300,
-        doseUnit: 'mcg',
-        vialMassMg: 5,
-        diluentMl: 2.5,
-        cadence: 'weekdays_5_on_2_off',
-        intervalDays: 1,
-        weekdays: [1, 2, 3, 4, 5],
-        timeSlot: 'AM',
-        startWeek: 1,
-        onWeeks: 2,
-        offWeeks: 1,
-        repeatCycle: true,
-        colorId: 'violet',
-        titrationSteps: [],
-        notes: 'Morning neurotrophic pulse (2 wks ON / 1 wk OFF repeating).',
-      },
-      {
-        compoundId: 'selank',
-        doseValue: 250,
-        doseUnit: 'mcg',
-        vialMassMg: 5,
-        diluentMl: 2.5,
-        cadence: 'weekdays_5_on_2_off',
-        intervalDays: 1,
-        weekdays: [1, 2, 3, 4, 5],
-        timeSlot: 'PM',
-        startWeek: 2,
-        onWeeks: 2,
-        offWeeks: 1,
-        repeatCycle: true,
-        colorId: 'emerald',
-        titrationSteps: [],
-        notes: 'Staggered Week 2 start for tolerability observation.',
-      },
-    ],
-  },
-];
+export const PROTOCOL_TEMPLATES: ProtocolTemplate[] = [];
 
 export function parseLocalDate(dateStr: string): Date {
   const parts = dateStr.split('-').map(Number);
@@ -366,34 +216,6 @@ export function getTrackCyclePhaseForWeek(
   return posInCycle < onW ? 'on' : 'washout';
 }
 
-export function resolveDoseForWeek(
-  track: CycleTrack,
-  weekNumber: number
-): { doseMcg: number; doseDisplay: string; isStepStart: boolean } {
-  let activeValue = track.doseValue;
-  let activeUnit = track.doseUnit;
-  let isStepStart = false;
-
-  const sortedSteps = [...track.titrationSteps].sort((a, b) => a.startWeek - b.startWeek);
-  for (const step of sortedSteps) {
-    if (weekNumber >= step.startWeek) {
-      activeValue = step.doseValue;
-      activeUnit = step.doseUnit;
-      if (weekNumber === step.startWeek) {
-        isStepStart = true;
-      }
-    }
-  }
-
-  const doseMcg = activeUnit === 'mg' ? activeValue * 1000 : activeValue;
-  const doseDisplay =
-    doseMcg >= 1000
-      ? `${Number((doseMcg / 1000).toFixed(3))} mg`
-      : `${Number(doseMcg.toFixed(1))} µg`;
-
-  return { doseMcg, doseDisplay, isStepStart };
-}
-
 function isCadenceActiveOnDay(
   track: CycleTrack,
   dayIndexFromTrackStart: number,
@@ -417,37 +239,76 @@ function isCadenceActiveOnDay(
   }
 }
 
+
+/**
+ * Normalize previously saved dose-bearing schedules into neutral research timelines.
+ * Legacy dose, titration, quantity, reconstitution, notes, and completion data are discarded.
+ * Observation cadence and date-window preferences are retained as scheduling preferences.
+ */
+export function normalizeResearchTimeline(protocol: ProtocolSchedule): ProtocolSchedule {
+  return {
+    ...protocol,
+    name: protocol.name.toLowerCase().includes('research observation')
+      ? protocol.name
+      : `${protocol.name} — Research Observation Only`,
+    completedEventKeys: [],
+    tracks: protocol.tracks.map((track) => ({
+      ...track,
+      doseValue: 0,
+      doseUnit: 'mcg',
+      vialMassMg: 0,
+      diluentMl: 0,
+      titrationSteps: [],
+      notes: '',
+    })),
+  };
+}
+
 export function buildProtocolScheduleDays(protocol: ProtocolSchedule): {
   days: DayScheduleSummary[];
-  supplySummaries: TrackSupplySummary[];
+  trackSummaries: TrackCheckpointSummary[];
 } {
   const start = parseLocalDate(protocol.startDate);
   const totalDays = Math.max(7, Math.min(168, protocol.totalWeeks * 7));
   const compoundMap = new Map(PEPTIDE_COMPOUNDS.map((c) => [c.id, c]));
-
-  const days: DayScheduleSummary[] = [];
+  const excluded = new Set(protocol.excludedEventKeys ?? []);
+  const dateOverrides = protocol.eventDateOverrides ?? {};
+  const daysByDate = new Map<string, DayScheduleSummary>();
   const trackCounts = new Map<
     string,
-    { count: number; totalMcg: number; activeWeeks: Set<number>; washoutWeeks: Set<number> }
+    { count: number; activeWeeks: Set<number>; washoutWeeks: Set<number> }
   >();
 
-  for (const t of protocol.tracks) {
-    trackCounts.set(t.id, {
-      count: 0,
-      totalMcg: 0,
-      activeWeeks: new Set(),
-      washoutWeeks: new Set(),
-    });
+  for (const track of protocol.tracks) {
+    trackCounts.set(track.id, { count: 0, activeWeeks: new Set(), washoutWeeks: new Set() });
   }
+
+  const ensureDay = (dateKey: string): DayScheduleSummary => {
+    const existing = daysByDate.get(dateKey);
+    if (existing) return existing;
+    const date = parseLocalDate(dateKey);
+    const dayIndex = Math.round((date.getTime() - start.getTime()) / 86400000);
+    const day: DayScheduleSummary = {
+      dateKey,
+      dayOfMonth: date.getDate(),
+      weekdayIndex: date.getDay(),
+      dayIndex,
+      weekNumber: Math.floor(dayIndex / 7) + 1,
+      events: [],
+      washoutTracks: [],
+      overlapTier: null,
+      overlapMessages: [],
+    };
+    daysByDate.set(dateKey, day);
+    return day;
+  };
 
   for (let dIdx = 0; dIdx < totalDays; dIdx++) {
     const current = addDays(start, dIdx);
     const dateKey = formatDateKey(current);
     const weekdayIndex = current.getDay();
     const weekNumber = Math.floor(dIdx / 7) + 1;
-
-    const events: ScheduledDoseEvent[] = [];
-    const washoutTracks: CycleTrack[] = [];
+    const day = ensureDay(dateKey);
 
     for (const track of protocol.tracks) {
       const phase = getTrackCyclePhaseForWeek(track, weekNumber);
@@ -455,57 +316,45 @@ export function buildProtocolScheduleDays(protocol: ProtocolSchedule): {
 
       if (phase === 'washout') {
         tracker.washoutWeeks.add(weekNumber);
-        washoutTracks.push(track);
+        day.washoutTracks.push(track);
         continue;
       }
-      if (phase !== 'on') {
-        continue;
-      }
+      if (phase !== 'on') continue;
 
       tracker.activeWeeks.add(weekNumber);
       const trackStartDayIdx = (track.startWeek - 1) * 7;
       const relDayIdx = dIdx - trackStartDayIdx;
+      if (!isCadenceActiveOnDay(track, relDayIdx, weekdayIndex)) continue;
 
-      if (isCadenceActiveOnDay(track, relDayIdx, weekdayIndex)) {
-        const { doseMcg, doseDisplay, isStepStart } = resolveDoseForWeek(track, weekNumber);
-        const isFirstDayOfStepWeek = isStepStart && relDayIdx % 7 === 0;
+      const eventKey = dateKey + '::' + track.id;
+      if (excluded.has(eventKey)) continue;
+      const scheduledDateKey = dateOverrides[eventKey] || dateKey;
+      const scheduledDay = ensureDay(scheduledDateKey);
+      const scheduledDate = parseLocalDate(scheduledDateKey);
+      const scheduledDayIndex = Math.round((scheduledDate.getTime() - start.getTime()) / 86400000);
+      const scheduledWeekNumber = Math.floor(scheduledDayIndex / 7) + 1;
 
-        let drawVolumeMl: number | null = null;
-        let u100Units: number | null = null;
-        if (track.vialMassMg > 0 && track.diluentMl > 0) {
-          const concMcgPerMl = (track.vialMassMg * 1000) / track.diluentMl;
-          if (concMcgPerMl > 0) {
-            drawVolumeMl = doseMcg / concMcgPerMl;
-            u100Units = drawVolumeMl * 100;
-          }
-        }
-
-        events.push({
-          eventKey: `${dateKey}::${track.id}`,
-          dateKey,
-          dayIndex: dIdx,
-          weekNumber,
-          track,
-          compoundName: getCompoundDisplayName(track),
-          doseMcg,
-          doseDisplay,
-          drawVolumeMl,
-          u100Units,
-          isTitrationStepStart: isFirstDayOfStepWeek,
-          cyclePhase: 'on',
-        });
-
-        tracker.count += 1;
-        tracker.totalMcg += doseMcg;
-      }
+      // Events are research/observation checkpoints only; no dose or administration quantity is calculated.
+      scheduledDay.events.push({
+        eventKey,
+        dateKey: scheduledDateKey,
+        dayIndex: scheduledDayIndex,
+        weekNumber: scheduledWeekNumber,
+        track,
+        compoundName: getCompoundDisplayName(track),
+        cyclePhase: 'on',
+      });
+      tracker.count += 1;
     }
+  }
 
-    // Evaluate same-day compound overlaps
-    let overlapTier: SynergyCompatibilityTier | null = null;
-    const overlapMessages: string[] = [];
-    const activeCatalogCompounds = events
-      .map((ev) => compoundMap.get(ev.track.compoundId))
-      .filter((c): c is NonNullable<typeof c> => Boolean(c));
+  const days = Array.from(daysByDate.values()).sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+
+  // Evaluate same-day compound overlaps after date overrides have been applied.
+  for (const day of days) {
+    const activeCatalogCompounds = day.events
+      .map((event) => compoundMap.get(event.track.compoundId))
+      .filter((compound): compound is NonNullable<typeof compound> => Boolean(compound));
 
     for (let i = 0; i < activeCatalogCompounds.length; i++) {
       for (let j = i + 1; j < activeCatalogCompounds.length; j++) {
@@ -514,47 +363,28 @@ export function buildProtocolScheduleDays(protocol: ProtocolSchedule): {
         if (cA.id === cB.id) continue;
         const pair = evaluateSynergyPair(cA, cB);
         if (pair.tier === 'contraindicated' || pair.tier === 'redundant_antagonistic') {
-          if (!overlapTier || pair.tier === 'contraindicated') {
-            overlapTier = pair.tier;
-          }
-          overlapMessages.push(`${cA.name} + ${cB.name}: ${pair.tierLabel}`);
-        } else if (pair.tier === 'caution_overlap' && !overlapTier) {
-          overlapTier = 'caution_overlap';
-          overlapMessages.push(`${cA.name} + ${cB.name}: ${pair.pathwayRelationship}`);
+          if (!day.overlapTier || pair.tier === 'contraindicated') day.overlapTier = pair.tier;
+          day.overlapMessages.push(cA.name + ' + ' + cB.name + ': ' + pair.tierLabel);
+        } else if (pair.tier === 'caution_overlap' && !day.overlapTier) {
+          day.overlapTier = 'caution_overlap';
+          day.overlapMessages.push(cA.name + ' + ' + cB.name + ': ' + pair.pathwayRelationship);
         }
       }
     }
-
-    days.push({
-      dateKey,
-      dayOfMonth: current.getDate(),
-      weekdayIndex,
-      dayIndex: dIdx,
-      weekNumber,
-      events,
-      washoutTracks,
-      overlapTier,
-      overlapMessages,
-    });
   }
 
-  const supplySummaries: TrackSupplySummary[] = protocol.tracks.map((track) => {
+  const trackSummaries: TrackCheckpointSummary[] = protocol.tracks.map((track) => {
     const tracker = trackCounts.get(track.id)!;
-    const totalMg = tracker.totalMcg / 1000;
-    const vialMg = Math.max(0.1, track.vialMassMg || 5);
     return {
       track,
       compoundName: getCompoundDisplayName(track),
-      totalAdministrations: tracker.count,
-      totalMcg: tracker.totalMcg,
-      totalMg,
-      estimatedVials: Math.ceil(totalMg / vialMg),
+      totalCheckpoints: tracker.count,
       activeWeekNumbers: Array.from(tracker.activeWeeks).sort((a, b) => a - b),
       washoutWeekNumbers: Array.from(tracker.washoutWeeks).sort((a, b) => a - b),
     };
   });
 
-  return { days, supplySummaries };
+  return { days, trackSummaries };
 }
 
 export function generateProtocolCsv(
@@ -565,12 +395,8 @@ export function generateProtocolCsv(
     'Date',
     'Week',
     'Day',
-    'Compound',
-    'Dose (mcg)',
-    'Dose Display',
-    'Draw Volume (mL)',
-    'U-100 Units',
-    'Time Slot',
+    'Research Item',
+    'Event Type',
     'Overlap Flag',
   ];
   const rows: string[][] = [header];
@@ -582,11 +408,7 @@ export function generateProtocolCsv(
         `Week ${day.weekNumber}`,
         WEEKDAY_SHORT[day.weekdayIndex],
         ev.compoundName,
-        String(Number(ev.doseMcg.toFixed(2))),
-        ev.doseDisplay,
-        ev.drawVolumeMl != null ? ev.drawVolumeMl.toFixed(3) : '',
-        ev.u100Units != null ? ev.u100Units.toFixed(1) : '',
-        ev.track.timeSlot,
+        'Research checkpoint (not an administration reminder)',
         day.overlapMessages.join('; '),
       ]);
     }
@@ -606,36 +428,24 @@ export function generateProtocolIcs(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Peptidelab Atlas//Protocol Cycle Scheduler//EN',
+    'PRODID:-//Peptidelab Atlas//Research Observation Timeline//EN',
     'CALSCALE:GREGORIAN',
     `X-WR-CALNAME:${protocol.name.replace(/[,;]/g, ' ')}`,
   ];
 
-  const slotHourMap: Record<TimeSlotType, string> = {
-    AM: '080000',
-    Midday: '123000',
-    PM: '180000',
-    'Pre-Bed': '213000',
-    'Split AM/PM': '080000',
-  };
 
   for (const day of days) {
     for (const ev of day.events) {
       const dateCompact = day.dateKey.replace(/-/g, '');
-      const timeStr = slotHourMap[ev.track.timeSlot] ?? '080000';
       const uid = `${dateCompact}-${ev.track.id}@peptidelabatlas`;
-      const volNote =
-        ev.u100Units != null
-          ? ` (${ev.drawVolumeMl?.toFixed(3)} mL / ${ev.u100Units.toFixed(1)} U-100 units)`
-          : '';
       lines.push(
         'BEGIN:VEVENT',
         `UID:${uid}`,
         `DTSTAMP:${dateCompact}T080000Z`,
-        `DTSTART:${dateCompact}T${timeStr}`,
-        `DURATION:PT15M`,
-        `SUMMARY:${ev.compoundName} — ${ev.doseDisplay} (${ev.track.timeSlot})`,
-        `DESCRIPTION:Week ${day.weekNumber} · ${ev.compoundName} ${ev.doseDisplay}${volNote}. Educational protocol modeling reference.`,
+        `DTSTART;VALUE=DATE:${dateCompact}`,
+        `DTEND;VALUE=DATE:${formatDateKey(addDays(parseLocalDate(day.dateKey), 1)).replace(/-/g, '')}`,
+        `SUMMARY:Research checkpoint — ${ev.compoundName}`,
+        `DESCRIPTION:Week ${day.weekNumber} research observation checkpoint. Not an administration reminder, treatment schedule, or dosing instruction.`,
         'END:VEVENT'
       );
     }

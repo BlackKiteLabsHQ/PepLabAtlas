@@ -5,8 +5,7 @@ export type SynergyCompatibilityTier =
   | 'contraindicated'
   | 'redundant_antagonistic'
   | 'caution_overlap'
-  | 'complementary_clinical'
-  | 'orthogonal_investigational';
+  | 'insufficient_combination_evidence';
 
 export type PkHalfLifeBucket = 'ultra_short' | 'short' | 'intermediate' | 'long_weekly';
 
@@ -50,11 +49,12 @@ export interface StackEvaluationSummary {
     systemId: BodySystemId;
     label: string;
     compounds: PeptideCompound[];
-    status: 'inactive' | 'single_pathway' | 'multi_complementary' | 'overlapping_receptor';
+    status: 'inactive' | 'single_pathway' | 'multi_distinct' | 'overlapping_receptor';
   }[];
   combinedMonitoringLabs: string[];
   gastricDelayWarning: boolean;
   investigationalCount: number;
+  historicalDiscontinuedCount: number;
 }
 
 export interface CuratedStackScenario {
@@ -68,7 +68,7 @@ export const CURATED_STACK_SCENARIOS: CuratedStackScenario[] = [
   {
     id: 'cagri-sema-trial',
     title: 'Incretin + Amylin Co-Trial (Semaglutide + Cagrilintide)',
-    subtitle: 'Complementary GLP-1R & AMY1R/3R satiety pathways with additive gastric-slowing caution.',
+    subtitle: 'Distinct GLP-1R & AMY1R/3R satiety pathways with additive gastric-slowing caution.',
     compoundIds: ['semaglutide', 'cagrilintide'],
   },
   {
@@ -133,8 +133,7 @@ const TIER_RANK: Record<SynergyCompatibilityTier, number> = {
   contraindicated: 4,
   redundant_antagonistic: 3,
   caution_overlap: 2,
-  orthogonal_investigational: 1,
-  complementary_clinical: 0,
+  insufficient_combination_evidence: 0,
 };
 
 export const TIER_META: Record<
@@ -159,17 +158,11 @@ export const TIER_META: Record<
     code: '◆',
     description: 'Distinct primary receptors with additive GI slowing, hemodynamic, or fluid monitoring burden.',
   },
-  complementary_clinical: {
-    label: 'Complementary with Clinical Precedent',
-    shortLabel: 'Complementary (Rx/Trial)',
-    code: '●',
-    description: 'Non-overlapping receptor targets where at least one or both agents have human clinical data.',
-  },
-  orthogonal_investigational: {
-    label: 'Orthogonal Preclinical Pathways',
-    shortLabel: 'Orthogonal (Preclinical)',
-    code: '○',
-    description: 'Distinct experimental mechanisms lacking controlled human co-administration safety trials.',
+  insufficient_combination_evidence: {
+    label: 'Insufficient Combination Evidence',
+    shortLabel: 'Combination Evidence Missing',
+    code: '?',
+    description: 'Individual approval, distinct mechanisms, or preclinical rationale do not establish combination safety, efficacy, or clinical complementarity.',
   },
 };
 
@@ -243,69 +236,69 @@ interface CuratedPairOverride {
 const CURATED_PAIR_NOTES: Record<string, CuratedPairOverride> = {
   'cagrilintide+semaglutide': {
     tier: 'caution_overlap',
-    pathwayRelationship: 'Complementary Hypothalamic Satiety (GLP-1R + AMY1R/3R) with Additive Gastric Slowing',
+    pathwayRelationship: 'Distinct Hypothalamic Satiety (GLP-1R + AMY1R/3R) with Additive Gastric Slowing',
     evidenceSummary:
       'Co-formulated as CagriSema in Phase 1b–3 trials (Enebo et al., Lancet 2021), demonstrating additive weight/glycemic effects via distinct hindbrain/hypothalamic nuclei while requiring slow titration due to compounding nausea.',
     monitoringNotes: ['Hydration & electrolytes', 'Gastric emptying / reflux symptoms', 'HbA1c & fasting glucose'],
   },
   'semaglutide+tesamorelin': {
-    tier: 'complementary_clinical',
+    tier: 'insufficient_combination_evidence',
     pathwayRelationship: 'Orthogonal Endocrine Axes (Incretin GLP-1R vs. Pituitary GHRHR / IGF-1)',
     evidenceSummary:
       'Both are FDA-approved prescription peptides targeting distinct pathways (appetite/incretin vs. pulsatile GH/visceral lipolysis) with zero direct receptor competition, though IGF-1 and insulin sensitivity require physician co-monitoring.',
     monitoringNotes: ['Serum IGF-1', 'Fasting glucose & HbA1c', 'Lean mass & resistance training adherence'],
   },
   'tesamorelin+tirzepatide': {
-    tier: 'complementary_clinical',
+    tier: 'insufficient_combination_evidence',
     pathwayRelationship: 'Orthogonal Dual Incretin (GIPR/GLP-1R) + Pituitary GHRHR Axis',
     evidenceSummary:
       'Targets non-overlapping metabolic and somatotropic receptors. Weekly albumin-bound tirzepatide contrasts sharply with daily short-acting tesamorelin (~30 min peptide t1/2, 24h IGF-1 wave); clinician monitoring of glucose and IGF-1 is essential.',
     monitoringNotes: ['Serum IGF-1', 'Fasting glucose & HbA1c', 'Joint/fluid retention check'],
   },
   'bpc157+tb500': {
-    tier: 'orthogonal_investigational',
+    tier: 'insufficient_combination_evidence',
     pathwayRelationship: 'Orthogonal Preclinical Tissue Pathways (NO/FAK-Paxillin vs. G-Actin Sequestration)',
     evidenceSummary:
       'Frequently paired in preclinical musculoskeletal models because BPC-157 modulates VEGFR2/eNOS pathways while Thymosin Beta-4 fragments sequester G-actin for cell migration; however, zero human RCT co-administration safety data exist.',
     monitoringNotes: ['Investigational status acknowledgment', 'Oncology/angiogenesis screening'],
   },
   'bpc157+ghk_cu': {
-    tier: 'orthogonal_investigational',
+    tier: 'insufficient_combination_evidence',
     pathwayRelationship: 'Orthogonal ECM & Vascular Signaling (Pentadecapeptide vs. Copper Tripeptide)',
     evidenceSummary:
       'Preclinical studies explore distinct mechanisms (angiogenic FAK signaling vs. TGF-beta collagen remodeling); lacks controlled human combination trials.',
     monitoringNotes: ['Serum copper / ceruloplasmin if systemic', 'Investigational status acknowledgment'],
   },
   'ghk_cu+tb500': {
-    tier: 'orthogonal_investigational',
+    tier: 'insufficient_combination_evidence',
     pathwayRelationship: 'Orthogonal Actin Migration & Collagen Remodeling Axes',
     evidenceSummary:
       'Non-overlapping preclinical targets (G-actin sequestration vs. copper-dependent ECM gene modulation); human co-administration remains unstudied.',
     monitoringNotes: ['Copper/zinc balance', 'Oncology screening'],
   },
   'selank+semax': {
-    tier: 'orthogonal_investigational',
-    pathwayRelationship: 'Complementary Intranasal Neurotrophic & Anxiolytic Pathways (BDNF/MC4 vs. Tuftsin/GABA)',
+    tier: 'insufficient_combination_evidence',
+    pathwayRelationship: 'Distinct Intranasal Neurotrophic & Anxiolytic Pathways (BDNF/MC4 vs. Tuftsin/GABA)',
     evidenceSummary:
       'Both are Pro-Gly-Pro stabilized heptapeptides studied intranasally in regional clinical literature with ultra-short plasma half-lives; Semax targets BDNF/melanocortin signaling while Selank modulates GABAergic/enkephalin pathways.',
     monitoringNotes: ['Blood pressure / autonomic tone', 'Intranasal mucosal tolerance'],
   },
   'kpv+bpc157': {
-    tier: 'orthogonal_investigational',
-    pathwayRelationship: 'Complementary Mucosal Barrier Pathways (PepT1/NF-κB Inhibition vs. GI Nitric Oxide)',
+    tier: 'insufficient_combination_evidence',
+    pathwayRelationship: 'Distinct Mucosal Barrier Pathways (PepT1/NF-κB Inhibition vs. GI Nitric Oxide)',
     evidenceSummary:
       'Preclinical colitis and epithelial models investigate KPV uptake via PepT1 alongside BPC-157 vascular mucosal protection; human RCT combination data are absent.',
     monitoringNotes: ['GI symptom log', 'Investigational status acknowledgment'],
   },
   'kpv+thymosin_alpha_1': {
-    tier: 'orthogonal_investigational',
+    tier: 'insufficient_combination_evidence',
     pathwayRelationship: 'Distinct Immune Modulation (NF-κB Downregulation vs. TLR2/9 T-Cell Priming)',
     evidenceSummary:
       'Targets different arms of immune signaling (pro-inflammatory cytokine suppression vs. dendritic/T-cell maturation) without published human combination trials.',
     monitoringNotes: ['Autoimmune / inflammatory markers', 'CBC with differential'],
   },
   'mots_c+semaglutide': {
-    tier: 'orthogonal_investigational',
+    tier: 'insufficient_combination_evidence',
     pathwayRelationship: 'Theoretical Metabolic Complement (AMPK / Mitochondrial vs. Incretin GLP-1R)',
     evidenceSummary:
       'Preclinical AMPK/folate-AICAR pathways differ from incretin receptors, though MOTS-c lacks human pharmacokinetic or safety trial clearance alongside prescription GLP-1 therapy.',
@@ -345,35 +338,19 @@ export function evaluateSynergyPair(
   let tier: SynergyCompatibilityTier;
   if (matchedRule?.severity === 'contraindicated') {
     tier = 'contraindicated';
-  } else if (curated) {
-    tier = curated.tier;
-  } else if (matchedRule?.severity === 'major') {
+  } else if (matchedRule?.severity === 'major' || sharedReceptors.length > 0) {
     tier = 'redundant_antagonistic';
-  } else if (sharedReceptors.length > 0) {
-    tier = 'redundant_antagonistic';
-  } else if (matchedRule?.severity === 'moderate' || matchedRule?.severity === 'monitor') {
-    tier = 'caution_overlap';
   } else if (
+    matchedRule?.severity === 'moderate' ||
+    matchedRule?.severity === 'monitor' ||
     (pkA.gastricSlowingEffect && pkB.gastricSlowingEffect) ||
     (pkA.fluidElectrolyteShift && pkB.fluidElectrolyteShift) ||
     (pkA.ghIgfAxisActive && pkB.ghIgfAxisActive)
   ) {
     tier = 'caution_overlap';
-  } else if (
-    compoundA.regulatoryStatus === 'approved_rx' &&
-    compoundB.regulatoryStatus === 'approved_rx'
-  ) {
-    tier = 'complementary_clinical';
-  } else if (
-    compoundA.regulatoryStatus === 'approved_rx' ||
-    compoundB.regulatoryStatus === 'approved_rx'
-  ) {
-    tier =
-      pkA.gastricSlowingEffect || pkB.gastricSlowingEffect
-        ? 'caution_overlap'
-        : 'orthogonal_investigational';
   } else {
-    tier = 'orthogonal_investigational';
+    // Curated mechanistic notes and individual product approvals do not establish pair compatibility.
+    tier = 'insufficient_combination_evidence';
   }
 
   // PK Synchrony Description
@@ -393,6 +370,9 @@ export function evaluateSynergyPair(
   // Pathway & Evidence Summaries
   let pathwayRelationship = curated?.pathwayRelationship ?? '';
   let evidenceSummary = curated?.evidenceSummary ?? '';
+  if (curated) {
+    evidenceSummary = `Combination compatibility is not established by this classification. The following is a descriptive literature/mechanism note, not a safety or efficacy determination: ${evidenceSummary}`;
+  }
 
   if (matchedRule && !curated) {
     pathwayRelationship = matchedRule.title;
@@ -404,16 +384,10 @@ export function evaluateSynergyPair(
     } else if (sharedSystems.length > 0) {
       const sysNames = sharedSystems.map((s) => BODY_SYSTEM_META[s].label).join(' & ');
       pathwayRelationship = `Distinct receptors converging on ${sysNames}.`;
-      evidenceSummary =
-        compoundA.regulatoryStatus === 'approved_rx' && compoundB.regulatoryStatus === 'approved_rx'
-          ? `Non-overlapping primary receptors (${compoundA.primaryReceptors[0]} vs. ${compoundB.primaryReceptors[0]}) across shared organ systems; monitor additive physiologic effects with a clinician.`
-          : `Orthogonal receptor mechanisms (${compoundA.primaryReceptors[0]} vs. ${compoundB.primaryReceptors[0]}); co-administration safety has not been evaluated in controlled human trials.`;
+      evidenceSummary = `Distinct primary receptors (${compoundA.primaryReceptors[0]} vs. ${compoundB.primaryReceptors[0]}) in shared organ systems. Individual product approvals do not establish combination safety or benefit; no compatibility conclusion is made.`;
     } else {
       pathwayRelationship = `Orthogonal receptors (${compoundA.primaryReceptors[0]} vs. ${compoundB.primaryReceptors[0]}) across separate organ systems.`;
-      evidenceSummary =
-        compoundA.regulatoryStatus === 'approved_rx' && compoundB.regulatoryStatus === 'approved_rx'
-          ? `Mechanistically independent approved therapies; review baseline organ function and drug-timing schedules with your prescriber.`
-          : `Mechanistically distinct experimental pathways with no controlled human co-administration trials.`;
+      evidenceSummary = `Mechanistically distinct pathways. Individual product approvals or separate organ-system targets do not establish combination safety or benefit; no pair-specific compatibility evidence is recorded here.`;
     }
   }
 
@@ -434,11 +408,11 @@ export function evaluateSynergyPair(
   if (pkA.gastricSlowingEffect || pkB.gastricSlowingEffect) {
     monitoring.add('GI motility, hydration & protein sufficiency');
   }
-  if (
-    compoundA.regulatoryStatus === 'investigational' ||
-    compoundB.regulatoryStatus === 'investigational'
-  ) {
-    monitoring.add('Investigational status & absence of human RCT safety data');
+  if (compoundA.regulatoryStatus === 'investigational' || compoundB.regulatoryStatus === 'investigational') {
+    monitoring.add('Investigational status & absence of established product-label safety data');
+  }
+  if (compoundA.regulatoryStatus === 'historical_discontinued' || compoundB.regulatoryStatus === 'historical_discontinued') {
+    monitoring.add('Historical product discontinued; current human marketing authorisation is not established');
   }
 
   const meta = TIER_META[tier];
@@ -477,7 +451,7 @@ export function evaluateStackProfile(compoundIds: string[]): StackEvaluationSumm
   pairs.sort((a, b) => TIER_RANK[b.tier] - TIER_RANK[a.tier]);
 
   const overallTier: SynergyCompatibilityTier =
-    pairs.length > 0 ? pairs[0].tier : 'orthogonal_investigational';
+    pairs.length > 0 ? pairs[0].tier : 'insufficient_combination_evidence';
 
   // Aggregate receptors
   const receptorMap = new Map<string, string[]>();
@@ -496,7 +470,7 @@ export function evaluateStackProfile(compoundIds: string[]): StackEvaluationSumm
   const allSystemIds = Object.keys(BODY_SYSTEM_META) as BodySystemId[];
   const systemCoverage = allSystemIds.map((systemId) => {
     const active = compounds.filter((c) => c.targetSystems.includes(systemId));
-    let status: 'inactive' | 'single_pathway' | 'multi_complementary' | 'overlapping_receptor' =
+    let status: 'inactive' | 'single_pathway' | 'multi_distinct' | 'overlapping_receptor' =
       'inactive';
     if (active.length === 1) {
       status = 'single_pathway';
@@ -508,7 +482,7 @@ export function evaluateStackProfile(compoundIds: string[]): StackEvaluationSumm
             c1.primaryReceptors.some((r) => c2.primaryReceptors.includes(r))
         )
       );
-      status = hasSharedReceptor ? 'overlapping_receptor' : 'multi_complementary';
+      status = hasSharedReceptor ? 'overlapping_receptor' : 'multi_distinct';
     }
     return {
       systemId,
@@ -533,5 +507,6 @@ export function evaluateStackProfile(compoundIds: string[]): StackEvaluationSumm
     combinedMonitoringLabs: Array.from(labSet),
     gastricDelayWarning: pkProfiles.some((pk) => pk.gastricSlowingEffect),
     investigationalCount: compounds.filter((c) => c.regulatoryStatus === 'investigational').length,
+    historicalDiscontinuedCount: compounds.filter((c) => c.regulatoryStatus === 'historical_discontinued').length,
   };
 }

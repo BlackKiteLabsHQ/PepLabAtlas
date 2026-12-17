@@ -35,7 +35,7 @@ interface CompoundExplorerProps {
   onGoToInteractions: () => void;
 }
 
-type RegulatoryFilter = 'all' | 'approved_rx' | 'investigational' | 'grade_a';
+type RegulatoryFilter = 'all' | 'approved_rx' | 'investigational' | 'historical_discontinued' | 'grade_a';
 type ExplorerWorkspaceMode = 'library' | 'pharmacology';
 
 export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
@@ -111,7 +111,7 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
             Peptide Science, Safety Screening &amp; Supportive Nutrition
           </h1>
           <p className="text-base text-slate-600 dark:text-[#94A3B8] max-w-[65ch] leading-relaxed">
-            Explore peer-reviewed peptide mechanisms, regulatory status, contraindications, and practical nutrition strategies to prepare informed questions for a qualified clinician.
+            Explore peer-reviewed peptide mechanisms, regulatory status, safety precautions, and practical nutrition strategies to prepare informed questions for a qualified clinician.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
@@ -176,7 +176,7 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-slate-600 dark:text-[#94A3B8]">Approved Rx</div>
+              <div className="text-slate-600 dark:text-[#94A3B8]">Prescription · verify local registration</div>
               <div className="font-mono-tabular text-lg font-semibold text-emerald-700 dark:text-emerald-400">
                 {PEPTIDE_COMPOUNDS.filter((c) => c.regulatoryStatus === 'approved_rx').length}
               </div>
@@ -185,6 +185,12 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
               <div className="text-slate-600 dark:text-[#94A3B8]">Investigational</div>
               <div className="font-mono-tabular text-lg font-semibold text-amber-700 dark:text-amber-400">
                 {PEPTIDE_COMPOUNDS.filter((c) => c.regulatoryStatus === 'investigational').length}
+              </div>
+            </div>
+            <div>
+              <div className="text-slate-600 dark:text-[#94A3B8]">Historical · discontinued</div>
+              <div className="font-mono-tabular text-lg font-semibold text-slate-600 dark:text-slate-300">
+                {PEPTIDE_COMPOUNDS.filter((c) => c.regulatoryStatus === 'historical_discontinued').length}
               </div>
             </div>
           </div>
@@ -262,7 +268,7 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
               {(
                 [
                   { id: 'all', label: 'All Compounds' },
-                  { id: 'approved_rx', label: 'Approved Rx' },
+                  { id: 'approved_rx', label: 'Prescription · verify local registration' },
                   { id: 'investigational', label: 'Investigational' },
                   { id: 'grade_a', label: 'Grade A Evidence' },
                 ] as { id: RegulatoryFilter; label: string }[]
@@ -331,7 +337,7 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
                           }`}
                           aria-hidden="true"
                         >
-                          {item.regulatoryStatus === 'approved_rx' ? '●' : '▲'}
+                          {item.regulatoryStatus === 'approved_rx' ? '●' : item.regulatoryStatus === 'historical_discontinued' ? '◌' : '▲'}
                         </span>
                         {item.name}
                       </button>
@@ -422,14 +428,10 @@ export const CompoundExplorer: React.FC<CompoundExplorerProps> = ({
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono-tabular">
                     <span
                       className={
-                        compound.regulatoryStatus === 'approved_rx'
-                          ? 'text-emerald-700 dark:text-emerald-400 font-medium'
-                          : 'text-amber-700 dark:text-amber-400 font-medium'
+                        compound.regulatoryStatus === 'approved_rx' ? 'text-emerald-700 dark:text-emerald-400 font-medium' : compound.regulatoryStatus === 'historical_discontinued' ? 'text-slate-600 dark:text-slate-300 font-medium' : 'text-amber-700 dark:text-amber-400 font-medium'
                       }
                     >
-                      {compound.regulatoryStatus === 'approved_rx'
-                        ? '● Approved Prescription'
-                        : '▲ Investigational / Unapproved'}
+                      {compound.regulatoryStatus === 'approved_rx' ? '● Prescription · verify local registration' : compound.regulatoryStatus === 'historical_discontinued' ? '◌ Historical product · discontinued' : '▲ Investigational / Unapproved'}
                     </span>
                     <span className="text-slate-400 dark:text-[#475569]" aria-hidden="true">
                       ·

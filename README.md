@@ -13,6 +13,7 @@ An educational pharmacology and supportive nutrition reference application.
 - [Connect this application to Firebase](#connect-this-application-to-firebase)
 - [Build for production](#build-for-production)
 - [Deploy to shared web hosting over FTP](#deploy-to-shared-web-hosting-over-ftp)
+- [Platform-independent deployment security](docs/deployment-security.md)
 - [Account deletion behaviour and verification](#account-deletion-behaviour-and-verification)
 - [Deploy Firestore security rules](#deploy-firestore-security-rules)
 - [Troubleshooting and security notes](#troubleshooting-and-security-notes)
@@ -21,7 +22,7 @@ An educational pharmacology and supportive nutrition reference application.
 
 - [Bun](https://bun.sh/) (recommended; the repository includes `bun.lock`). Node.js with a compatible package manager may also work, but the commands below use Bun.
 - A Firebase account and Firebase project.
-- A web host that serves static files over HTTPS and provides FTP or FTPS access (for example, shared hosting with an `htdocs` web root).
+- A web host or static-site platform that serves static files over HTTPS. Deployment may use FTP/FTPS, Git integration, a provider CLI, or another platform-supported upload workflow.
 - Optional: [Firebase CLI](https://firebase.google.com/docs/cli) for deploying Firestore rules from the command line.
 
 ## Get the source code
@@ -63,7 +64,9 @@ Useful project commands:
 
 ```bash
 bun run lint       # TypeScript type-check
+bun run test:unit  # Calculation, scheduler, interaction, diagnostics and pagination tests
 bun run test:rules # Firestore security-rules tests using the Firestore emulator
+bun run test:all   # Run unit and Firestore rules tests
 bun run build      # Production build into dist/
 bun run preview    # Preview the production build locally
 ```
@@ -72,7 +75,7 @@ bun run preview    # Preview the production build locally
 
 ## Create and configure Firebase
 
-The application uses Firebase Authentication with Google sign-in and Cloud Firestore for user profiles, checklists, and clinician briefs. Set up a separate Firebase project for each environment if you need isolation between development, staging, and production.
+The application uses Firebase Authentication with Google sign-in and Cloud Firestore for user profiles, checklists, and clinician briefs. Guest nutrition tracker drafts are stored in browser localStorage on the current device until browser site data is cleared. Set up a separate Firebase project for each environment if you need isolation between development, staging, and production.
 
 ### 1. Create a Firebase project
 
@@ -145,6 +148,14 @@ Use the exact values shown for your Firebase Web app. The storage bucket value i
 
 Vite reads environment variables when it builds the application. If you change `.env.local`, run a new production build and deploy the newly generated `dist/` contents. Changing Firebase Console settings alone does not require a rebuild unless the Web app configuration values changed.
 
+## Public demonstration deployment
+
+The public demonstration is hosted at [https://peplabatlas.unaux.com/](https://peplabatlas.unaux.com/). It exists only to demonstrate PepLab Atlas's features and user interface; it is not a production hosting environment or a security assurance.
+
+**Hosting security is not guaranteed.** The current free subdomain does not provide controls for configuring custom HTTP security headers. Do not enter real personal, medical, account, or other sensitive information into the public demo. The presence of application-level safeguards does not guarantee the security of the hosting provider or its infrastructure.
+
+Use a separately assessed hosting environment and Firebase project, with verified hosting controls and production acceptance testing, before any real-world deployment.
+
 ## Build for production
 
 From the repository root, with `.env.local` configured for the target Firebase project:
@@ -211,6 +222,8 @@ Do not upload `.env.local`, Firebase service-account files, source maps you do n
 
 For updates, repeat the build, ZIP, upload, and extraction steps. Upload the new files while preserving the correct directory structure. If the browser continues to show an old PWA build, close installed app windows and clear the site's cached data/service worker before retesting.
 
+Configure and verify HTTP security headers at the hosting layer. The application remains hosting-agnostic; see [Platform-independent deployment security](docs/deployment-security.md) for the baseline policy, Apache-compatible and Cloudflare Pages examples, HSTS conditions, and live verification commands. For a selected host, copy only its example into the root of the deployment output before packaging or publishing. Do not assume that a provider supports every directive.
+
 ## Account deletion behaviour and verification
 
 The **Delete All Account Data** action is intended to remove the signed-in user's cloud records and Firebase Authentication account. The current client-side implementation supports accounts linked to Google sign-in.
@@ -222,7 +235,7 @@ The **Delete All Account Data** action is intended to remove the signed-in user'
 3. Delete the user's `checklists` and `briefs` subcollections in batches, then delete the parent `users/{uid}` profile document.
 4. Delete the Firebase Authentication user.
 
-If the Firestore deletion succeeds but Firebase Authentication deletion fails, the application reports the partial failure and instructs the user to sign in again and retry. The operation is not atomic across Firestore and Firebase Authentication.
+If the Firestore deletion succeeds but Firebase Authentication deletion fails, the application reports the partial failure and instructs the user to sign in again and retry. The operation is not atomic across Firestore and Firebase Authentication. Automated orchestration tests verify step ordering, stop-on-Firestore-failure behaviour, and safe partial-failure messaging. A fully coordinated workflow requires a trusted backend and durable deletion-job state.
 
 Accounts that are not linked to Google are not deleted by this client-side flow; the application reports that support must be contacted. Do not tell a user that the account is fully deleted based only on the disappearance of their Firestore profile.
 
@@ -273,6 +286,9 @@ Do not deploy rules copied from an old project or replace these rules with permi
 - **Database location:** Firestore's database location is fixed at creation. Choose carefully before creating the production database.
 - **Public client configuration:** Firebase Web API keys and `VITE_*` settings are public. Never embed service-account credentials or Admin SDK keys in the frontend.
 - **Access control:** Keep Google Authentication enabled, restrict authorized domains, deploy restrictive Firestore rules, and consider enabling Firebase App Check after validating the application's integration.
+- **Guest data:** Guest tracker drafts use browser localStorage and are not encrypted by this application. Avoid entering highly sensitive details on shared devices; use the Nutrition Tracker’s Clear guest data control to remove its guest snapshot.
+- **Cloud data encryption:** Firebase provides platform-managed protections, but this application does not implement application-layer encryption for saved profiles, checklists, or briefs. Do not describe the cloud archive as end-to-end or app-encrypted.
+- **Bounded reads:** The saved-brief workspace listens to the latest 50 records. The account JSON export paginates through the complete checklist and brief history.
 
 ## Project files
 
@@ -287,4 +303,6 @@ Do not deploy rules copied from an old project or replace these rules with permi
 | `firestore.rules` | Firestore security rules deployed to Firebase |
 | `firestore-schema.json` | Reference documentation for the Firestore data model |
 | `firebase.json` | Firebase CLI configuration for rules and emulator |
+| `docs/deployment-security.md` | Hosting-agnostic security-header policy and verification guidance |
+| `deployment-examples/` | Optional Apache-compatible and Cloudflare Pages configuration examples; not included in the application build |
 | `dist/` | Generated production website; recreated by `bun run build` |

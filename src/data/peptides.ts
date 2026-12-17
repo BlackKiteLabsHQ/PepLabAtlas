@@ -210,7 +210,9 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         keyFinding:
           'Demonstrated sustained 14.9% mean body weight reduction at 68 weeks alongside lifestyle counseling, with GI events being the primary adverse effect.',
         limitations: 'Body composition sub-analysis showed a proportion of weight lost includes lean mass if protein/resistance training are neglected.',
-      },
+
+      sourceIds: ['study-sema-ev-1'],
+    },
       {
         id: 'sema-ev-2',
         studyTitle: 'SELECT: Semaglutide and Cardiovascular Outcomes in Obesity without Diabetes',
@@ -221,7 +223,9 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         keyFinding:
           'Reduced major adverse cardiovascular events (MACE) by 20% over a mean follow-up of 39.8 months in adults with preexisting CVD.',
         limitations: 'Enrolled secondary-prevention population; results require clinician interpretation for primary prevention.',
-      },
+
+      sourceIds: ['study-sema-ev-2'],
+    },
     ],
     structureProfile: {
       backboneTurns: 3.4,
@@ -257,7 +261,7 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     aliases: ['Dual GIP/GLP-1 RA', 'Mounjaro', 'Zepbound'],
     pharmacologicalClass: 'Dual GIP / GLP-1 Receptor Agonist',
     regulatoryStatus: 'approved_rx',
-    regulatoryNote: 'FDA/EMA approved prescription medication for Type 2 diabetes, obesity, and moderate-to-severe OSA.',
+    regulatoryNote: 'FDA-approved for Type 2 diabetes, chronic weight management and moderate-to-severe OSA in adults with obesity. EMA authorisation and indications differ by product; verify the local label rather than generalising FDA OSA approval.',
     evidenceGrade: 'A',
     aminoAcidCount: 39,
     molecularWeightDa: 4813.5,
@@ -355,7 +359,9 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         keyFinding:
           'Achieved 15.0% to 20.9% mean weight reduction over 72 weeks across dose cohorts with improvements in cardiometabolic markers.',
         limitations: 'Requires ongoing medical monitoring; discontinuation typically leads to weight regain without maintenance plan.',
-      },
+
+      sourceIds: ['study-tirz-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 4.1,
@@ -481,7 +487,9 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         keyFinding:
           'Reduced cardiovascular death and major adverse cardiac events over 3.8 years median follow-up.',
         limitations: 'Conducted specifically in adults with Type 2 diabetes and high CV risk.',
-      },
+
+      sourceIds: ['study-lira-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 3.1,
@@ -602,7 +610,9 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         keyFinding:
           'Reduced visceral adipose tissue by ~15% at 26 weeks compared to placebo, with measurable IGF-1 increases.',
         limitations: 'Studied in HIV-associated lipodystrophy; general longevity/cosmetic off-label claims lack long-term RCT outcome data.',
-      },
+
+      sourceIds: ['study-tesa-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 4.5,
@@ -714,7 +724,7 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'pt141-ev-1',
-        studyTitle: 'RECONNECT Phase 3 Trials of Bremelanotide in Premenopausal Women with HSDD',
+        studyTitle: 'Bremelanotide for the Treatment of Hypoactive Sexual Desire Disorder: Two Randomized Phase 3 Trials',
         studyType: 'Randomized Controlled Trial',
         grade: 'A',
         year: 2019,
@@ -722,7 +732,9 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         keyFinding:
           'Showed statistically significant improvements in sexual desire and distress scores vs. placebo; nausea and transient BP rise were primary side effects.',
         limitations: 'Restricted to specific approved population; contraindicated in uncontrolled hypertension.',
-      },
+
+      sourceIds: ['study-pt141-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 1.5,
@@ -781,7 +793,7 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       'Unregulated product purity, endotoxin, or mislabeling risks in non-pharmacy sourcing',
     ],
     contraindications: [
-      'Active malignancy or history of vascular/angiogenic tumors (theoretical pro-angiogenic concern).',
+      'Active malignancy: theoretical preclinical angiogenesis concern only; no human evidence establishes a formal contraindication.',
       'Pregnancy or lactation (zero human reproductive safety data).',
       'Competitive athletes subject to WADA anti-doping regulations.',
     ],
@@ -835,15 +847,17 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'bpc-ev-1',
-        studyTitle: 'Pentadecapeptide BPC 157 and Tendon / GI Healing Preclinical Reviews',
+        studyTitle: 'BPC 157 and Standard Angiogenic Growth Factors. Gastrointestinal Tract Healing, Lessons from Tendon, Ligament, Muscle and Bone Healing',
         studyType: 'Preclinical / Mechanistic',
         grade: 'C',
-        year: 2021,
-        citation: 'Seiwerth S et al., Curr Pharm Des. 2018;24(18):1972-1989 & J Orthop Surg Res. 2025',
+        year: 2018,
+        citation: 'Seiwerth S et al., Curr Pharm Des. 2018;24(18):1972-1989. DOI: 10.2174/1381612824666180712110447. PMID: 29998800.',
         keyFinding:
           'Consistent accelerated tendon-to-bone and mucosal healing observed in rodent injury models via FAK-paxillin and NO pathways.',
-        limitations: 'Severe translational gap: lacks large, multi-center, placebo-controlled human Phase II/III RCTs confirming efficacy or long-term safety.',
-      },
+        limitations: 'Preclinical/narrative evidence only; no large, multi-centre, placebo-controlled human Phase II/III trials confirm efficacy or long-term safety. The previously appended 2025 J Orthop Surg Res citation was incomplete and could not be independently identified.',
+
+      sourceIds: ['study-bpc-ev-1', 'fda-compounding-safety-review-2026'],
+    },
     ],
     structureProfile: {
       backboneTurns: 2.0,
@@ -884,17 +898,17 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     plainLanguageOverview:
       'A short synthetic fragment of a natural cellular protein involved in cell movement and repair, but human systemic clinical trial evidence is absent and theoretical tumor-promotion concerns exist.',
     pharmacology: {
-      routesStudied: 'Preclinical animal systemic/local models; full-length Thymosin Beta-4 studied topically/ophthalmically in small early clinical trials',
+      routesStudied: 'No human exposure data identified for drug products containing the TB-500 LKKTETQ fragment; full-length Thymosin Beta-4 has separate early topical/ophthalmic research',
       literatureDoseRange:
         'No established human systemic dose. Preclinical animal and equine literature varies widely without standardized human pharmacokinetic scaling; not approved for systemic human use.',
-      halfLife: 'Minutes to ~2 hours for short 7-aa linear fragments (rapidly hydrolyzed unless chemically stabilized)',
+      halfLife: 'Not established in humans for the TB-500 LKKTETQ fragment; do not infer from full-length Thymosin Beta-4 or generic peptide kinetics',
       bioavailabilityAndAbsorption:
         'Poor oral stability due to rapid GI proteolysis; preclinical studies rely on parenteral or localized tissue models.',
       metabolismAndClearance:
         'Cleaved by endogenous endopeptidases and aminopeptidases into constituent amino acids (Ac-SDKP metabolite reported for native Tβ4).',
       clinicalContextNote:
         'Do not confuse early-stage topical/ophthalmic full-length Thymosin Beta-4 trials with unapproved systemic TB-500 fragment products.',
-      sourceReference: 'Maar K et al., Expert Opin Biol Ther. 2021; Ruff D et al., Ann N Y Acad Sci. 2010',
+      sourceReference: 'FDA PCAC/FDA bulk-substance review of Thymosin Beta-4 fragment LKKTETQ (TB-500); full-length Tβ4 literature is not direct TB-500 evidence',
     },
     commonSideEffects: [
       'No validated human systemic safety database',
@@ -902,7 +916,7 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       'Theoretical proliferative/angiogenic risk in occult neoplasia',
     ],
     contraindications: [
-      'Active cancer or history of malignancy.',
+      'Active malignancy: no human safety data for the TB-500 fragment; theoretical preclinical concern only, not a labelled clinical contraindication.',
       'Pregnancy or breastfeeding.',
       'Competitive sports (WADA prohibited substance).',
     ],
@@ -949,15 +963,17 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'tb500-ev-1',
-        studyTitle: 'Thymosin Beta-4 Wound Healing and Cellular Migration Literature',
-        studyType: 'Preclinical / Mechanistic',
+        studyTitle: 'FDA Safety Review of Thymosin Beta-4 Fragment (LKKTETQ), Also Known as TB-500',
+        studyType: 'Regulatory Safety Review',
         grade: 'C',
-        year: 2020,
-        citation: 'Maar K et al., Expert Opin Biol Ther. 2021;21(6):775-788',
+        year: 2026,
+        citation: 'U.S. FDA, Certain Bulk Drug Substances for Use in Compounding That May Present Significant Safety Risks; TB-500 fragment (LKKTETQ).',
         keyFinding:
-          'Endogenous Tβ4 promotes keratinocyte/endothelial migration in animal dermal and corneal models.',
-        limitations: 'Systemic injectable TB-500 fragment lacks human randomized clinical efficacy or carcinogenicity clearance.',
-      },
+          'Full-length endogenous Tβ4 has been studied for cell migration and wound repair; these findings do not establish efficacy or safety of the TB-500 LKKTETQ fragment.',
+        limitations: 'This regulatory safety review is not evidence for full-length thymosin beta-4 efficacy and does not establish safety or efficacy of TB-500 fragment products.',
+
+      sourceIds: ['fda-compounding-safety-review-2026'],
+    },
     ],
     structureProfile: {
       backboneTurns: 1.4,
@@ -981,7 +997,7 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     aliases: ['Modified GRF (1-29)', 'Tetrasubstituted GHRH'],
     pharmacologicalClass: 'Investigational GHRH(1-29) Analog',
     regulatoryStatus: 'investigational',
-    regulatoryNote: 'NOT FDA/EMA approved. Clinical development of the DAC form was halted after Phase II safety/adverse events; prohibited by WADA.',
+    regulatoryNote: 'NOT FDA/EMA approved. The human Phase II pharmacokinetic study cited in this record evaluated long-acting CJC-1295 DAC, not short-acting Mod GRF (1-29) without DAC. Do not transfer DAC results to this distinct variant; prohibited by WADA.',
     evidenceGrade: 'C',
     aminoAcidCount: 29,
     molecularWeightDa: 3367.9,
@@ -994,15 +1010,15 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     pharmacology: {
       routesStudied: 'Subcutaneous (SC) injection in early-phase human PK research',
       literatureDoseRange:
-        'No approved therapeutic dose. Teichman et al. (2006) evaluated single SC doses of 30–250 mcg/kg of the long-acting DAC variant in healthy adults; Mod GRF (1-29) without DAC has no Phase III human dosing standard.',
-      halfLife: '~30 minutes (Mod GRF 1-29 without DAC) vs. 6–8 days (discontinued DAC albumin-bound variant)',
+        'No approved or validated therapeutic dose for Mod GRF (1-29) without DAC. The cited Teichman et al. study tested long-acting CJC-1295 DAC; its exposures must not be transferred to this distinct short-acting variant.',
+      halfLife: 'Not established by the cited human study for Mod GRF (1-29) without DAC. Teichman et al. reported 5.8–8.1 days for the long-acting DAC variant only.',
       bioavailabilityAndAbsorption:
         'Subcutaneous absorption in early PK cohorts; tetrasubstitution (D-Ala2, Gln8, Ala15, Leu27) reduces rapid DPP-4 cleavage compared to native GHRH(1-29).',
       metabolismAndClearance:
         'Hepatic and renal peptide proteolysis; secondary endocrine clearance governed by somatostatin negative feedback and IGF-1 binding proteins.',
       clinicalContextNote:
         'Clinical development of CJC-1295 with DAC was discontinued during Phase II; consult an endocrinologist regarding approved diagnostic or therapeutic options.',
-      sourceReference: 'Teichman SL et al., J Clin Endocrinol Metab. 2006;91(3):799-805',
+      sourceReference: 'Teichman SL et al., JCEM. 2006;91(3):799-805; PMID 16352683; DOI 10.1210/jc.2005-1536 (long-acting DAC variant only; not direct evidence for Mod GRF 1-29)',
     },
     commonSideEffects: [
       'Facial flushing, transient warmth, and head rush',
@@ -1010,7 +1026,7 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       'Risk of pituitary desensitization or inappropriate IGF-1 elevation',
     ],
     contraindications: [
-      'Active malignancy or history of cancer.',
+      'Active malignancy: theoretical GH/IGF-1 pathway concern; no product-label contraindication for Mod GRF 1-29 established in this evidence set.',
       'Diabetes or impaired glucose tolerance without specialist supervision.',
       'Pregnancy or lactation.',
     ],
@@ -1057,15 +1073,17 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'cjc-ev-1',
-        studyTitle: 'Prolonged Stimulation of GH and IGF-1 Secretion by CJC-1295 in Healthy Adults',
-        studyType: 'Cohort Study',
+        studyTitle: 'Prolonged Stimulation of Growth Hormone (GH) and Insulin-Like Growth Factor I Secretion by CJC-1295, a Long-Acting Analog of GH-Releasing Hormone, in Healthy Adults',
+        studyType: 'Randomized Controlled Trial',
         grade: 'C',
         year: 2006,
-        citation: 'Teichman SL et al., J Clin Endocrinol Metab. 2006;91(3):799-805',
+        citation: 'Teichman SL et al., JCEM. 2006;91(3):799-805. DOI: 10.1210/jc.2005-1536. PMID: 16352683. Study variant: long-acting DAC.',
         keyFinding:
           'Demonstrated dose-dependent increases in mean GH and IGF-1 levels in small healthy-volunteer cohorts.',
-        limitations: 'Small sample size, short duration, and lacked long-term Phase III safety/efficacy endpoints.',
-      },
+        limitations: 'Small healthy-volunteer studies of the long-acting DAC variant; results do not establish PK, safety or efficacy for Mod GRF (1-29) without DAC. No long-term Phase III endpoints.',
+
+      sourceIds: ['study-cjc-ev-1', 'fda-compounding-safety-review-2026'],
+    },
     ],
     structureProfile: {
       backboneTurns: 3.0,
@@ -1093,13 +1111,15 @@ export const INTERACTION_RULES: InteractionRule[] = [
     type: 'compound_compound',
     compoundId: 'semaglutide',
     targetId: 'tirzepatide',
-    severity: 'contraindicated',
-    title: 'Redundant GLP-1 Receptor Agonism (Duplicate Incretin Class)',
+    severity: 'major',
+    title: 'Concomitant GLP-1 Therapy Not Recommended by Semaglutide Label',
     mechanism:
       'Both semaglutide and tirzepatide strongly activate GLP-1 receptors. Concurrent exposure compounds gastrointestinal motility inhibition, severe nausea, dehydration, and pancreatitis risk without additive clinical benefit.',
     discussionPrompt:
       'Ask your prescriber why two GLP-1-active agents are selected; clinical guidelines avoid overlapping incretin therapies.',
-    citation: 'ADA Standards of Care in Diabetes, 2026',
+    citation: 'FDA WEGOVY Prescribing Information — concomitant use with other GLP-1 RAs not recommended',
+    sourceIds: ['fda-wegovy-pi-2026', 'fda-zepbound-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1107,13 +1127,15 @@ export const INTERACTION_RULES: InteractionRule[] = [
     type: 'compound_compound',
     compoundId: 'semaglutide',
     targetId: 'liraglutide',
-    severity: 'contraindicated',
-    title: 'Duplicate GLP-1 Receptor Agonist Exposure',
+    severity: 'major',
+    title: 'Concomitant GLP-1 Receptor Agonist Use Not Recommended',
     mechanism:
       'Combining weekly semaglutide with daily liraglutide causes overlapping GLP-1 receptor saturation and high risk of severe GI intolerance or hypoglycemia.',
     discussionPrompt:
       'Confirm with your prescriber that only a single GLP-1 agonist is part of a treatment plan.',
-    citation: 'FDA Prescribing Information — Semaglutide & Liraglutide',
+    citation: 'FDA WEGOVY and SAXENDA Prescribing Information — concomitant GLP-1 RA use not recommended',
+    sourceIds: ['fda-wegovy-pi-2026', 'fda-saxenda-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1121,13 +1143,15 @@ export const INTERACTION_RULES: InteractionRule[] = [
     type: 'compound_compound',
     compoundId: 'tirzepatide',
     targetId: 'liraglutide',
-    severity: 'contraindicated',
-    title: 'Duplicate GLP-1 Receptor Agonist Exposure',
+    severity: 'major',
+    title: 'Overlapping Incretin Therapy — Combination Not Recommended',
     mechanism:
       'Concurrent tirzepatide and liraglutide over-stimulate GLP-1 pathways, elevating severe gastric stasis and dehydration risk.',
     discussionPrompt:
       'Discuss transitioning rather than combining incretin therapies with your prescriber.',
-    citation: 'FDA Prescribing Information — Tirzepatide',
+    citation: 'FDA SAXENDA Prescribing Information — concomitant GLP-1 RA use not recommended; no direct pair trial identified',
+    sourceIds: ['fda-zepbound-pi-2026', 'fda-saxenda-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1138,11 +1162,15 @@ export const INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Overlapping Pituitary GHRH Axis Stimulation',
     mechanism:
-      'Both compounds act on pituitary GHRH receptors, compounding IGF-1 elevation, peripheral edema, arthralgia, and impaired glucose tolerance.',
+      'Tesamorelin and CJC-1295 are GHRH-pathway agents, but their component studies do not evaluate the combination. Pair-specific GH/IGF-1 effects and clinical outcomes remain unestablished.',
     discussionPrompt:
       'Discuss IGF-1 monitoring and avoid unapproved overlapping GHRH analogs with your endocrinologist.',
-    citation: 'Endocrine Society Clinical Practice Guidelines',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-tesa-ev-1', 'study-cjc-ev-1'],
   },
   {
     id: 'rule-bpc-tb500',
@@ -1152,11 +1180,15 @@ export const INTERACTION_RULES: InteractionRule[] = [
     severity: 'major',
     title: 'Unstudied Dual Investigational Angiogenic / Proliferative Pathways',
     mechanism:
-      'Neither BPC-157 nor TB-500 has human safety clearance; combining two unapproved compounds with angiogenic/cell-migration signaling multiplies unknown systemic risks.',
+      'No human clinical coadministration evidence was identified for BPC-157 plus the TB-500 LKKTETQ fragment. Separate preclinical and regulatory safety information does not demonstrate that combined exposure multiplies risk or establishes a pair-specific interaction.',
     discussionPrompt:
       'Bring questions about evidence-based physical therapy and approved recovery options to your physician.',
-    citation: 'FDA Bulk Drug Substances Review & WADA Prohibited List',
+    citation: 'Evidence basis: no direct evidence. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. R. Chen, PharmD',
+
+    evidenceBasis: 'no_direct_evidence',
+
+    sourceIds: ['study-bpc-ev-1', 'fda-compounding-safety-review-2026'],
   },
   {
     id: 'rule-glp1-pt141',
@@ -1166,11 +1198,15 @@ export const INTERACTION_RULES: InteractionRule[] = [
     severity: 'moderate',
     title: 'Additive Nausea & Volume Depletion Risk',
     mechanism:
-      'Both agents carry high rates of central or GI-mediated nausea; co-occurrence may worsen vomiting and dehydration.',
+      'Separate product labels describe gastrointestinal adverse effects and nausea, but no direct coadministration study or established pharmacokinetic interaction was identified. Potential symptom overlap is not a demonstrated interaction.',
     discussionPrompt:
       'Ask your prescriber about timing, hydration strategies, and anti-nausea planning if both are prescribed.',
-    citation: 'FDA Prescribing Information — Vyleesi / Wegovy',
+    citation: 'Evidence basis: no direct evidence. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. R. Chen, PharmD',
+
+    evidenceBasis: 'no_direct_evidence',
+
+    sourceIds: ['fda-wegovy-pi-2026', 'fda-vyleesi-pi-2026'],
   },
 
   // Compound <-> Drug Class
@@ -1186,6 +1222,8 @@ export const INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Ask your prescriber whether blood glucose monitoring frequency or insulin/sulfonylurea adjustments are needed.',
     citation: 'FDA Prescribing Information — Semaglutide',
+    sourceIds: ['fda-wegovy-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1199,7 +1237,9 @@ export const INTERACTION_RULES: InteractionRule[] = [
       'Dual GIP/GLP-1 agonism significantly lowers post-prandial and fasting glucose, increasing hypoglycemia risk alongside insulin or sulfonylureas.',
     discussionPrompt:
       'Review hypoglycemia thresholds and rescue carbohydrate plans with your prescriber.',
-    citation: 'SURPASS Clinical Trial Program',
+    citation: 'FDA ZEPBOUND Prescribing Information (2026), Sections 5.7 and 7.1 — hypoglycemia risk with concomitant insulin or insulin secretagogues',
+    sourceIds: ['fda-zepbound-pi-2026'],
+        evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1214,6 +1254,8 @@ export const INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Ask your clinician about glucose monitoring when starting or adjusting therapy.',
     citation: 'FDA Prescribing Information — Liraglutide',
+    sourceIds: ['fda-saxenda-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1222,12 +1264,14 @@ export const INTERACTION_RULES: InteractionRule[] = [
     compoundId: 'semaglutide',
     targetId: 'oral_narrow_index',
     severity: 'moderate',
-    title: 'Delayed Oral Medication Absorption (Slowed Gastric Emptying)',
+    title: 'Oral Medication Absorption — Formulation-Specific Evidence',
     mechanism:
-      'Delayed gastric emptying can alter the absorption timing and peak concentration of oral medications such as levothyroxine, warfarin, or oral contraceptives.',
+      'Semaglutide delays gastric emptying, but evidence differs by formulation: in clinical pharmacology trials with once-weekly injectable semaglutide, no effect on tested oral-drug absorption was observed; with oral semaglutide tablets, levothyroxine exposure increased 33%. Labels advise monitoring oral medicines with a narrow therapeutic index or requiring clinical monitoring. This does not establish equivalent effects for warfarin or oral contraceptives.',
     discussionPrompt:
-      'Ask your pharmacist or prescriber whether INR, TSH, or timing separation checks are advised.',
-    citation: 'FDA Prescribing Information — Gastric Emptying Warnings',
+      'Ask your pharmacist or prescriber whether formulation-specific monitoring is needed for oral medicines with a narrow therapeutic index or that require clinical monitoring.',
+    citation: 'FDA WEGOVY Prescribing Information (2026), Section 7.2 — injectable semaglutide study and oral-tablet levothyroxine interaction',
+    sourceIds: ['fda-wegovy-pi-2026'],
+        evidenceBasis: 'formulation_specific_label',
     reviewedBy: 'Dr. R. Chen, PharmD',
   },
   {
@@ -1242,6 +1286,8 @@ export const INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Ask your prescriber about backup non-oral contraception or lab monitoring for narrow-index medications.',
     citation: 'FDA Prescribing Information — Tirzepatide Section 7.2',
+    sourceIds: ['fda-zepbound-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. R. Chen, PharmD',
   },
   {
@@ -1250,12 +1296,14 @@ export const INTERACTION_RULES: InteractionRule[] = [
     compoundId: 'bremelanotide',
     targetId: 'antihypertensives',
     severity: 'moderate',
-    title: 'Hemodynamic & Blood Pressure Monitoring Advisory',
+    title: 'Transient Blood Pressure Increase — Antihypertensive Interaction Unestablished',
     mechanism:
-      'Bremelanotide causes transient increases in systolic/diastolic blood pressure and decreases in heart rate; concurrent vasodilators or antihypertensives require blood pressure review.',
+      'The VYLEESI label describes transient blood-pressure increases and heart-rate reductions. It contraindicates use in uncontrolled hypertension or known cardiovascular disease, but does not establish a specific interaction with antihypertensive medicines.',
     discussionPrompt:
-      'Verify baseline blood pressure control with your clinician before use.',
-    citation: 'FDA Prescribing Information — Bremelanotide',
+      'Review baseline blood pressure control and cardiovascular history with the prescriber; this entry does not establish a drug interaction with antihypertensives.',
+    citation: 'FDA VYLEESI Prescribing Information (2026), Sections 4 and 5.1 — contraindications and transient haemodynamic effects',
+    sourceIds: ['fda-vyleesi-pi-2026'],
+        evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. R. Chen, PharmD',
   },
   {
@@ -1266,11 +1314,15 @@ export const INTERACTION_RULES: InteractionRule[] = [
     severity: 'moderate',
     title: 'Antagonistic Effects on Insulin Sensitivity & Glycemia',
     mechanism:
-      'Both systemic corticosteroids and elevated GH/IGF-1 promote insulin resistance, increasing risk of hyperglycemia.',
+      'EGRIFTA WR section 7.2 states that patients receiving glucocorticoid replacement for previously diagnosed hypoadrenalism may require increased maintenance or stress doses after tesamorelin initiation. This is a specific replacement-therapy warning, not a general claim that all corticosteroid use causes hyperglycaemia or that all tesamorelin formulations have identical labelling.',
     discussionPrompt:
       'Discuss fasting glucose and HbA1c monitoring with your physician.',
-    citation: 'Clinical Pharmacology Reference — Somatotropic Axis',
+    citation: 'Mechanistic glycaemic extrapolation; no direct tesamorelin/systemic glucocorticoid interaction study identified',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'direct_label',
+
+    sourceIds: ['dailymed-egrifta-wr-pi-2025'],
   },
 
   // Compound <-> Condition
@@ -1286,6 +1338,8 @@ export const INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Share any personal or family thyroid cancer history immediately with your prescriber.',
     citation: 'FDA Boxed Warning — GLP-1 Receptor Agonists',
+    sourceIds: ['fda-wegovy-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1300,6 +1354,8 @@ export const INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Discuss alternative non-incretin options with your physician.',
     citation: 'FDA Boxed Warning — Tirzepatide',
+    sourceIds: ['fda-zepbound-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1314,6 +1370,8 @@ export const INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Inform your clinician of any family history of MTC or MEN2.',
     citation: 'FDA Boxed Warning — Liraglutide',
+    sourceIds: ['fda-saxenda-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1322,12 +1380,14 @@ export const INTERACTION_RULES: InteractionRule[] = [
     compoundId: 'semaglutide',
     targetId: 'pancreatitis_history',
     severity: 'major',
-    title: 'History of Pancreatitis Requires Specialist Evaluation',
+    title: 'Acute Pancreatitis Warning — Prior-History Restriction Not Established',
     mechanism:
-      'Acute pancreatitis has been reported in GLP-1 RA trials; alternative therapies are generally preferred if prior pancreatitis occurred.',
+      'WEGOVY labeling reports acute pancreatitis and directs discontinuation and evaluation if suspected. The current label does not state that a prior history of pancreatitis is a formal contraindication or that alternative therapy is universally preferred. This entry is an evidence boundary, not a prior-history interaction finding.',
     discussionPrompt:
-      'Ask your gastroenterologist or endocrinologist whether incretin therapies are appropriate given prior pancreatitis.',
-    citation: 'FDA Prescribing Information — Warnings & Precautions',
+      'Review prior pancreatitis and current symptoms with the prescriber; do not treat this catalogue entry as a formal contraindication or an automatic exclusion.',
+    citation: 'Current WEGOVY Prescribing Information, acute pancreatitis warning; no current prior-history contraindication or blanket alternative-therapy instruction identified.',
+    sourceIds: ['fda-wegovy-pi-2026'],
+    evidenceBasis: 'no_direct_evidence',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1336,12 +1396,14 @@ export const INTERACTION_RULES: InteractionRule[] = [
     compoundId: 'tirzepatide',
     targetId: 'pancreatitis_history',
     severity: 'major',
-    title: 'History of Pancreatitis Requires Specialist Evaluation',
+    title: 'Acute Pancreatitis Warning — Prior-History Restriction Not Established',
     mechanism:
-      'Has not been studied adequately in patients with prior pancreatitis; class warning advises caution and alternative consideration.',
+      'ZEPBOUND labeling reports acute pancreatitis and directs discontinuation and evaluation if suspected. The current label does not state that a prior history of pancreatitis is a formal contraindication or that alternative therapy is universally preferred. This entry is an evidence boundary, not a prior-history interaction finding.',
     discussionPrompt:
-      'Review prior pancreatitis history with your prescriber before considering tirzepatide.',
-    citation: 'FDA Prescribing Information — Tirzepatide',
+      'Review prior pancreatitis and current symptoms with the prescriber; do not treat this catalogue entry as a formal contraindication or an automatic exclusion.',
+    citation: 'Current ZEPBOUND Prescribing Information, acute pancreatitis warning; no current prior-history contraindication or blanket alternative-therapy instruction identified.',
+    sourceIds: ['fda-zepbound-pi-2026'],
+    evidenceBasis: 'no_direct_evidence',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1355,7 +1417,9 @@ export const INTERACTION_RULES: InteractionRule[] = [
       'GLP-1 agonists further delay gastric emptying and are not recommended in severe gastroparesis.',
     discussionPrompt:
       'Discuss motility symptoms and gastric emptying history with your gastroenterologist.',
-    citation: 'AGA Clinical Practice Update on GLP-1 RAs and GI Motility',
+    citation: 'FDA WEGOVY Prescribing Information — severe gastrointestinal adverse reactions / severe gastroparesis precaution',
+    sourceIds: ['fda-wegovy-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1370,6 +1434,8 @@ export const INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Discuss gastroparesis diagnosis with your prescriber.',
     citation: 'FDA Prescribing Information — Tirzepatide',
+    sourceIds: ['fda-zepbound-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1384,6 +1450,8 @@ export const INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Confirm blood pressure control and cardiovascular clearance with your clinician.',
     citation: 'FDA Prescribing Information — Bremelanotide Contraindications',
+    sourceIds: ['fda-vyleesi-pi-2026'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. R. Chen, PharmD',
   },
   {
@@ -1398,6 +1466,8 @@ export const INTERACTION_RULES: InteractionRule[] = [
     discussionPrompt:
       'Coordinate any endocrine therapy review with your oncologist.',
     citation: 'FDA Prescribing Information — Egrifta',
+    sourceIds: ['fda-egrifta-sv-pi-2024'],
+    evidenceBasis: 'direct_label',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1405,42 +1475,54 @@ export const INTERACTION_RULES: InteractionRule[] = [
     type: 'compound_condition',
     compoundId: 'bpc157',
     targetId: 'active_malignancy',
-    severity: 'contraindicated',
-    title: 'Theoretical Angiogenic Risk in Active Malignancy',
+    severity: 'major',
+    title: 'Uncertain Theoretical Angiogenesis Concern — Not an Established Contraindication',
     mechanism:
-      'Preclinical studies show upregulation of VEGF/VEGFR2 and nitric oxide pathways; unapproved angiogenic agents should be strictly avoided in active malignancy.',
+      'The cited BPC-157 source is a preclinical/narrative review. It does not establish human tumour promotion, cancer recurrence risk or a clinical contraindication. This remains a theoretical safety gap.',
     discussionPrompt:
       'Consult your oncologist before using any unapproved peptide or supplement.',
-    citation: 'Preclinical Angiogenesis Mechanistic Literature',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. R. Chen, PharmD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-bpc-ev-1'],
   },
   {
     id: 'rule-tb500-cancer',
     type: 'compound_condition',
     compoundId: 'tb500',
     targetId: 'active_malignancy',
-    severity: 'contraindicated',
-    title: 'Theoretical Proliferative & Angiogenic Risk in Malignancy',
+    severity: 'major',
+    title: 'Unknown Oncology Safety of TB-500 Fragment — Not an Established Contraindication',
     mechanism:
-      'Thymosin beta-4 pathways promote cellular migration and angiogenesis in preclinical models and lack oncologic safety clearance.',
+      'No human oncologic safety data or clinical TB-500 cancer interaction evidence was identified. FDA compounding safety information is not an oncologic assessment and does not establish tumour promotion or a formal contraindication.',
     discussionPrompt:
       'Consult your oncologist before any investigational compound.',
-    citation: 'Oncology Safety Review — Actin-Binding Peptides',
+    citation: 'No direct human oncologic interaction evidence or authoritative product-label source identified.',
     reviewedBy: 'Dr. R. Chen, PharmD',
+
+    evidenceBasis: 'no_direct_evidence',
+
+    sourceIds: [],
   },
   {
     id: 'rule-cjc-cancer',
     type: 'compound_condition',
     compoundId: 'cjc1295',
     targetId: 'active_malignancy',
-    severity: 'contraindicated',
-    title: 'Contraindicated in Active Malignancy (IGF-1 Pathway)',
+    severity: 'major',
+    title: 'Theoretical GH/IGF-1 Concern — No Established CJC-1295 Contraindication',
     mechanism:
-      'GHRH analogs elevate IGF-1, a mitogenic growth factor contraindicated in active malignancy.',
+      'Tesamorelin product labelling addresses active malignancy for tesamorelin specifically. The CJC-1295 DAC healthy-volunteer study does not establish cancer outcomes or a CJC-1295-specific formal contraindication; any GH/IGF-1 concern is extrapolative.',
     discussionPrompt:
       'Discuss safe recovery and metabolic support with your oncology team.',
-    citation: 'Endocrine & Oncology Consensus Principles',
+    citation: 'Evidence basis: mechanistic extrapolation. See linked source applicability notes; no pair-specific clinical interaction evidence identified.',
     reviewedBy: 'Dr. M. Patel, MD',
+
+    evidenceBasis: 'mechanistic_extrapolation',
+
+    sourceIds: ['study-cjc-ev-1', 'fda-egrifta-sv-pi-2024'],
   },
   ...EXTENDED_INTERACTION_RULES,
 ];

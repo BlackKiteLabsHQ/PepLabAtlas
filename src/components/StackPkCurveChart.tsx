@@ -140,7 +140,7 @@ export const StackPkCurveChart: React.FC<StackPkCurveChartProps> = ({
           <div
             role="group"
             aria-label="Simulation time horizon"
-            className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B]"
+            className="flex w-full max-w-full sm:w-auto flex-wrap items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B]"
           >
             {HORIZON_ORDER.map((h) => (
               <button
@@ -148,7 +148,7 @@ export const StackPkCurveChart: React.FC<StackPkCurveChartProps> = ({
                 type="button"
                 aria-pressed={horizon === h}
                 onClick={() => setHorizon(h)}
-                className={`px-2.5 py-1 text-[11px] font-mono-tabular font-medium rounded-md transition-colors whitespace-nowrap ${
+                className={`px-2.5 py-1 text-[11px] font-mono-tabular font-medium rounded-md transition-colors whitespace-normal text-center ${
                   horizon === h
                     ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                     : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -163,13 +163,13 @@ export const StackPkCurveChart: React.FC<StackPkCurveChartProps> = ({
           <div
             role="group"
             aria-label="Dosing regimen simulation mode"
-            className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B]"
+            className="flex w-full max-w-full sm:w-auto flex-wrap items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B]"
           >
             <button
               type="button"
               aria-pressed={regimenMode === 'single_dose'}
               onClick={() => setRegimenMode('single_dose')}
-              className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-normal text-center ${
                 regimenMode === 'single_dose'
                   ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                   : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -181,7 +181,7 @@ export const StackPkCurveChart: React.FC<StackPkCurveChartProps> = ({
               type="button"
               aria-pressed={regimenMode === 'repeated_steady_state'}
               onClick={() => setRegimenMode('repeated_steady_state')}
-              className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-normal text-center ${
                 regimenMode === 'repeated_steady_state'
                   ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                   : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -195,13 +195,13 @@ export const StackPkCurveChart: React.FC<StackPkCurveChartProps> = ({
           <div
             role="group"
             aria-label="Concentration axis scale"
-            className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B]"
+            className="flex w-full max-w-full sm:w-auto flex-wrap items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B]"
           >
             <button
               type="button"
               aria-pressed={scaleMode === 'linear'}
               onClick={() => setScaleMode('linear')}
-              className={`px-2 py-1 text-[11px] font-mono-tabular font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`px-2 py-1 text-[11px] font-mono-tabular font-medium rounded-md transition-colors whitespace-normal text-center ${
                 scaleMode === 'linear'
                   ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                   : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -213,7 +213,7 @@ export const StackPkCurveChart: React.FC<StackPkCurveChartProps> = ({
               type="button"
               aria-pressed={scaleMode === 'log'}
               onClick={() => setScaleMode('log')}
-              className={`px-2 py-1 text-[11px] font-mono-tabular font-medium rounded-md transition-colors whitespace-nowrap ${
+              className={`px-2 py-1 text-[11px] font-mono-tabular font-medium rounded-md transition-colors whitespace-normal text-center ${
                 scaleMode === 'log'
                   ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                   : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'

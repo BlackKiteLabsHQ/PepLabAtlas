@@ -61,9 +61,7 @@ export const PharmacologySection: React.FC<PharmacologySectionProps> = ({
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tabular">
               <span className={activeIsApproved ? 'text-emerald-700 dark:text-emerald-400 font-medium' : 'text-amber-700 dark:text-amber-400 font-medium'}>
-                {activeIsApproved
-                  ? '● Approved Prescription Reference'
-                  : '▲ Investigational / Preclinical Literature Only'}
+                {activeIsApproved ? '● Prescription reference · verify local registration' : compound.regulatoryStatus === 'historical_discontinued' ? '◌ Historical product · discontinued' : '▲ Investigational / Preclinical Literature Only'}
               </span>
               <span className="text-slate-400 dark:text-[#475569]">·</span>
               <span className="text-slate-600 dark:text-[#94A3B8]">Evidence Grade {compound.evidenceGrade}</span>
@@ -173,7 +171,7 @@ export const PharmacologySection: React.FC<PharmacologySectionProps> = ({
               {(
                 [
                   { id: 'all', label: 'All' },
-                  { id: 'approved_rx', label: 'Approved Rx' },
+                  { id: 'approved_rx', label: 'Prescription · verify local registration' },
                   { id: 'investigational', label: 'Investigational' },
                 ] as { id: PharmFilter; label: string }[]
               ).map((tab) => (
@@ -208,6 +206,7 @@ export const PharmacologySection: React.FC<PharmacologySectionProps> = ({
                 {filteredCompounds.map((item) => {
                   const selected = item.id === compound.id;
                   const approved = item.regulatoryStatus === 'approved_rx';
+                  const historical = item.regulatoryStatus === 'historical_discontinued';
                   return (
                     <tr
                       key={item.id}
@@ -223,7 +222,7 @@ export const PharmacologySection: React.FC<PharmacologySectionProps> = ({
                       </td>
                       <td className="py-3.5 px-4 font-mono-tabular whitespace-nowrap">
                         <span className={approved ? 'text-emerald-700 dark:text-emerald-400 font-medium' : 'text-amber-700 dark:text-amber-400 font-medium'}>
-                          {approved ? '● Approved Rx' : '▲ Investigational'}
+                          {approved ? '● Prescription · verify local registration' : historical ? '◌ Historical product · discontinued' : '▲ Investigational'}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-slate-700 dark:text-[#CBD5E1] min-w-[200px]">

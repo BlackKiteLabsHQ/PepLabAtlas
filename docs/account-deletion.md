@@ -1,54 +1,100 @@
 # Account Deletion
 
-## Purpose
+## Current client workflow
 
-The **Delete All Account Data** action removes the current user's Firestore records and Firebase Authentication account. The current implementation supports users linked to Google sign-in.
+The **Delete All Account Data** action is implemented by `deleteCurrentUserAccount(user)` in `src/firebase/userService.ts`.
 
-## Implementation
+Preconditions:
+- A Firebase Authentication user must be active.
+- The active UID must match the supplied user UID.
+- The account must have Google sign-in linked.
+- Google reauthentication must succeed before any cloud data is deleted.
 
-The workflow is implemented by `deleteCurrentUserAccount(user)` in `src/firebase/userService.ts` and invoked by the account controls in `src/components/ClinicianBriefView.tsx`.
+Current sequence:
+1. Reauthenticate with Google using Firebase `reauthenticateWithPopup`.
+2. Delete all documents from `users/{uid}/checklists` in batches of at most 450.
+3. Delete all documents from `users/{uid}/briefs` in batches of at most 450.
+4. Delete `users/{uid}`.
+5. Delete the Firebase Authentication account using `deleteUser`.
 
-### Preconditions
+Child collections are deleted before the parent profile because the Firestore rules require the parent profile to exist for child-document deletion. The orchestration is isolated behind `runAccountDeletion()` and injected operations so the coordinator can be replaced without rewriting the account-controls UI.
 
-- There must be an active Firebase Authentication user.
-- The active user UID must match the user passed to the deletion function.
-- The account must have the `google.com` provider linked.
+## Current guarantees and limitations
 
-### Deletion sequence
+- Reauthentication cancellation or failure stops the workflow before Firestore deletion.
+- A Firestore cleanup failure prevents the client from attempting Auth deletion.
+- An Auth deletion failure is surfaced as partial completion without exposing provider error details.
+- The operation is **not atomic**. Firestore and Firebase Authentication do not share a transaction boundary.
+- The browser is the coordinator. Closing the tab, losing connectivity, or losing the active session can interrupt the workflow.
+- There is no durable deletion-job record, automatic retry, server-side reconciliation, or completion receipt.
+- A second active session can potentially write while the first session is deleting records. The client drains each collection before deleting the profile, but there is no server-side tombstone that blocks concurrent writes. A late write could leave an orphaned subcollection document.
+- The client currently knows only the `checklists` and `briefs` subcollections. Any future user-owned subcollection must be added to deletion coverage or handled by the backend's recursive cleanup.
+- The current client flow supports Google-linked accounts only.
 
-1. Reauthenticate the user with Google using Firebase `reauthenticateWithPopup`.
-2. If the popup is cancelled or reauthentication fails, stop. No Firestore data is deleted.
-3. Delete documents in the user's `checklists` subcollection in batches.
-4. Delete documents in the user's `briefs` subcollection in batches.
-5. Delete the parent `users/{uid}` profile document.
-6. Delete the Firebase Authentication account using Firebase `deleteUser`.
+The current implementation is suitable only as a best-effort client workflow with the limitations above. It must not be described as atomic or guaranteed.
 
-The child collections are deleted before the parent profile because the Firestore Security Rules require the parent profile to exist while child records are being deleted.
+## Target architecture for trusted backend support
 
-## Limitations and failure handling
+Implement a server-owned deletion coordinator (for example, a Firebase callable/HTTPS function using the Admin SDK) with a durable job document outside the user profile:
 
-- **Google provider only:** Accounts not linked to Google are rejected by this client-side workflow and the user is instructed to contact support.
-- **Recent authentication:** Firebase requires recent authentication for account deletion. Google reauthentication is therefore performed before Firestore deletion.
-- **Not an atomic transaction:** Firestore and Firebase Authentication are separate services. If Firestore deletion succeeds but Auth deletion fails, the application reports that the Firestore data is gone but the Auth account remains. The user is instructed to sign in again and retry account deletion. The Firestore deletion operation is safe to retry when the relevant records are already absent.
-- **Verification:** A success message alone is not sufficient evidence. Confirm the Authentication user and Firestore records are both absent.
+`accountDeletionJobs/{uid}`
+
+The job collection must not be readable or writable by ordinary clients. Suggested state:
+
+- `uid` — target account UID.
+- `status` — `requested`, `blocking_writes`, `deleting_firestore`, `deleting_auth`, `completed`, or `failed_retryable`.
+- `requestedAt`, `updatedAt`, `completedAt`.
+- `attemptCount` and `nextAttemptAt`.
+- `lastFailureCode` — allow-listed operational category only; never raw exception text or user data.
+- `schemaVersion` — deletion workflow version.
+
+### Required sequence
+
+1. Require a valid Firebase ID token and recent-authentication evidence. The client must reauthenticate with its linked provider before requesting deletion; the backend must independently validate the token and UID.
+2. Create or resume the idempotent deletion job for that UID.
+3. Set a server-owned deletion tombstone before cleanup. Update Firestore rules so all client creates/updates are denied when the tombstone exists. Keep the job/tombstone outside `users/{uid}` so deleting the profile cannot remove the job.
+4. Disable the Auth account and revoke refresh tokens where supported to prevent new sign-ins and refreshes. Already-issued ID tokens can remain valid until their normal expiry (typically up to one hour), so this step is not an immediate session kill. The Firestore tombstone/rules check must block writes from existing tokens immediately.
+5. Use the Admin SDK to enumerate and recursively delete all user-owned Firestore data, including future subcollections. Do not depend on client rules for cleanup.
+6. Verify that no user-owned documents remain. Retry transient failures from durable job state.
+7. Delete the Firebase Authentication user only after Firestore cleanup has been verified.
+8. Persist a minimal completion receipt and retain it only for a documented operational/audit retention period. Do not retain profile content or clinical notes in the job.
+9. Provide a narrowly scoped status endpoint so the user can safely close the browser and later check completion. Because the Auth account may already be disabled or deleted, return a short-lived, unguessable job receipt before disabling the account; accept it only for status retrieval, never for arbitrary UID access or data mutation. Keep the durable worker retrying independently of the client.
+
+### Backend safety requirements
+
+- Idempotent: repeated requests for the same UID resume the existing job rather than create competing workflows.
+- Concurrency-safe: only one active deletion job per UID; use transaction/lease semantics for worker ownership.
+- Retryable: distinguish transient Firestore/Auth failures from permanent authorization or configuration failures.
+- Observable: structured logs use operation IDs and allow-listed error codes, not email, profile contents, document paths, or raw provider errors.
+- Least privilege: backend service identity has only the required Auth and Firestore administrative permissions.
+- Abuse-resistant: enforce authentication, recent sign-in, rate limits, and request ownership.
+- Testable: cover retries, duplicate requests, concurrent requests, worker interruption, partial cleanup, Auth deletion failure, and unknown future subcollections.
+
+## Migration approach
+
+1. Keep `runAccountDeletion()` as the UI-facing boundary, but replace the injected client operations with a backend request/status adapter when the backend is ready.
+2. Add the tombstone check to Firestore rules before enabling backend deletion in production.
+3. Deploy the backend and rules together; do not deploy a tombstone check without the service that creates and clears/retains tombstones.
+4. Run acceptance tests against a disposable account and verify Firestore absence, Auth absence, retry behaviour, and status reporting.
+5. Remove the legacy client-side bulk-deletion path only after the backend workflow is verified.
 
 ## Production acceptance test
 
-Use a dedicated test account and disposable test data.
+Use a dedicated test account and disposable data. Verify:
+- Google reauthentication is required.
+- Cancellation leaves all data intact.
+- A successful request blocks new writes immediately.
+- The backend deletes all current and test-only future subcollections.
+- Duplicate requests do not create duplicate jobs or inconsistent state.
+- An interrupted worker resumes and completes.
+- Auth deletion occurs only after Firestore verification.
+- The final status is `completed`, and both Firestore and Authentication records are absent.
 
-1. Sign in with Google and accept the current consent prompt.
-2. Create at least one checklist entry and one saved clinician brief.
-3. Select **Delete All Account Data** and confirm.
-4. Complete Google reauthentication.
-5. Verify the user no longer appears in Firebase Console under **Authentication → Users**.
-6. Verify that Firestore no longer contains `users/{uid}`, including its `checklists` and `briefs` subcollections.
-7. Record the deployed build/revision and the observed result.
+## Existing production verification
 
-## Production verification record
-
-- **Date:** 2026-12-16
-- **Build:** Latest production build uploaded by the project owner.
-- **Firebase Authentication:** Account deletion confirmed by the project owner.
-- **Cloud Firestore:** User data deletion confirmed by the project owner.
-- **Result:** PASS — end-to-end deletion verified for the tested Google-linked account.
-- **Scope:** This verification does not establish support for authentication providers other than Google.
+- Date: 2026-12-16
+- Scope: deployed client workflow, Google-linked test account only.
+- Firebase Authentication deletion: confirmed by project owner.
+- Cloud Firestore deletion: confirmed by project owner.
+- Result: PASS for the tested account and deployed build.
+- This does not verify backend coordination, concurrent-session handling, retries, or other authentication providers.

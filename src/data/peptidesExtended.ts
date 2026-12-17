@@ -105,7 +105,9 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         keyFinding:
           'Reduced major adverse cardiovascular events by 12% over 5.4 years median follow-up across primary and secondary prevention cohorts.',
         limitations: 'Conducted in adults >=50 years with Type 2 diabetes and cardiovascular risk factors.',
-      },
+
+      sourceIds: ['study-dula-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 4.8,
@@ -165,7 +167,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       'Skin sensitivity (dysesthesia) reported in higher-dose Phase 2 cohorts',
     ],
     contraindications: [
-      'Personal or family history of MTC or MEN2 (class precautionary exclusion).',
+      'Precaution only: personal/family MTC or MEN2; no retatrutide product label exists and class extrapolation is not a proven contraindication.',
       'Pregnancy or lactation.',
       'Significant cardiac arrhythmia or uncontrolled tachyarrhythmia.',
     ],
@@ -231,9 +233,11 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         year: 2023,
         citation: 'Jastreboff AM et al., N Engl J Med. 2023;389(6):514-526',
         keyFinding:
-          'Demonstrated up to 24.2% mean weight reduction at 48 weeks in the 12 mg cohort alongside hepatic fat normalization in MASLD substudy.',
+          'In this 48-week Phase 2 trial, the 12 mg cohort had a least-squares mean body-weight change of -24.2% at week 48 versus -2.1% with placebo.',
         limitations: '48-week Phase 2 trial (n=338); Phase 3 cardiovascular and long-term safety data are still pending.',
-      },
+
+      sourceIds: ['study-reta-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 4.2,
@@ -264,7 +268,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     pharmacologicalClass: 'Investigational Long-Acting Amylin Receptor Agonist',
     regulatoryStatus: 'investigational',
     regulatoryNote:
-      'NOT FDA/EMA approved. Studied in Phase 2/3 trials (including REDEFINE alongside semaglutide) for chronic weight management.',
+      'Investigational; not FDA- or EMA-approved as a medicine. Cagrilintide monotherapy and the fixed-dose cagrilintide/semaglutide combination (CagriSema) are distinct development programmes; do not attribute combination-trial findings to cagrilintide monotherapy.',
     evidenceGrade: 'B',
     aminoAcidCount: 37,
     molecularWeightDa: 4409.0,
@@ -353,8 +357,10 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         citation: 'Lau DCW et al., Lancet. 2021;398(10317):2160-2172',
         keyFinding:
           'Achieved 10.8% mean weight loss at 26 weeks at the 4.5 mg dose vs. 3.0% with placebo, outperforming liraglutide 3.0 mg.',
-        limitations: '26-week Phase 2 trial; long-term Phase 3 cardiovascular and GI outcomes remain under evaluation.',
-      },
+        limitations: 'This is monotherapy Phase 2 evidence. Later CagriSema Phase 3 findings concern the fixed-dose cagrilintide/semaglutide combination and cannot be treated as cagrilintide-monotherapy results; the separate monotherapy development programme requires its own evidence assessment.',
+
+      sourceIds: ['study-cagri-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 3.3,
@@ -383,9 +389,9 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     name: 'Sermorelin',
     aliases: ['GRF 1-29', 'GHRH(1-29)-NH2', 'Geref (Discontinued Brand)'],
     pharmacologicalClass: 'GHRH(1-29) Pituitary Secretagogue',
-    regulatoryStatus: 'investigational',
+    regulatoryStatus: 'historical_discontinued',
     regulatoryNote:
-      'Original FDA-approved brand (Geref) for pediatric GH deficiency/testing was discontinued by manufacturer; currently only encountered as a diagnostic challenge or unapproved compounded agent.',
+      'Historical FDA-approved GEREF diagnostic product; discontinued from marketing. FDA determined it was not withdrawn for safety or effectiveness reasons (2013). Current human product availability and authorisation are jurisdiction-specific; compounded wellness use is not thereby approved.',
     evidenceGrade: 'B',
     aminoAcidCount: 29,
     molecularWeightDa: 3357.9,
@@ -414,8 +420,8 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       'Mild fluid retention or arthralgia if IGF-1 rises',
     ],
     contraindications: [
-      'Active malignancy or history of pituitary/intracranial tumor.',
-      'Hypothyroidism (untreated hypothyroidism blunts GH response).',
+      'Active malignancy: theoretical GH/IGF-1 pathway concern; no current sermorelin product-label contraindication established in this evidence set.',
+      'Precaution: untreated hypothyroidism may blunt the GH response; this is not a formal product-label contraindication.',
       'Pregnancy or lactation.',
     ],
     redFlags: [
@@ -461,15 +467,17 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'serm-ev-1',
-        studyTitle: 'Sermorelin: A Review of its Use in the Diagnosis and Treatment of GH Deficiency',
-        studyType: 'Cohort Study',
+        studyTitle: 'Sermorelin: A Review of Its Use in the Diagnosis and Treatment of Children with Idiopathic Growth Hormone Deficiency',
+        studyType: 'Narrative Review',
         grade: 'B',
         year: 1999,
         citation: 'Prakash A & Goa KL, BioDrugs. 1999;12(2):139-157',
         keyFinding:
           'Stimulated endogenous GH release in children with intact pituitary function and served as a specific diagnostic challenge.',
         limitations: 'Adult anti-aging/wellness use lacks large placebo-controlled clinical outcome trials.',
-      },
+
+      sourceIds: ['study-serm-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 2.9,
@@ -529,7 +537,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       'Potential reduction in insulin sensitivity with chronic GH/IGF-1 elevation',
     ],
     contraindications: [
-      'Active malignancy or history of cancer.',
+      'Precaution only: active malignancy — theoretical GH/IGF-1 concern; no product-label contraindication established.',
       'Uncontrolled diabetes or impaired glucose tolerance.',
       'Pregnancy, lactation, or competitive sport (WADA prohibited).',
     ],
@@ -576,15 +584,17 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'ipa-ev-1',
-        studyTitle: 'Phase 2 Randomized Trial of Ipamorelin for Postoperative Ileus',
+        studyTitle: 'Prospective, Randomized, Controlled, Proof-of-Concept Study of the Ghrelin Mimetic Ipamorelin for the Management of Postoperative Ileus in Bowel Resection Patients',
         studyType: 'Randomized Controlled Trial',
         grade: 'C',
         year: 2014,
         citation: 'Beck DE et al., Int J Colorectal Dis. 2014;29(12):1527-1534',
         keyFinding:
           'Did not meet primary efficacy endpoints for shortening postoperative GI recovery after bowel resection compared with placebo.',
-        limitations: 'Clinical development halted; no Phase 3 efficacy trials exist for wellness or lean-mass claims.',
-      },
+        limitations: 'Small Phase 2 proof-of-concept trial after bowel resection; no significant difference in the primary time-to-first-tolerated-meal endpoint versus placebo. It does not support wellness or lean-mass claims.',
+
+      sourceIds: ['study-ipa-ev-1', 'fda-compounding-safety-review-2026'],
+    },
     ],
     structureProfile: {
       backboneTurns: 1.2,
@@ -684,14 +694,16 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       {
         id: 'aod-ev-1',
         studyTitle: 'Safety and Tolerability of the Hexadecapeptide AOD9604 in Humans',
-        studyType: 'Randomized Controlled Trial',
+        studyType: 'Narrative Review',
         grade: 'C',
         year: 2013,
         citation: 'Stier H et al., J Endocrinol Metab. 2013;3(1-2):7-15',
         keyFinding:
           'Did not elevate serum IGF-1 or glucose, confirming distinct signaling from full-length hGH, but clinical weight-loss efficacy in Phase 2b was insufficient to advance.',
-        limitations: 'Commercial obesity development discontinued due to lack of clinically meaningful human efficacy.',
-      },
+        limitations: 'The publication is an industry-linked summary of six trials, not an independent systematic review. It does not establish clinically meaningful obesity efficacy or safety for every route/product.',
+
+      sourceIds: ['study-aod-ev-1', 'fda-compounding-safety-review-2026'],
+    },
     ],
     structureProfile: {
       backboneTurns: 1.9,
@@ -745,7 +757,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     ],
     contraindications: [
       'Wilson disease or disorders of copper metabolism.',
-      'Active malignancy (pro-angiogenic/TGF-beta modulation lacks oncology clearance).',
+      'Precaution only: active malignancy — in-vitro tissue-remodelling mechanisms are not clinical evidence of cancer promotion or a formal contraindication.',
       'Pregnancy or lactation (systemic use).',
     ],
     redFlags: [
@@ -792,14 +804,16 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       {
         id: 'ghk-ev-1',
         studyTitle: 'Regenerative and Protective Actions of the GHK-Cu Peptide in the Light of New Gene Data',
-        studyType: 'Preclinical / Mechanistic',
+        studyType: 'Narrative Review',
         grade: 'C',
         year: 2018,
         citation: 'Pickart L & Margolina A, Int J Mol Sci. 2018;19(7):1987',
         keyFinding:
           'Summarized topical collagen remodeling data and in vitro gene-expression modulation across wound and skin fibroblast assays.',
         limitations: 'Systemic injectable human RCT data confirming safety, copper balance, or clinical outcomes are lacking.',
-      },
+
+      sourceIds: ['study-ghk-ev-1', 'fda-compounding-safety-review-2026'],
+    },
     ],
     structureProfile: {
       backboneTurns: 1.0,
@@ -853,7 +867,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     ],
     contraindications: [
       'Pregnancy or lactation.',
-      'Active malignancy (AMPK/folate-cycle modulation unstudied in oncology).',
+      'Precaution only: active malignancy — oncology safety of administered MOTS-c is unstudied; the mechanism alone does not establish a contraindication.',
       'Competitive sports (WADA prohibited).',
     ],
     redFlags: [
@@ -907,7 +921,9 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         keyFinding:
           'Activated AMPK via the folate-purine-AICAR pathway in mice, improving skeletal muscle glucose disposal.',
         limitations: 'Preclinical rodent findings and small human exercise-biomarker studies; no human therapeutic RCTs completed.',
-      },
+
+      sourceIds: ['study-mots-ev-1', 'fda-compounding-safety-review-2026'],
+    },
     ],
     structureProfile: {
       backboneTurns: 2.1,
@@ -938,8 +954,8 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     pharmacologicalClass: 'Thymic Immunomodulatory Peptide',
     regulatoryStatus: 'investigational',
     regulatoryNote:
-      'Approved in 30+ countries outside the US (e.g., for chronic Hepatitis B/C); NOT FDA-approved in the US (had orphan status previously).',
-    evidenceGrade: 'B',
+      'Regulatory status varies by country, product and indication. Some regional authorisations have been reported, but each must be verified in the relevant official register; not FDA-approved in the US.',
+    evidenceGrade: 'C',
     aminoAcidCount: 28,
     molecularWeightDa: 3108.3,
     primaryReceptors: ['TLR2', 'TLR9 (dendritic/T-cell signaling)'],
@@ -1014,15 +1030,29 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'ta1-ev-1',
-        studyTitle: 'Thymosin Alpha-1: Clinical Experience in Viral Hepatitis and Immune Adjuvant Settings',
-        studyType: 'Meta-Analysis',
-        grade: 'B',
+        studyTitle: 'Historical Review of Thymosin Alpha 1 in Infectious Diseases',
+        studyType: 'Narrative Review',
+        grade: 'C',
         year: 2015,
-        citation: 'Camerini R & Garaci E, Expert Opin Biol Ther. 2015;15(Suppl 1):S117-S127',
+        citation: 'Camerini R & Garaci E, Expert Opin Biol Ther. 2015;15(Suppl 1):S117-S127. DOI: 10.1517/14712598.2015.1033393. PMID: 26098768.',
         keyFinding:
-          'Demonstrated favorable tolerability and enhanced virologic/vaccine response in specific immunocompromised and hepatitis cohorts.',
-        limitations: 'Outside approved international viral hepatitis/adjuvant labels, general longevity or wellness efficacy is unestablished.',
-      },
+          'Earlier regional studies reported potential immunomodulatory effects in selected viral hepatitis cohorts; later systematic review evidence does not establish reliable clinical benefit.',
+        limitations: 'A 2026 Cochrane review found very-low-certainty evidence for most chronic hepatitis B outcomes and low-certainty evidence for serious adverse events; do not describe benefit as established.',
+
+      sourceIds: ['study-ta1-ev-1', 'fda-compounding-safety-review-2026'],
+    },
+      {
+        id: 'ta1-ev-2',
+        studyTitle: 'Thymosin-ɑ1 for People with Chronic Hepatitis B',
+        studyType: 'Systematic Review',
+        grade: 'C',
+        year: 2026,
+        citation: 'Naing C et al., Cochrane Database Syst Rev. 2026;9:CD014610. DOI: 10.1002/14651858.CD014610.pub2; PMID: 42713852',
+        keyFinding: 'The review found very-low-certainty evidence for most outcomes and no reliable conclusion that thymosin-alpha-1 improves major clinical outcomes in chronic hepatitis B.',
+        limitations: 'Ten studies had methodological limitations, imprecision and inconsistency; conclusions apply to chronic hepatitis B and should not be generalized to other indications.',
+
+      sourceIds: ['study-ta1-ev-2'],
+    },
     ],
     structureProfile: {
       backboneTurns: 2.8,
@@ -1081,7 +1111,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       'Potential tissue irritation or unintended inflammatory signaling',
     ],
     contraindications: [
-      'Active malignancy (EGFR/FPR2 signaling raises tumor-promotion concerns in certain epithelial cancers).',
+      'Precaution only: active malignancy — preclinical receptor-signalling concerns have not established a clinical contraindication.',
       'Autoimmune skin disorders (psoriasis/rosacea flares linked to excess endogenous LL-37).',
       'Pregnancy or lactation.',
     ],
@@ -1128,7 +1158,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'll37-ev-1',
-        studyTitle: 'Treatment with LL-37 is Safe and Effective in Enhancing Healing of Hard-to-Heal Venous Leg Ulcers',
+        studyTitle: 'Treatment with LL-37 Is Safe and Effective in Enhancing Healing of Hard-to-Heal Venous Leg Ulcers: A Randomized, Placebo-Controlled Clinical Trial',
         studyType: 'Randomized Controlled Trial',
         grade: 'C',
         year: 2014,
@@ -1136,7 +1166,9 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         keyFinding:
           'Topical LL-37 at lower doses (0.5–1.6 mg/mL) improved healing rate in a small 34-patient Phase 1/2 venous ulcer trial.',
         limitations: 'Small sample size, topical wound application only; systemic injectable safety is unverified.',
-      },
+
+      sourceIds: ['study-ll37-ev-1', 'fda-compounding-safety-review-2026'],
+    },
     ],
     structureProfile: {
       backboneTurns: 4.0,
@@ -1243,7 +1275,9 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         keyFinding:
           'Demonstrated intracellular uptake via PepT1 and reduced NF-κB activation in mouse DSS/TNBS colitis models.',
         limitations: 'Preclinical animal and cell-line data only; lacks human Phase II/III clinical trial validation.',
-      },
+
+      sourceIds: ['study-kpv-ev-1', 'fda-compounding-safety-review-2026'],
+    },
     ],
     structureProfile: {
       backboneTurns: 0.9,
@@ -1342,15 +1376,17 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'sela-ev-1',
-        studyTitle: 'Comparative Efficacy of Selank and Medazepam in Generalized Anxiety Disorder',
-        studyType: 'Cohort Study',
+        studyTitle: 'Efficacy and Possible Mechanisms of Action of a New Peptide Anxiolytic Selank in the Therapy of Generalized Anxiety Disorders and Neurasthenia',
+        studyType: 'Randomized Controlled Trial',
         grade: 'C',
         year: 2008,
-        citation: 'Zozulia AA et al., Zh Nevrol Psikhiatr Im S S Korsakova. 2008;108(4):38-48',
+        citation: 'Zozulia AA et al., Zh Nevrol Psikhiatr Im S S Korsakova. 2008;108(4):38-48. PMID: 18454096.',
         keyFinding:
           'Reported anxiolytic symptom reductions without sedative benzodiazepine withdrawal in small regional cohorts.',
         limitations: 'Small open-label/regional studies lacking large independent multi-center Western Phase III double-blind RCTs.',
-      },
+
+      sourceIds: ['study-selank-ev-1', 'fda-compounding-safety-review-2026'],
+    },
     ],
     structureProfile: {
       backboneTurns: 1.4,
@@ -1381,7 +1417,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     pharmacologicalClass: 'Investigational ACTH(4-10) Melanocortin Analog',
     regulatoryStatus: 'investigational',
     regulatoryNote:
-      'NOT FDA/EMA approved. Registered in Russia for ischemic stroke and optic neuropathy adjunct research; unapproved in the US/EU.',
+      "U.S. FDA's July 2026 Pharmacy Compounding Advisory Committee review found insufficient characterization and safety/efficacy evidence to support adding Semax-related bulk substances to the U.S. 503A Bulks List. This is a U.S. compounding assessment, not a determination of marketing authorisation in Russia, the EU, South Africa or other jurisdictions; verify local status with the relevant regulator.",
     evidenceGrade: 'C',
     aminoAcidCount: 7,
     molecularWeightDa: 813.9,
@@ -1411,7 +1447,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     contraindications: [
       'Acute psychosis or severe agitation.',
       'Pregnancy or lactation.',
-      'Uncontrolled hypertension.',
+      'Precaution only: uncontrolled hypertension — no reliable Semax-specific clinical contraindication or antihypertensive interaction identified.',
     ],
     redFlags: [
       {
@@ -1456,15 +1492,17 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'semax-ev-1',
-        studyTitle: 'Semax Effects on Neurotrophin Expression and Cerebral Ischemia Models',
+        studyTitle: 'The Peptide Semax Affects the Expression of Genes Related to the Immune and Vascular Systems in Rat Brain Focal Ischemia: Genome-Wide Transcriptional Analysis',
         studyType: 'Preclinical / Mechanistic',
         grade: 'C',
         year: 2014,
         citation: 'Medvedeva EV et al., BMC Genomics. 2014;15:228',
         keyFinding:
-          'Demonstrated altered expression of neurotrophin and vascular-remodeling genes in focal rat brain ischemia.',
+          'Reported altered expression of genes related to immune and vascular systems in a rat focal brain ischemia model; this is not a human neurotrophin, stroke-recovery or cognitive-outcome trial.',
         limitations: 'Lacks large multi-center Western randomized controlled trials confirming human cognitive or stroke benefit.',
-      },
+
+      sourceIds: ['study-semax-ev-1', 'fda-compounding-safety-review-2026'],
+    },
     ],
     structureProfile: {
       backboneTurns: 1.5,
@@ -1523,7 +1561,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       'Theoretical proliferative risk if telomerase is upregulated near occult malignancy',
     ],
     contraindications: [
-      'Active malignancy or history of cancer.',
+      'Precaution only: active malignancy — in-vitro telomerase findings do not establish human tumour promotion or a clinical contraindication.',
       'Pregnancy or lactation.',
     ],
     redFlags: [
@@ -1569,7 +1607,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'epi-ev-1',
-        studyTitle: 'Epitalon Peptide Induces Telomerase Activity and Telomere Elongation in Human Somatic Cells',
+        studyTitle: 'Epithalon Peptide Induces Telomerase Activity and Telomere Elongation in Human Somatic Cells',
         studyType: 'Preclinical / Mechanistic',
         grade: 'D',
         year: 2003,
@@ -1577,7 +1615,9 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         keyFinding:
           'Reported telomerase induction in cultured somatic cells in vitro.',
         limitations: 'Single-group preclinical origin lacking independent Western replication and modern randomized human safety/efficacy trials.',
-      },
+
+      sourceIds: ['study-epi-ev-1', 'fda-compounding-safety-review-2026'],
+    },
     ],
     structureProfile: {
       backboneTurns: 1.0,
@@ -1676,15 +1716,17 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'dsip-ev-1',
-        studyTitle: 'Delta Sleep-Inducing Peptide: A Review of Mechanisms and Clinical Trials',
-        studyType: 'Cohort Study',
+        studyTitle: 'Delta Sleep-Inducing Peptide',
+        studyType: 'Narrative Review',
         grade: 'D',
         year: 2001,
         citation: 'Pollard BJ & Pomfrett CJ, Eur J Anaesthesiol. 2001;18(7):419-422',
         keyFinding:
           'Highlighted inconsistent sleep efficacy across small early studies and absence of an identified mammalian DSIP gene/receptor.',
-        limitations: 'Outdated small cohorts with poor reproducibility; not supported by modern sleep medicine guidelines.',
-      },
+        limitations: 'Historical editorial/review and small early studies with limited reproducibility; not supported as an established sleep treatment by modern clinical guidelines.',
+
+      sourceIds: ['study-dsip-ev-1', 'fda-compounding-safety-review-2026'],
+    },
     ],
     structureProfile: {
       backboneTurns: 1.5,
@@ -1785,15 +1827,17 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'oxy-ev-1',
-        studyTitle: 'Advances in Intranasal Oxytocin Research: Mechanisms and Translational Challenges',
-        studyType: 'Meta-Analysis',
+        studyTitle: 'Advances in the Field of Intranasal Oxytocin Research: Lessons Learned and Future Directions for Clinical Research',
+        studyType: 'Narrative Review',
         grade: 'B',
         year: 2021,
-        citation: 'Quintana DS et al., Nat Rev Neurosci. 2021;22(1):11-26',
+        citation: 'Quintana DS et al., Mol Psychiatry. 2021;26(1):80-91. DOI: 10.1038/s41380-020-00864-7. PMID: 32807845.',
         keyFinding:
-          'Confirmed vital obstetric pharmacology while detailing modest, context-dependent social-cognition effects and dose-delivery hurdles in intranasal trials.',
-        limitations: 'Intranasal CNS penetration remains limited; chronic psychiatric efficacy requires larger standardized Phase 3 trials.',
-      },
+          'Reviews methodological challenges, variable findings, assumptions about nose-to-brain delivery and the need for more rigorous replication in intranasal oxytocin research.',
+        limitations: 'Narrative review of intranasal research; it does not establish psychiatric efficacy or support extrapolation to approved obstetric oxytocin products.',
+
+      sourceIds: ['study-oxy-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 1.4,
@@ -1852,7 +1896,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       'Potential HPG-axis desensitization if administered continuously at high exposure',
     ],
     contraindications: [
-      'Hormone-sensitive malignancies (breast, prostate, ovarian cancers).',
+      'Precaution only: hormone-sensitive malignancy — reproductive-axis stimulation is a theoretical concern; no product-label contraindication established.',
       'Pregnancy (outside specialist reproductive protocols).',
     ],
     redFlags: [
@@ -1898,15 +1942,17 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'kiss-ev-1',
-        studyTitle: 'Efficacy of Kisspeptin-54 to Trigger Oocyte Maturation in Women at High Risk of OHSS',
+        studyTitle: 'Efficacy of Kisspeptin-54 to Trigger Oocyte Maturation in Women at High Risk of Ovarian Hyperstimulation Syndrome (OHSS) During In Vitro Fertilization (IVF) Therapy',
         studyType: 'Randomized Controlled Trial',
         grade: 'B',
         year: 2015,
-        citation: 'Abbara A et al., J Clin Endocrinol Metab. 2015;100(9):3322-3331',
+        citation: 'Abbara A et al., J Clin Endocrinol Metab. 2015;100(9):3322-3331. DOI: 10.1210/jc.2015-2332. PMID: 26192876.',
         keyFinding:
           'Successfully triggered LH surges and live births in high-risk IVF cohorts without severe ovarian hyperstimulation syndrome.',
         limitations: 'Investigational academic fertility protocol; not yet an approved commercial medication.',
-      },
+
+      sourceIds: ['study-kiss-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 3.6,
@@ -1929,10 +1975,10 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     name: 'Gonadorelin (GnRH)',
     aliases: ['LHRH', 'Factrel', 'Lutrepulse'],
     pharmacologicalClass: 'Gonadotropin-Releasing Hormone (GnRH) Decapeptide',
-    regulatoryStatus: 'approved_rx',
+    regulatoryStatus: 'historical_discontinued',
     regulatoryNote:
-      'FDA-approved prescription diagnostic agent for evaluating hypothalamic-pituitary-gonadal axis responsiveness.',
-    evidenceGrade: 'A',
+      'Historical FDA human products FACTREL (NDA 018123) and LUTREPULSE KIT (NDA 019687) are listed as discontinued. The currently marketed FACTREL label is a veterinary NADA product for cattle only; do not present it as an available human prescription product. Verify South African product registration separately.',
+    evidenceGrade: 'C',
     aminoAcidCount: 10,
     molecularWeightDa: 1182.3,
     primaryReceptors: ['GnRHR'],
@@ -1960,7 +2006,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       'Rare hypersensitivity reactions',
     ],
     contraindications: [
-      'Conditions exacerbated by sex-steroid elevation (hormone-dependent malignancies).',
+      'Precaution only: hormone-sensitive malignancy — gonadotropin/sex-steroid stimulation may be clinically relevant, but product-specific contraindication status must be verified.',
       'Pregnancy (outside specialist oversight).',
       'Known hypersensitivity to gonadorelin.',
     ],
@@ -2007,15 +2053,17 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'gnrh-ev-1',
-        studyTitle: 'Gonadotropin-Releasing Hormone and its Analogues in Clinical Endocrinology',
-        studyType: 'Meta-Analysis',
-        grade: 'A',
+        studyTitle: 'Gonadotropin-Releasing Hormone and Its Analogues',
+        studyType: 'Narrative Review',
+        grade: 'C',
         year: 1991,
-        citation: 'Conn PM & Crowley WF, N Engl J Med. 1991;324(2):93-103',
+        citation: 'Conn PM & Crowley WF Jr., N Engl J Med. 1991;324(2):93-103. DOI: 10.1056/NEJM199101103240205. PMID: 1984190.',
         keyFinding:
           'Established pulsatile vs. continuous GnRH receptor physiology for diagnostic and reproductive endocrinology.',
         limitations: 'Diagnostic and specialist-supervised reproductive indications only.',
-      },
+
+      sourceIds: ['study-gnrh-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 1.5,
@@ -2067,7 +2115,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         'Primarily excreted unchanged via the kidneys (~50–65% renal clearance), requiring contraindication in moderate-to-severe renal impairment.',
       clinicalContextNote:
         'Carries an FDA Boxed Warning for severe hyponatremia; fluid restriction protocols are prescribed alongside dosing.',
-      sourceReference: 'FDA Prescribing Information (DDAVP); Vande Walle J et al., Nat Rev Urol. 2012',
+      sourceReference: 'FDA/DailyMed desmopressin prescribing information; Vande Walle J et al., Eur J Pediatr. 2012;171(6):971-983',
     },
     commonSideEffects: [
       'Fluid retention and dilutional hyponatremia if fluids are not moderated',
@@ -2122,15 +2170,17 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'ddavp-ev-1',
-        studyTitle: 'Practical Consensus Guidelines for the Management of Enuresis and Central Diabetes Insipidus with Desmopressin',
-        studyType: 'Meta-Analysis',
+        studyTitle: 'Practical Consensus Guidelines for the Management of Enuresis',
+        studyType: 'Clinical Practice Guideline',
         grade: 'A',
         year: 2012,
         citation: 'Vande Walle J et al., Eur J Pediatr. 2012;171(6):971-983',
         keyFinding:
-          'Confirmed high efficacy across central diabetes insipidus and nocturnal enuresis when paired with evening fluid-restriction safety protocols.',
-        limitations: 'Hyponatremia risk necessitates strict patient education on fluid intake and NSAID avoidance.',
-      },
+          'Provides consensus guidance for management of enuresis, including desmopressin use and fluid-restriction safety practices; it is not a central diabetes insipidus guideline.',
+        limitations: 'Scope is enuresis, not central diabetes insipidus. Hyponatremia risk and fluid restrictions must be assessed using current formulation- and indication-specific product information.',
+
+      sourceIds: ['study-ddavp-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 1.4,
@@ -2236,15 +2286,17 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'oct-ev-1',
-        studyTitle: 'Octreotide in the Treatment of Acromegaly and Neuroendocrine Tumors',
-        studyType: 'Meta-Analysis',
+        studyTitle: 'Octreotide',
+        studyType: 'Narrative Review',
         grade: 'A',
         year: 1996,
-        citation: 'Lamberts SW et al., N Engl J Med. 1996;334(4):246-254',
+        citation: 'Lamberts SW et al., N Engl J Med. 1996;334(4):246-254. DOI: 10.1056/NEJM199601253340408. PMID: 8532003.',
         keyFinding:
           'Demonstrated sustained GH/IGF-1 normalization in acromegaly and symptom control in carcinoid/VIPoma syndromes.',
         limitations: 'Long-term therapy requires ultrasound/clinical biliary vigilance, glucose checks, and ECG/thyroid monitoring.',
-      },
+
+      sourceIds: ['study-oct-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 1.4,
@@ -2305,7 +2357,7 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     ],
     contraindications: [
       'Preexisting hypercalcemia or primary hyperparathyroidism.',
-      'Paget disease of bone, unexplained alkaline phosphatase elevation, prior skeletal radiation, or bone malignancy/metastases.',
+      'Label precaution — avoid use in patients with Paget disease, unexplained alkaline phosphatase elevation, prior skeletal radiation, or bone malignancy/metastases; these are not listed as formal contraindications in the current label.',
       'Open epiphyses (pediatric/adolescent patients) or pregnancy.',
     ],
     redFlags: [
@@ -2355,11 +2407,13 @@ export const EXTENDED_PEPTIDE_COMPOUNDS: PeptideCompound[] = [
         studyType: 'Randomized Controlled Trial',
         grade: 'A',
         year: 2001,
-        citation: 'Neer RM et al., N Engl J Med. 2001;344(19):1434-1441',
+        citation: 'Neer RM et al., N Engl J Med. 2001;344(19):1434-1441. DOI: 10.1056/NEJM200105103441904. PMID: 11346808.',
         keyFinding:
           'Reduced new vertebral fractures by 65% and nonvertebral fragility fractures by 53% at the 20 mcg/day dose.',
         limitations: 'Followed typically by antiresorptive consolidation therapy upon completion to preserve gained bone mineral density.',
-      },
+
+      sourceIds: ['study-teri-ev-1'],
+    },
     ],
     structureProfile: {
       backboneTurns: 3.5,

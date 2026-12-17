@@ -7,16 +7,24 @@ import {
   collection,
   deleteDoc,
   doc,
+  documentId,
   getDoc,
   getDocs,
   limit,
+  orderBy,
   query,
   serverTimestamp,
   setDoc,
+  startAfter,
   updateDoc,
   writeBatch,
+  type CollectionReference,
+  type DocumentData,
+  type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { OperationType, auth, db, googleProvider, handleFirestoreError } from './config';
+import { readAllPages } from './pagination';
+import { runAccountDeletion } from './accountDeletion';
 import type {
   ChecklistEntryDoc,
   ClinicianBriefDoc,
@@ -255,6 +263,20 @@ export async function deleteClinicianBrief(uid: string, briefId: string): Promis
   }
 }
 
+const ACCOUNT_EXPORT_PAGE_SIZE = 450;
+
+async function readCollectionInPages(
+  collectionRef: CollectionReference<DocumentData>
+): Promise<QueryDocumentSnapshot<DocumentData>[]> {
+  return readAllPages<QueryDocumentSnapshot<DocumentData>>(async (cursor) => {
+    const pageQuery = cursor
+      ? query(collectionRef, orderBy(documentId()), startAfter(cursor), limit(ACCOUNT_EXPORT_PAGE_SIZE))
+      : query(collectionRef, orderBy(documentId()), limit(ACCOUNT_EXPORT_PAGE_SIZE));
+    const page = await getDocs(pageQuery);
+    return page.docs;
+  }, ACCOUNT_EXPORT_PAGE_SIZE);
+}
+
 export async function exportUserAccountData(uid: string): Promise<{
   exportedAt: string;
   profile: UserProfileDoc | null;
@@ -263,14 +285,16 @@ export async function exportUserAccountData(uid: string): Promise<{
 }> {
   try {
     const profileSnap = await getDoc(doc(db, 'users', uid));
-    const checklistsSnap = await getDocs(collection(db, 'users', uid, 'checklists'));
-    const briefsSnap = await getDocs(collection(db, 'users', uid, 'briefs'));
+    const [checklistDocs, briefDocs] = await Promise.all([
+      readCollectionInPages(collection(db, 'users', uid, 'checklists')),
+      readCollectionInPages(collection(db, 'users', uid, 'briefs')),
+    ]);
 
     return {
       exportedAt: new Date().toISOString(),
       profile: profileSnap.exists() ? (profileSnap.data() as UserProfileDoc) : null,
-      checklists: checklistsSnap.docs.map((d) => d.data() as ChecklistEntryDoc),
-      briefs: briefsSnap.docs.map((d) => ({ id: d.id, ...(d.data() as ClinicianBriefDoc) })),
+      checklists: checklistDocs.map((d) => d.data() as ChecklistEntryDoc),
+      briefs: briefDocs.map((d) => ({ id: d.id, ...(d.data() as ClinicianBriefDoc) })),
     };
   } catch (err) {
     handleFirestoreError(err, OperationType.GET, `users/${uid}`);
@@ -326,12 +350,8 @@ export async function deleteCurrentUserAccount(user: User): Promise<void> {
     throw new Error('Google reauthentication failed. No account data was deleted. Please try again.');
   }
 
-  await deleteAllUserAccountData(user.uid);
-
-  try {
-    await deleteUser(user);
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : 'Unknown Firebase Authentication error.';
-    throw new Error(`Your Firestore data was deleted, but your Firebase Authentication account could not be deleted. Sign in again and retry account deletion. Details: ${detail}`);
-  }
+  await runAccountDeletion({
+    deleteFirestoreData: () => deleteAllUserAccountData(user.uid),
+    deleteAuthenticationAccount: () => deleteUser(user),
+  });
 }

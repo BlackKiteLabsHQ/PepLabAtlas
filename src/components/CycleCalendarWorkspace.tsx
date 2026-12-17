@@ -18,7 +18,6 @@ import { PEPTIDE_COMPOUNDS } from '../data/peptides';
 import type { PeptideCompound } from '../types/peptide';
 import {
   CADENCE_LABELS,
-  PROTOCOL_TEMPLATES,
   TRACK_COLOR_META,
   WEEKDAY_SHORT,
   buildProtocolScheduleDays,
@@ -27,16 +26,15 @@ import {
   generateProtocolIcs,
   getCompoundDisplayName,
   getMondayOfWeek,
+  parseLocalDate,
+  normalizeResearchTimeline,
   getTrackCyclePhaseForWeek,
-  resolveDoseForWeek,
   type CadenceType,
   type CycleTrack,
   type ProtocolSchedule,
-  type ProtocolTemplate,
   type TimeSlotType,
   type TrackColorId,
 } from '../utils/cycleScheduler';
-import type { MassUnit } from '../utils/reconstitutionMath';
 
 interface CycleCalendarWorkspaceProps {
   activeCompoundIds?: string[];
@@ -50,31 +48,54 @@ const STORAGE_SAVED_LIST_KEY = 'peptidelab_saved_cycles_v1';
 const COLOR_ORDER: TrackColorId[] = ['cyan', 'emerald', 'amber', 'sky', 'violet', 'rose'];
 const TIME_SLOTS: TimeSlotType[] = ['AM', 'Midday', 'PM', 'Pre-Bed', 'Split AM/PM'];
 
+function getCompoundResearchNotice(compoundId: string): { title: string; message: string; tone: 'amber' | 'blue' } {
+  if (compoundId === 'custom') {
+    return {
+      title: 'Unverified Custom Research Item',
+      message: 'Identity, quality, regulatory status, and safety have not been independently verified. Use this timeline for research observation only.',
+      tone: 'amber',
+    };
+  }
+  const compound = PEPTIDE_COMPOUNDS.find((item) => item.id === compoundId);
+  if (compound?.regulatoryStatus === 'approved_rx') {
+    return {
+      title: 'Prescription · verify local registration — Research Notice',
+      message: 'Regulatory approval applies only to the authorised product, indication, and conditions of use. This planner is for research observation only; verify the information and any proposed use with your doctor or an appropriate specialist.',
+      tone: 'blue',
+    };
+  }
+  return {
+    title: 'Untested / Investigational Research Item',
+    message: 'Investigational / unapproved — safety and efficacy have not been established for approved clinical use. Treat this as untested; appropriate safety evidence and testing are required where applicable. Scheduling is for research observation only.',
+    tone: 'amber',
+  };
+}
+
 function createDefaultProtocol(initialCompoundIds: string[]): ProtocolSchedule {
   const monday = getMondayOfWeek(new Date());
   const firstCompound =
     PEPTIDE_COMPOUNDS.find((c) => c.id === initialCompoundIds[0]) ?? PEPTIDE_COMPOUNDS[0];
   return {
     id: `proto_${Date.now()}`,
-    name: `${firstCompound.name} 12-Week Cycle Model`,
+    name: 'Research Observation Timeline',
     startDate: formatDateKey(monday),
     totalWeeks: 12,
     tracks: [
       {
         id: 'track_1',
         compoundId: firstCompound.id,
-        doseValue: 250,
+        doseValue: 0,
         doseUnit: 'mcg',
-        vialMassMg: 5,
-        diluentMl: 2,
-        cadence: firstCompound.id === 'semaglutide' || firstCompound.id === 'tirzepatide' ? 'weekly' : 'weekdays_5_on_2_off',
-        intervalDays: 1,
-        weekdays: firstCompound.id === 'semaglutide' || firstCompound.id === 'tirzepatide' ? [1] : [1, 2, 3, 4, 5],
+        vialMassMg: 0,
+        diluentMl: 0,
+        cadence: 'weekly',
+        intervalDays: 7,
+        weekdays: [1],
         timeSlot: 'AM',
         startWeek: 1,
-        onWeeks: 8,
-        offWeeks: 4,
-        repeatCycle: true,
+        onWeeks: 12,
+        offWeeks: 0,
+        repeatCycle: false,
         colorId: 'cyan',
         titrationSteps: [],
         notes: '',
@@ -91,7 +112,7 @@ function loadActiveProtocol(initialCompoundIds: string[]): ProtocolSchedule {
     if (raw) {
       const parsed = JSON.parse(raw) as ProtocolSchedule;
       if (parsed && Array.isArray(parsed.tracks) && parsed.tracks.length > 0) {
-        return parsed;
+        return normalizeResearchTimeline(parsed);
       }
     }
   } catch {
@@ -105,7 +126,7 @@ function loadSavedProtocols(): ProtocolSchedule[] {
     const raw = localStorage.getItem(STORAGE_SAVED_LIST_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as ProtocolSchedule[]) : [];
+    return Array.isArray(parsed) ? (parsed as ProtocolSchedule[]).map(normalizeResearchTimeline) : [];
   } catch {
     return [];
   }
@@ -148,7 +169,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
     });
   };
 
-  const { days, supplySummaries } = useMemo(
+  const { days, trackSummaries } = useMemo(
     () => buildProtocolScheduleDays(protocol),
     [protocol]
   );
@@ -184,34 +205,6 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
     );
   }, [weeks, showAllWeeks, pageStartWeek]);
 
-  const handleLoadTemplate = (tpl: ProtocolTemplate) => {
-    const monday = getMondayOfWeek(new Date());
-    const startKey = formatDateKey(monday);
-    const nextTracks: CycleTrack[] = tpl.tracks.map((t, idx) => ({
-      ...t,
-      id: `track_${Date.now()}_${idx}`,
-      titrationSteps: t.titrationSteps.map((s, sIdx) => ({
-        ...s,
-        id: `step_${Date.now()}_${idx}_${sIdx}`,
-      })),
-    }));
-    const next: ProtocolSchedule = {
-      id: `proto_${Date.now()}`,
-      name: tpl.title,
-      startDate: startKey,
-      totalWeeks: tpl.totalWeeks,
-      tracks: nextTracks,
-      completedEventKeys: [],
-      updatedAt: new Date().toISOString(),
-    };
-    setProtocol(next);
-    persistActiveProtocol(next);
-    setSelectedTrackId(nextTracks[0]?.id ?? '');
-    setSelectedDateKey(startKey);
-    setPageStartWeek(1);
-    setStatusNotice(`Loaded template: ${tpl.title}`);
-  };
-
   const handleAddTrack = () => {
     const usedIds = new Set(protocol.tracks.map((t) => t.compoundId));
     const candidate =
@@ -220,18 +213,18 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
     const newTrack: CycleTrack = {
       id: `track_${Date.now()}`,
       compoundId: candidate.id,
-      doseValue: 250,
+      doseValue: 0,
       doseUnit: 'mcg',
-      vialMassMg: 5,
-      diluentMl: 2,
-      cadence: 'weekdays_5_on_2_off',
-      intervalDays: 1,
-      weekdays: [1, 2, 3, 4, 5],
+      vialMassMg: 0,
+      diluentMl: 0,
+      cadence: 'weekly',
+      intervalDays: 7,
+      weekdays: [1],
       timeSlot: 'PM',
       startWeek: 1,
-      onWeeks: Math.min(8, protocol.totalWeeks),
-      offWeeks: protocol.totalWeeks > 8 ? 4 : 0,
-      repeatCycle: true,
+      onWeeks: protocol.totalWeeks,
+      offWeeks: 0,
+      repeatCycle: false,
       colorId,
       titrationSteps: [],
       notes: '',
@@ -254,6 +247,43 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
     if (selectedTrackId === trackId) {
       setSelectedTrackId(remaining[0]?.id ?? '');
     }
+  };
+
+  const handleMoveEvent = (eventKey: string, dateKey: string) => {
+    if (!dateKey) return;
+    const lastTimelineDate = formatDateKey(
+      new Date(parseLocalDate(protocol.startDate).getTime() + (protocol.totalWeeks * 7 - 1) * 86400000)
+    );
+    if (dateKey < protocol.startDate || dateKey > lastTimelineDate) {
+      setStatusNotice('Choose a date within the configured research timeline.');
+      return;
+    }
+    updateProtocol((prev) => {
+      const overrides = { ...(prev.eventDateOverrides ?? {}) };
+      const originalDateKey = eventKey.split('::')[0];
+      if (dateKey === originalDateKey) {
+        delete overrides[eventKey];
+      } else {
+        overrides[eventKey] = dateKey;
+      }
+      return { ...prev, eventDateOverrides: overrides };
+    });
+    setSelectedDateKey(dateKey);
+    setStatusNotice('Research checkpoint date updated.');
+  };
+
+  const handleDeleteEvent = (eventKey: string) => {
+    updateProtocol((prev) => {
+      const overrides = { ...(prev.eventDateOverrides ?? {}) };
+      delete overrides[eventKey];
+      return {
+        ...prev,
+        eventDateOverrides: overrides,
+        excludedEventKeys: Array.from(new Set([...(prev.excludedEventKeys ?? []), eventKey])),
+        completedEventKeys: prev.completedEventKeys.filter((key) => key !== eventKey),
+      };
+    });
+    setStatusNotice('Research checkpoint removed from this timeline.');
   };
 
   const handleToggleCompleted = (eventKey: string) => {
@@ -290,7 +320,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `peptide-cycle-${protocol.startDate}.csv`;
+    a.download = `research-checkpoints-${protocol.startDate}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     setStatusNotice('Exported schedule as CSV.');
@@ -302,10 +332,10 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `peptide-cycle-${protocol.startDate}.ics`;
+    a.download = `research-checkpoints-${protocol.startDate}.ics`;
     a.click();
     URL.revokeObjectURL(url);
-    setStatusNotice('Exported calendar events as .ICS file.');
+    setStatusNotice('Exported research checkpoint reminders as .ICS. These are not administration reminders.');
   };
 
   const handleReset = () => {
@@ -315,7 +345,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
     setSelectedTrackId(fresh.tracks[0]?.id ?? '');
     setSelectedDateKey(fresh.startDate);
     setPageStartWeek(1);
-    setStatusNotice('Reset to default cycle schedule.');
+    setStatusNotice('Reset to default research timeline.');
   };
 
   const completedSet = useMemo(
@@ -324,18 +354,18 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
   );
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="min-w-0 max-w-full space-y-6 sm:space-y-8">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 dark:border-[#1E293B] pb-6">
         <div className="space-y-2">
           <p className="text-xs font-mono-tabular text-cyan-700 dark:text-cyan-400 font-medium">
-            Multi-Week Protocol Modeling &amp; Washout Planner
+            Research Observation Timeline
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-[#F1F5F9]">
-            Dosage Cycle Calendar &amp; Protocol Scheduler
+            Research Observation Calendar
           </h1>
           <p className="text-sm text-slate-600 dark:text-[#94A3B8] max-w-[70ch]">
-            Map out multi-week research schedules, on/off cycling phases, titration step-ups, reconstitution volumes, and washout windows with ICS calendar and CSV exports.
+            Map research observation windows and checkpoints. This workspace does not calculate doses, create administration schedules, or estimate medication supply.
           </p>
         </div>
 
@@ -346,7 +376,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#1E293B] bg-white dark:bg-[#0F141F] text-slate-900 dark:text-[#F1F5F9] hover:border-cyan-600 dark:hover:border-cyan-500/60 transition-colors whitespace-nowrap"
           >
             <Calendar className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
-            Export .ICS
+            Export Checkpoints (.ICS)
           </button>
           <button
             type="button"
@@ -354,7 +384,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-[#1E293B] bg-white dark:bg-[#0F141F] text-slate-900 dark:text-[#F1F5F9] hover:border-cyan-600 dark:hover:border-cyan-500/60 transition-colors whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
-            Export CSV
+            Export Checkpoints (CSV)
           </button>
           <button
             type="button"
@@ -370,7 +400,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-cyan-700 text-white hover:bg-cyan-800 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 transition-colors whitespace-nowrap"
           >
             <Save className="w-3.5 h-3.5" />
-            Save Protocol
+            Save Timeline
           </button>
         </div>
       </div>
@@ -380,10 +410,10 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
         <ShieldAlert className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-[#F1F5F9]">
-            Protocol Modeling &amp; Research Scheduling Only
+            Research Observation Planning Only
           </h2>
           <p className="text-xs text-slate-700 dark:text-[#CBD5E1] leading-relaxed max-w-[88ch]">
-            Templates and scheduling controls are strictly illustrative planning tools for modeling multi-week study cadences, washout periods, and supply quantities. They are not medical dosing instructions—consult a licensed physician before initiating or changing any therapy.
+            This tool creates date-based research observation reminders only. It does not model treatment cadence, dosing, titration, reconstitution, or supply. Exported events are not administration reminders or treatment instructions.
           </p>
         </div>
       </div>
@@ -394,36 +424,12 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
         </div>
       )}
 
-      {/* Curated Illustrative Templates */}
-      <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 space-y-3">
-        <div className="text-xs font-semibold text-slate-900 dark:text-[#F1F5F9]">
-          Illustrative Multi-Week Protocol Templates
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {PROTOCOL_TEMPLATES.map((tpl) => (
-            <button
-              key={tpl.id}
-              type="button"
-              onClick={() => handleLoadTemplate(tpl)}
-              className="p-3 rounded-lg bg-slate-50 dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B] hover:border-cyan-600 dark:hover:border-cyan-500/60 text-left transition-colors space-y-1"
-            >
-              <div className="text-xs font-semibold text-slate-900 dark:text-[#F1F5F9] leading-snug">
-                {tpl.title}
-              </div>
-              <p className="text-[11px] text-slate-600 dark:text-[#94A3B8] leading-snug">
-                {tpl.description}
-              </p>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Protocol Configuration Bar + View Mode */}
-      <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+      {/* Research Timeline Configuration */}
+      <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
           <div className="space-y-1">
             <label htmlFor="proto-name" className="text-xs text-slate-600 dark:text-[#94A3B8]">
-              Protocol Title
+              Research Timeline Title
             </label>
             <input
               id="proto-name"
@@ -439,7 +445,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
 
           <div className="space-y-1">
             <label htmlFor="proto-start" className="text-xs text-slate-600 dark:text-[#94A3B8]">
-              Cycle Start Date (Week 1)
+              Timeline Start Date (Week 1)
             </label>
             <input
               id="proto-start"
@@ -482,14 +488,14 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
         <div
           role="tablist"
           aria-label="Schedule display mode"
-          className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B] self-start xl:self-end"
+          className="flex w-full max-w-full sm:w-auto flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B] self-start xl:self-end"
         >
           <button
             type="button"
             role="tab"
             aria-selected={viewMode === 'calendar'}
             onClick={() => setViewMode('calendar')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-normal text-center min-w-0 ${
               viewMode === 'calendar'
                 ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                 : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -503,7 +509,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
             role="tab"
             aria-selected={viewMode === 'timeline'}
             onClick={() => setViewMode('timeline')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-normal text-center min-w-0 ${
               viewMode === 'timeline'
                 ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                 : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -518,10 +524,10 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
       {/* Main Two-Column Scheduler: Track Builder (Left) + Calendar/Gantt & Day Inspector (Right) */}
       <div className="grid grid-cols-1 xl:grid-cols-[380px_1fr] gap-6 sm:gap-8 items-start">
         {/* LEFT COLUMN: Compound Track Builder */}
-        <section className="bg-slate-50 dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-5">
+        <section className="min-w-0 bg-slate-50 dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
-              Protocol Tracks ({protocol.tracks.length})
+              Research Tracks ({protocol.tracks.length})
             </h2>
             <button
               type="button"
@@ -558,7 +564,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
                         {getCompoundDisplayName(t)}
                       </div>
                       <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#64748B] truncate">
-                        {t.doseValue} {t.doseUnit} · {t.onWeeks}w ON / {t.offWeeks}w OFF · {t.timeSlot}
+                        {CADENCE_LABELS[t.cadence]} · {t.onWeeks}w observation / {t.offWeeks}w gap
                       </div>
                     </div>
                   </button>
@@ -594,11 +600,122 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
                 >
                   {PEPTIDE_COMPOUNDS.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name}
+                      {c.name}{c.regulatoryStatus === 'investigational' ? ' — Investigational / Unapproved' : ' — Prescription · verify local registration'}
                     </option>
                   ))}
                   <option value="custom">Custom Compound</option>
                 </select>
+              </div>
+
+              {(() => {
+                const notice = getCompoundResearchNotice(activeTrack.compoundId);
+                const amber = notice.tone === 'amber';
+                return (
+                  <div
+                    role="note"
+                    className={'rounded-lg border p-3 text-xs leading-relaxed ' + (amber
+                      ? 'border-amber-300 dark:border-amber-500/50 bg-amber-50 dark:bg-amber-500/10 text-amber-900 dark:text-amber-200'
+                      : 'border-sky-300 dark:border-sky-500/50 bg-sky-50 dark:bg-sky-500/10 text-sky-900 dark:text-sky-200')}
+                  >
+                    <div className="font-semibold mb-1">{notice.title}</div>
+                    {notice.message}
+                  </div>
+                );
+              })()}
+
+              <div className="space-y-3 rounded-lg border border-slate-200 dark:border-[#1E293B] bg-white/70 dark:bg-[#07090E]/50 p-3">
+                <div className="space-y-2">
+                  <label htmlFor="track-cadence" className="text-xs font-semibold text-slate-700 dark:text-[#CBD5E1]">
+                    Administration Cadence
+                  </label>
+                  <select
+                    id="track-cadence"
+                    value={activeTrack.cadence}
+                    onChange={(event) => handleUpdateTrack(activeTrack.id, { cadence: event.target.value as CadenceType })}
+                    className="w-full rounded-lg bg-white dark:bg-[#07090E] border border-slate-300 dark:border-[#1E293B] px-3 py-2 text-xs text-slate-900 dark:text-[#F1F5F9]"
+                  >
+                    {(Object.keys(CADENCE_LABELS) as CadenceType[]).map((cadence) => (
+                      <option key={cadence} value={cadence}>{CADENCE_LABELS[cadence]}</option>
+                    ))}
+                  </select>
+                  {activeTrack.cadence === 'every_n_days' && (
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="text-slate-600 dark:text-[#94A3B8]">Repeat every</span>
+                      <input type="number" min={1} max={30} value={activeTrack.intervalDays}
+                        onChange={(event) => handleUpdateTrack(activeTrack.id, { intervalDays: Math.max(1, Number(event.target.value) || 1) })}
+                        className="w-16 rounded border border-slate-300 dark:border-[#1E293B] bg-white dark:bg-[#07090E] px-2 py-1 font-mono-tabular text-slate-900 dark:text-[#F1F5F9]" />
+                      <span className="text-slate-600 dark:text-[#94A3B8]">days</span>
+                    </div>
+                  )}
+                  {(activeTrack.cadence === 'days_of_week' || activeTrack.cadence === 'weekly') && (
+                    <div className="space-y-1">
+                      <span className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
+                        {activeTrack.cadence === 'weekly' ? 'Select the observation day' : 'Select observation days'}
+                      </span>
+                      <div className="flex flex-wrap gap-1">
+                        {[1, 2, 3, 4, 5, 6, 0].map((weekday) => {
+                          const selected = activeTrack.weekdays.includes(weekday);
+                          return (
+                            <button key={weekday} type="button" aria-pressed={selected}
+                              onClick={() => {
+                                if (activeTrack.cadence === 'weekly') {
+                                  handleUpdateTrack(activeTrack.id, { weekdays: [weekday] });
+                                } else {
+                                  const next = selected ? activeTrack.weekdays.filter((day) => day !== weekday) : [...activeTrack.weekdays, weekday];
+                                  handleUpdateTrack(activeTrack.id, { weekdays: next.length ? next : [weekday] });
+                                }
+                              }}
+                              className={'px-2 py-1 text-[11px] font-medium rounded border transition-colors ' + (selected
+                                ? 'bg-cyan-700 border-cyan-700 text-white dark:bg-cyan-500 dark:border-cyan-500 dark:text-slate-950'
+                                : 'bg-white border-slate-300 text-slate-600 dark:bg-[#07090E] dark:border-[#1E293B] dark:text-[#94A3B8]')}
+                            >
+                              {WEEKDAY_SHORT[weekday]}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <label htmlFor="track-slot" className="text-xs text-slate-600 dark:text-[#94A3B8]">Observation Time Window</label>
+                  <select id="track-slot" value={activeTrack.timeSlot}
+                    onChange={(event) => handleUpdateTrack(activeTrack.id, { timeSlot: event.target.value as TimeSlotType })}
+                    className="w-full rounded-lg bg-white dark:bg-[#07090E] border border-slate-300 dark:border-[#1E293B] px-3 py-2 text-xs text-slate-900 dark:text-[#F1F5F9]">
+                    {TIME_SLOTS.map((slot) => <option key={slot} value={slot}>{slot}</option>)}
+                  </select>
+                </div>
+
+                <div className="pt-2 border-t border-slate-200 dark:border-[#1E293B] space-y-2">
+                  <div className="text-xs font-semibold text-slate-700 dark:text-[#CBD5E1]">Observation Window Phasing</div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="space-y-1">
+                      <label htmlFor="track-start-wk" className="text-[11px] text-slate-600 dark:text-[#94A3B8]">Start Wk</label>
+                      <input id="track-start-wk" type="number" min={1} max={protocol.totalWeeks} value={activeTrack.startWeek}
+                        onChange={(event) => handleUpdateTrack(activeTrack.id, { startWeek: Math.min(protocol.totalWeeks, Math.max(1, Number(event.target.value) || 1)) })}
+                        className="w-full rounded-lg bg-white dark:bg-[#07090E] border border-slate-300 dark:border-[#1E293B] px-2.5 py-1.5 text-xs font-mono-tabular text-slate-900 dark:text-[#F1F5F9]" />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="track-on-wks" className="text-[11px] text-slate-600 dark:text-[#94A3B8]">ON Wks</label>
+                      <input id="track-on-wks" type="number" min={1} max={24} value={activeTrack.onWeeks}
+                        onChange={(event) => handleUpdateTrack(activeTrack.id, { onWeeks: Math.max(1, Number(event.target.value) || 1) })}
+                        className="w-full rounded-lg bg-white dark:bg-[#07090E] border border-slate-300 dark:border-[#1E293B] px-2.5 py-1.5 text-xs font-mono-tabular text-slate-900 dark:text-[#F1F5F9]" />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="track-off-wks" className="text-[11px] text-slate-600 dark:text-[#94A3B8]">OFF Wks</label>
+                      <input id="track-off-wks" type="number" min={0} max={24} value={activeTrack.offWeeks}
+                        onChange={(event) => handleUpdateTrack(activeTrack.id, { offWeeks: Math.max(0, Number(event.target.value) || 0) })}
+                        className="w-full rounded-lg bg-white dark:bg-[#07090E] border border-slate-300 dark:border-[#1E293B] px-2.5 py-1.5 text-xs font-mono-tabular text-slate-900 dark:text-[#F1F5F9]" />
+                    </div>
+                  </div>
+                  <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-[#CBD5E1] cursor-pointer">
+                    <input type="checkbox" checked={activeTrack.repeatCycle}
+                      onChange={(event) => handleUpdateTrack(activeTrack.id, { repeatCycle: event.target.checked })}
+                      className="rounded border-slate-300 accent-cyan-700 dark:accent-cyan-400" />
+                    Repeat observation window across the {protocol.totalWeeks}-week horizon
+                  </label>
+                </div>
               </div>
 
               {activeTrack.compoundId === 'custom' && (
@@ -620,360 +737,8 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
                 </div>
               )}
 
-              {/* Dose + Unit + Time Slot */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label htmlFor="track-dose" className="text-xs text-slate-600 dark:text-[#94A3B8]">
-                    Starting Dose
-                  </label>
-                  <div className="flex rounded-lg border border-slate-300 dark:border-[#1E293B] bg-white dark:bg-[#07090E] overflow-hidden">
-                    <input
-                      id="track-dose"
-                      type="number"
-                      min={0.1}
-                      step="any"
-                      value={activeTrack.doseValue}
-                      onChange={(e) =>
-                        handleUpdateTrack(activeTrack.id, {
-                          doseValue: Math.max(0.1, Number(e.target.value) || 0),
-                        })
-                      }
-                      className="w-full min-w-0 px-2.5 py-2 text-xs font-mono-tabular bg-transparent text-slate-900 dark:text-[#F1F5F9] focus:outline-none"
-                    />
-                    <select
-                      aria-label="Dose unit"
-                      value={activeTrack.doseUnit}
-                      onChange={(e) =>
-                        handleUpdateTrack(activeTrack.id, {
-                          doseUnit: e.target.value as MassUnit,
-                        })
-                      }
-                      className="px-2 py-2 text-xs font-mono-tabular bg-slate-100 dark:bg-[#151C2C] text-slate-900 dark:text-[#F1F5F9] border-l border-slate-300 dark:border-[#1E293B]"
-                    >
-                      <option value="mcg">µg</option>
-                      <option value="mg">mg</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <label htmlFor="track-slot" className="text-xs text-slate-600 dark:text-[#94A3B8]">
-                    Time Window
-                  </label>
-                  <select
-                    id="track-slot"
-                    value={activeTrack.timeSlot}
-                    onChange={(e) =>
-                      handleUpdateTrack(activeTrack.id, {
-                        timeSlot: e.target.value as TimeSlotType,
-                      })
-                    }
-                    className="w-full rounded-lg bg-white dark:bg-[#07090E] border border-slate-300 dark:border-[#1E293B] px-2.5 py-2 text-xs text-slate-900 dark:text-[#F1F5F9]"
-                  >
-                    {TIME_SLOTS.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Vial & Reconstitution Context (for U-100 & supply) */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label htmlFor="track-vial-mg" className="text-xs text-slate-600 dark:text-[#94A3B8]">
-                    Vial Size (mg)
-                  </label>
-                  <input
-                    id="track-vial-mg"
-                    type="number"
-                    min={0.5}
-                    step={0.5}
-                    value={activeTrack.vialMassMg}
-                    onChange={(e) =>
-                      handleUpdateTrack(activeTrack.id, {
-                        vialMassMg: Math.max(0.5, Number(e.target.value) || 5),
-                      })
-                    }
-                    className="w-full rounded-lg bg-white dark:bg-[#07090E] border border-slate-300 dark:border-[#1E293B] px-2.5 py-2 text-xs font-mono-tabular text-slate-900 dark:text-[#F1F5F9]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label htmlFor="track-diluent-ml" className="text-xs text-slate-600 dark:text-[#94A3B8]">
-                    Diluent (mL)
-                  </label>
-                  <input
-                    id="track-diluent-ml"
-                    type="number"
-                    min={0.5}
-                    step={0.5}
-                    value={activeTrack.diluentMl}
-                    onChange={(e) =>
-                      handleUpdateTrack(activeTrack.id, {
-                        diluentMl: Math.max(0.1, Number(e.target.value) || 2),
-                      })
-                    }
-                    className="w-full rounded-lg bg-white dark:bg-[#07090E] border border-slate-300 dark:border-[#1E293B] px-2.5 py-2 text-xs font-mono-tabular text-slate-900 dark:text-[#F1F5F9]"
-                  />
-                </div>
-              </div>
-
-              {/* Cadence Selector */}
-              <div className="space-y-2">
-                <label htmlFor="track-cadence" className="text-xs text-slate-600 dark:text-[#94A3B8]">
-                  Administration Cadence
-                </label>
-                <select
-                  id="track-cadence"
-                  value={activeTrack.cadence}
-                  onChange={(e) =>
-                    handleUpdateTrack(activeTrack.id, {
-                      cadence: e.target.value as CadenceType,
-                    })
-                  }
-                  className="w-full rounded-lg bg-white dark:bg-[#07090E] border border-slate-300 dark:border-[#1E293B] px-3 py-2 text-xs text-slate-900 dark:text-[#F1F5F9]"
-                >
-                  {(Object.keys(CADENCE_LABELS) as CadenceType[]).map((c) => (
-                    <option key={c} value={c}>
-                      {CADENCE_LABELS[c]}
-                    </option>
-                  ))}
-                </select>
-
-                {activeTrack.cadence === 'every_n_days' && (
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="text-slate-600 dark:text-[#94A3B8]">Repeat every</span>
-                    <input
-                      type="number"
-                      min={1}
-                      max={30}
-                      value={activeTrack.intervalDays}
-                      onChange={(e) =>
-                        handleUpdateTrack(activeTrack.id, {
-                          intervalDays: Math.max(1, Number(e.target.value) || 2),
-                        })
-                      }
-                      className="w-16 rounded border border-slate-300 dark:border-[#1E293B] bg-white dark:bg-[#07090E] px-2 py-1 font-mono-tabular text-slate-900 dark:text-[#F1F5F9]"
-                    />
-                    <span className="text-slate-600 dark:text-[#94A3B8]">days</span>
-                  </div>
-                )}
-
-                {(activeTrack.cadence === 'days_of_week' || activeTrack.cadence === 'weekly') && (
-                  <div className="flex flex-wrap gap-1">
-                    {[1, 2, 3, 4, 5, 6, 0].map((wd) => {
-                      const active = activeTrack.weekdays.includes(wd);
-                      return (
-                        <button
-                          key={wd}
-                          type="button"
-                          onClick={() => {
-                            if (activeTrack.cadence === 'weekly') {
-                              handleUpdateTrack(activeTrack.id, { weekdays: [wd] });
-                            } else {
-                              const nextDays = active
-                                ? activeTrack.weekdays.filter((x) => x !== wd)
-                                : [...activeTrack.weekdays, wd];
-                              handleUpdateTrack(activeTrack.id, {
-                                weekdays: nextDays.length ? nextDays : [wd],
-                              });
-                            }
-                          }}
-                          className={`px-2 py-1 text-[11px] font-medium rounded border transition-colors ${
-                            active
-                              ? 'bg-cyan-700 border-cyan-700 text-white dark:bg-cyan-500 dark:border-cyan-500 dark:text-slate-950'
-                              : 'bg-white border-slate-300 text-slate-600 dark:bg-[#07090E] dark:border-[#1E293B] dark:text-[#94A3B8]'
-                          }`}
-                        >
-                          {WEEKDAY_SHORT[wd]}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Cycling Phasing (Start Week, ON weeks, OFF washout weeks, Repeat) */}
-              <div className="pt-3 border-t border-slate-200 dark:border-[#1E293B] space-y-3">
-                <div className="text-xs font-medium text-slate-900 dark:text-[#F1F5F9]">
-                  Cycling &amp; Washout Phasing
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="space-y-1">
-                    <label htmlFor="track-start-wk" className="text-[11px] text-slate-600 dark:text-[#94A3B8]">
-                      Start Wk
-                    </label>
-                    <input
-                      id="track-start-wk"
-                      type="number"
-                      min={1}
-                      max={protocol.totalWeeks}
-                      value={activeTrack.startWeek}
-                      onChange={(e) =>
-                        handleUpdateTrack(activeTrack.id, {
-                          startWeek: Math.min(protocol.totalWeeks, Math.max(1, Number(e.target.value) || 1)),
-                        })
-                      }
-                      className="w-full rounded-lg bg-white dark:bg-[#07090E] border border-slate-300 dark:border-[#1E293B] px-2.5 py-1.5 text-xs font-mono-tabular text-slate-900 dark:text-[#F1F5F9]"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label htmlFor="track-on-wks" className="text-[11px] text-slate-600 dark:text-[#94A3B8]">
-                      ON Wks
-                    </label>
-                    <input
-                      id="track-on-wks"
-                      type="number"
-                      min={1}
-                      max={24}
-                      value={activeTrack.onWeeks}
-                      onChange={(e) =>
-                        handleUpdateTrack(activeTrack.id, {
-                          onWeeks: Math.max(1, Number(e.target.value) || 1),
-                        })
-                      }
-                      className="w-full rounded-lg bg-white dark:bg-[#07090E] border border-slate-300 dark:border-[#1E293B] px-2.5 py-1.5 text-xs font-mono-tabular text-slate-900 dark:text-[#F1F5F9]"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label htmlFor="track-off-wks" className="text-[11px] text-slate-600 dark:text-[#94A3B8]">
-                      OFF Wks
-                    </label>
-                    <input
-                      id="track-off-wks"
-                      type="number"
-                      min={0}
-                      max={24}
-                      value={activeTrack.offWeeks}
-                      onChange={(e) =>
-                        handleUpdateTrack(activeTrack.id, {
-                          offWeeks: Math.max(0, Number(e.target.value) || 0),
-                        })
-                      }
-                      className="w-full rounded-lg bg-white dark:bg-[#07090E] border border-slate-300 dark:border-[#1E293B] px-2.5 py-1.5 text-xs font-mono-tabular text-slate-900 dark:text-[#F1F5F9]"
-                    />
-                  </div>
-                </div>
-
-                <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-[#CBD5E1] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={activeTrack.repeatCycle}
-                    onChange={(e) =>
-                      handleUpdateTrack(activeTrack.id, { repeatCycle: e.target.checked })
-                    }
-                    className="rounded border-slate-300 accent-cyan-700 dark:accent-cyan-400"
-                  />
-                  Repeat ON/OFF cycle across full {protocol.totalWeeks}-week horizon
-                </label>
-              </div>
-
-              {/* Titration Step-Up Schedule */}
-              <div className="pt-3 border-t border-slate-200 dark:border-[#1E293B] space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-slate-900 dark:text-[#F1F5F9]">
-                    Titration Step-Ups ({activeTrack.titrationSteps.length})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const nextWeek =
-                        activeTrack.titrationSteps.length > 0
-                          ? Math.min(
-                              protocol.totalWeeks,
-                              activeTrack.titrationSteps[activeTrack.titrationSteps.length - 1]
-                                .startWeek + 4
-                            )
-                          : Math.min(protocol.totalWeeks, activeTrack.startWeek + 4);
-                      handleUpdateTrack(activeTrack.id, {
-                        titrationSteps: [
-                          ...activeTrack.titrationSteps,
-                          {
-                            id: `step_${Date.now()}`,
-                            startWeek: nextWeek,
-                            doseValue: activeTrack.doseValue * 2,
-                            doseUnit: activeTrack.doseUnit,
-                          },
-                        ],
-                      });
-                    }}
-                    className="text-xs font-medium text-cyan-700 hover:text-cyan-800 dark:text-cyan-400 dark:hover:text-cyan-300"
-                  >
-                    + Add Step-Up
-                  </button>
-                </div>
-
-                {activeTrack.titrationSteps.map((step) => (
-                  <div
-                    key={step.id}
-                    className="flex items-center gap-2 rounded-lg bg-white dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B] p-2 text-xs"
-                  >
-                    <span className="text-[11px] text-slate-500 dark:text-[#64748B]">Wk</span>
-                    <input
-                      type="number"
-                      aria-label="Titration start week"
-                      min={1}
-                      max={protocol.totalWeeks}
-                      value={step.startWeek}
-                      onChange={(e) => {
-                        const wk = Math.max(1, Number(e.target.value) || 1);
-                        handleUpdateTrack(activeTrack.id, {
-                          titrationSteps: activeTrack.titrationSteps.map((s) =>
-                            s.id === step.id ? { ...s, startWeek: wk } : s
-                          ),
-                        });
-                      }}
-                      className="w-12 rounded border border-slate-300 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0F141F] px-1.5 py-1 font-mono-tabular text-slate-900 dark:text-[#F1F5F9]"
-                    />
-                    <span className="text-[11px] text-slate-500 dark:text-[#64748B]">→</span>
-                    <input
-                      type="number"
-                      aria-label="Titration dose"
-                      min={0.1}
-                      step="any"
-                      value={step.doseValue}
-                      onChange={(e) => {
-                        const val = Math.max(0.1, Number(e.target.value) || 0);
-                        handleUpdateTrack(activeTrack.id, {
-                          titrationSteps: activeTrack.titrationSteps.map((s) =>
-                            s.id === step.id ? { ...s, doseValue: val } : s
-                          ),
-                        });
-                      }}
-                      className="w-16 rounded border border-slate-300 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0F141F] px-1.5 py-1 font-mono-tabular text-slate-900 dark:text-[#F1F5F9]"
-                    />
-                    <select
-                      aria-label="Titration dose unit"
-                      value={step.doseUnit}
-                      onChange={(e) =>
-                        handleUpdateTrack(activeTrack.id, {
-                          titrationSteps: activeTrack.titrationSteps.map((s) =>
-                            s.id === step.id ? { ...s, doseUnit: e.target.value as MassUnit } : s
-                          ),
-                        })
-                      }
-                      className="rounded border border-slate-300 dark:border-[#1E293B] bg-slate-50 dark:bg-[#0F141F] px-1.5 py-1 font-mono-tabular text-slate-900 dark:text-[#F1F5F9]"
-                    >
-                      <option value="mcg">µg</option>
-                      <option value="mg">mg</option>
-                    </select>
-                    <button
-                      type="button"
-                      aria-label="Remove titration step"
-                      onClick={() =>
-                        handleUpdateTrack(activeTrack.id, {
-                          titrationSteps: activeTrack.titrationSteps.filter(
-                            (s) => s.id !== step.id
-                          ),
-                        })
-                      }
-                      className="ml-auto p-1 text-slate-400 hover:text-rose-700 dark:hover:text-rose-400"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
+              <div className="rounded-lg border border-amber-300 dark:border-amber-500/40 bg-amber-50/70 dark:bg-amber-500/5 p-3 text-xs text-slate-700 dark:text-slate-300">
+                Dose quantities, reconstitution volumes, supply estimates, and titration schedules are intentionally not modelled or exported. Use this workspace only for research observation checkpoints.
               </div>
 
               {/* Track Color */}
@@ -1002,7 +767,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
         {/* RIGHT COLUMN: Calendar Grid OR Gantt Timeline + Selected Day Inspector */}
         <div className="space-y-6 min-w-0">
           {viewMode === 'calendar' ? (
-            <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 space-y-4">
+            <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 space-y-4">
               {/* Pagination Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -1043,7 +808,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
               </div>
 
               {/* Multi-Week Grid */}
-              <div className="overflow-x-auto">
+              <div className="w-full min-w-0 max-w-full overflow-x-auto">
                 <div className="min-w-[700px] space-y-3">
                   {visibleWeeks.map((wk) => (
                     <div
@@ -1108,10 +873,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
                                         {done && <Check className="w-2.5 h-2.5 shrink-0" />}
                                       </div>
                                       <div className="font-mono-tabular flex items-center justify-between gap-1">
-                                        <span>
-                                          {ev.doseDisplay}
-                                          {ev.isTitrationStepStart ? ' ↑' : ''}
-                                        </span>
+                                        <span>Research checkpoint</span>
                                         <span className="opacity-80">{ev.track.timeSlot}</span>
                                       </div>
                                     </div>
@@ -1120,7 +882,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
 
                                 {day.events.length === 0 && day.washoutTracks.length > 0 && (
                                   <div className="text-[10px] font-mono-tabular text-slate-400 dark:text-[#64748B] italic pt-1">
-                                    Washout
+                                    Observation gap
                                   </div>
                                 )}
                               </div>
@@ -1135,10 +897,10 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
             </section>
           ) : (
             /* GANTT CYCLE TIMELINE VIEW */
-            <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 space-y-4">
+            <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
-                  Multi-Week ON / Washout Gantt Timeline ({protocol.totalWeeks} Weeks)
+                  Observation / Gap Timeline ({protocol.totalWeeks} Weeks)
                 </h2>
                 <span className="text-xs text-slate-600 dark:text-[#94A3B8]">
                   Click any week block to inspect daily schedule in Calendar view.
@@ -1172,16 +934,12 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
                           >
                             <div>{getCompoundDisplayName(track)}</div>
                             <div className="text-[10px] font-mono-tabular font-normal text-slate-500 dark:text-[#64748B]">
-                              {CADENCE_LABELS[track.cadence]} · {track.timeSlot}
+                              {CADENCE_LABELS[track.cadence]}
                             </div>
                           </th>
                           {Array.from({ length: protocol.totalWeeks }, (_, idx) => idx + 1).map(
                             (wkNum) => {
                               const phase = getTrackCyclePhaseForWeek(track, wkNum);
-                              const { doseDisplay, isStepStart } = resolveDoseForWeek(
-                                track,
-                                wkNum
-                              );
                               return (
                                 <td key={wkNum} className="p-1 text-center">
                                   {phase === 'on' ? (
@@ -1194,18 +952,17 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
                                         if (firstDayOfWk) setSelectedDateKey(firstDayOfWk);
                                         setViewMode('calendar');
                                       }}
-                                      title={`Week ${wkNum}: Active (${doseDisplay})`}
+                                      title={`Week ${wkNum}: Research observation window`}
                                       className={`w-full py-2 px-1 rounded border text-[10px] font-semibold transition-colors ${color.barClass}`}
                                     >
-                                      {doseDisplay.replace(' ', '')}
-                                      {isStepStart ? ' ↑' : ''}
+                                      {'OBS'}
                                     </button>
                                   ) : phase === 'washout' ? (
                                     <div
-                                      title={`Week ${wkNum}: Washout / OFF Phase`}
+                                      title={`Week ${wkNum}: Observation gap`}
                                       className="w-full py-2 px-1 rounded border border-dashed border-slate-300 dark:border-[#334155] text-slate-400 dark:text-[#64748B] text-[10px]"
                                     >
-                                      OFF
+                                      GAP
                                     </div>
                                   ) : (
                                     <div className="text-slate-300 dark:text-[#334155]">—</div>
@@ -1225,7 +982,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
 
           {/* Selected Day Inspector */}
           {selectedDay && (
-            <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-4">
+            <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1E293B] pb-3">
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
@@ -1235,7 +992,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
                   </h3>
                 </div>
                 <span className="text-xs font-mono-tabular text-slate-500 dark:text-[#64748B]">
-                  {selectedDay.events.length} scheduled administration(s)
+                  {selectedDay.events.length} research checkpoint(s)
                 </span>
               </div>
 
@@ -1244,7 +1001,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
                   <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
                     <div className="font-semibold text-amber-900 dark:text-amber-300">
-                      Same-Day Combination Overlap Advisory
+                      Same-Day Research Item Overlap Flag
                     </div>
                     <ul className="text-amber-800 dark:text-amber-200 space-y-0.5">
                       {selectedDay.overlapMessages.map((msg) => (
@@ -1258,10 +1015,10 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
               {selectedDay.events.length === 0 ? (
                 <p className="text-xs text-slate-600 dark:text-[#94A3B8]">
                   {selectedDay.washoutTracks.length > 0
-                    ? `Rest / Washout day (${selectedDay.washoutTracks
+                    ? `Observation gap (${selectedDay.washoutTracks
                         .map((t) => getCompoundDisplayName(t))
                         .join(', ')} in OFF phase).`
-                    : 'No administrations scheduled on this date.'}
+                    : 'No research checkpoints scheduled on this date.'}
                 </p>
               ) : (
                 <div className="space-y-2.5">
@@ -1295,28 +1052,42 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
                                 {ev.compoundName}
                               </span>
                               <span className="text-xs font-mono-tabular font-semibold text-cyan-700 dark:text-cyan-400">
-                                {ev.doseDisplay}
+                                Research checkpoint
                               </span>
                               <span className="text-xs font-mono-tabular text-slate-500 dark:text-[#64748B]">
                                 · {ev.track.timeSlot}
                               </span>
-                              {ev.isTitrationStepStart && (
-                                <span className="text-[11px] font-mono-tabular font-semibold text-amber-700 dark:text-amber-400">
-                                  ↑ Titration Step Start
-                                </span>
-                              )}
                             </div>
-                            <div className="text-xs font-mono-tabular text-slate-600 dark:text-[#94A3B8]">
-                              {ev.drawVolumeMl != null && ev.u100Units != null
-                                ? `Reconstitution Preview (${ev.track.vialMassMg} mg / ${ev.track.diluentMl} mL): ${ev.drawVolumeMl.toFixed(
-                                    3
-                                  )} mL (${ev.u100Units.toFixed(1)} U-100 units)`
-                                : 'Set vial mass & diluent on left to preview draw volume'}
-                            </div>
+                            <p className={'text-[11px] leading-relaxed ' + (getCompoundResearchNotice(ev.track.compoundId).tone === 'amber'
+                              ? 'text-amber-800 dark:text-amber-300'
+                              : 'text-sky-800 dark:text-sky-300')}>
+                              {getCompoundResearchNotice(ev.track.compoundId).title}: {getCompoundResearchNotice(ev.track.compoundId).message}
+                            </p>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <label className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
+                            Date
+                            <input
+                              type="date"
+                              aria-label={'Change ' + ev.compoundName + ' checkpoint date'}
+                              value={ev.dateKey}
+                              min={protocol.startDate}
+                              max={formatDateKey(new Date(parseLocalDate(protocol.startDate).getTime() + (protocol.totalWeeks * 7 - 1) * 86400000))}
+                              onChange={(event) => handleMoveEvent(ev.eventKey, event.target.value)}
+                              className="ml-1 rounded border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#0F141F] px-2 py-1 text-xs text-slate-900 dark:text-[#F1F5F9]"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteEvent(ev.eventKey)}
+                            aria-label={'Delete ' + ev.compoundName + ' checkpoint on ' + ev.dateKey}
+                            title="Remove this checkpoint"
+                            className="p-1.5 rounded border border-slate-300 dark:border-[#334155] text-slate-500 hover:text-rose-700 hover:border-rose-400 dark:hover:text-rose-400"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
                           {catalogCompound && onOpenCalculator && (
                             <button
                               type="button"
@@ -1348,13 +1119,13 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
 
       {/* Bottom Section: Protocol Supply & Vial Estimator + Saved Local Protocols */}
       <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6 sm:gap-8 items-start">
-        <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
+        <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
           <div className="space-y-1">
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
-              Protocol Total Mass &amp; Vial Supply Estimator ({protocol.totalWeeks} Weeks)
+              Research Checkpoint Summary ({protocol.totalWeeks} Weeks)
             </h2>
             <p className="text-xs text-slate-600 dark:text-[#94A3B8]">
-              Cumulative administrations and total peptide mass modeled across active cycle weeks.
+              Counts date-based research checkpoints and observation/gap weeks only. No quantities or supply estimates are calculated.
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -1364,27 +1135,20 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
                   <th className="py-2.5 pr-4 font-medium">Compound</th>
                   <th className="py-2.5 px-3 font-medium">Active / OFF Weeks</th>
                   <th className="py-2.5 px-3 font-medium">Events</th>
-                  <th className="py-2.5 px-3 font-medium">Total Mass</th>
-                  <th className="py-2.5 pl-3 font-medium text-right">Est. Vials</th>
+
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-[#1E293B] font-mono-tabular">
-                {supplySummaries.map((sum) => (
+                {trackSummaries.map((sum) => (
                   <tr key={sum.track.id}>
                     <td className="py-2.5 pr-4 font-sans font-medium text-slate-900 dark:text-[#F1F5F9]">
                       {sum.compoundName}
                     </td>
                     <td className="py-2.5 px-3 text-slate-600 dark:text-[#94A3B8]">
-                      {sum.activeWeekNumbers.length} wk ON / {sum.washoutWeekNumbers.length} wk OFF
+                      {sum.activeWeekNumbers.length} observation wk / {sum.washoutWeekNumbers.length} gap wk
                     </td>
                     <td className="py-2.5 px-3 text-slate-900 dark:text-[#F1F5F9]">
-                      {sum.totalAdministrations}
-                    </td>
-                    <td className="py-2.5 px-3 text-cyan-700 dark:text-cyan-400 font-semibold">
-                      {sum.totalMg.toFixed(2)} mg ({sum.totalMcg.toLocaleString()} µg)
-                    </td>
-                    <td className="py-2.5 pl-3 text-right text-slate-900 dark:text-[#F1F5F9]">
-                      {sum.estimatedVials} × {sum.track.vialMassMg} mg
+                      {sum.totalCheckpoints}
                     </td>
                   </tr>
                 ))}
@@ -1393,18 +1157,18 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
           </div>
         </section>
 
-        <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
+        <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
           <div className="space-y-1">
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
-              Saved Protocol Schedules (Local Device)
+              Saved Research Timelines (Local Device)
             </h2>
             <p className="text-xs text-slate-600 dark:text-[#94A3B8]">
-              Load or manage your saved multi-week cycling configurations.
+              Load or manage saved research observation timelines.
             </p>
           </div>
           {savedProtocols.length === 0 ? (
             <p className="text-xs text-slate-500 dark:text-[#64748B]">
-              No saved protocols yet. Click &ldquo;Save Protocol&rdquo; at the top right to store the current schedule.
+              No saved research timelines yet. Click &ldquo;Save Timeline&rdquo; at the top right to store the current research timeline.
             </p>
           ) : (
             <div className="divide-y divide-slate-200 dark:divide-[#1E293B]">
@@ -1431,7 +1195,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
                   </button>
                   <button
                     type="button"
-                    aria-label={`Delete protocol ${sp.name}`}
+                    aria-label={`Delete research timeline ${sp.name}`}
                     onClick={() => {
                       const next = savedProtocols.filter((x) => x.id !== sp.id);
                       setSavedProtocols(next);

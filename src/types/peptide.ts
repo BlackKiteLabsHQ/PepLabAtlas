@@ -1,4 +1,4 @@
-export type RegulatoryStatus = 'approved_rx' | 'investigational';
+export type RegulatoryStatus = 'approved_rx' | 'investigational' | 'historical_discontinued';
 
 export type EvidenceGrade = 'A' | 'B' | 'C' | 'D';
 
@@ -9,15 +9,37 @@ export type BodySystemId =
   | 'vascular_endothelium'
   | 'endocrine_pituitary';
 
+export type EvidenceBasis =
+  | 'direct_label'
+  | 'direct_human_study'
+  | 'formulation_specific_label'
+  | 'class_context'
+  | 'mechanistic_extrapolation'
+  | 'no_direct_evidence'
+  | 'regulatory_context';
+
+export interface EvidenceSource {
+  id: string;
+  title: string;
+  publisher: string;
+  sourceType: 'regulatory_label' | 'regulatory_correspondence' | 'regulatory_safety_review' | 'regulatory_guidance' | 'clinical_trial' | 'systematic_review' | 'clinical_guideline' | 'primary_research' | 'narrative_review';
+  jurisdiction: 'US' | 'South Africa' | 'International';
+  publicationYear: number;
+  url: string;
+  sections?: string[];
+  applicabilityNote: string;
+}
+
 export interface EvidenceItem {
   id: string;
   studyTitle: string;
-  studyType: 'Randomized Controlled Trial' | 'Meta-Analysis' | 'Cohort Study' | 'Preclinical / Mechanistic';
+  studyType: 'Randomized Controlled Trial' | 'Meta-Analysis' | 'Systematic Review' | 'Clinical Practice Guideline' | 'Narrative Review' | 'Cohort Study' | 'Preclinical / Mechanistic' | 'Regulatory Safety Review';
   grade: EvidenceGrade;
   year: number;
   citation: string;
   keyFinding: string;
   limitations: string;
+  sourceIds?: string[];
 }
 
 export interface NutritionGuidance {
@@ -109,6 +131,8 @@ export interface InteractionFinding {
   discussionPrompt: string;
   citation: string;
   reviewedBy: string;
+  sourceIds?: string[];
+  evidenceBasis?: EvidenceBasis;
 }
 
 export interface InteractionRule {
@@ -122,6 +146,8 @@ export interface InteractionRule {
   discussionPrompt: string;
   citation: string;
   reviewedBy: string;
+  sourceIds?: string[];
+  evidenceBasis?: EvidenceBasis;
 }
 
 export type ResearchGoal =

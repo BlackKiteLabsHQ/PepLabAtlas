@@ -33,7 +33,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   return (
     <header className="no-print border-b border-slate-200 dark:border-[#1E293B] bg-white dark:bg-[#07090E] transition-colors">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:h-16 flex flex-col lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-        <div className="h-14 lg:h-auto flex items-center justify-between gap-2 sm:gap-4 lg:contents">
+        <div className="min-h-[3.5rem] lg:min-h-0 flex flex-wrap items-center justify-between gap-2 sm:gap-4 lg:contents">
           {/* Zone 1: Single-element brand wordmark */}
           <button
             type="button"
@@ -95,7 +95,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Zone 2: Concise single-line text navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="flex items-center gap-3 xl:gap-5 overflow-x-auto no-scrollbar border-t border-slate-200 dark:border-[#1E293B] lg:border-t-0 py-2 lg:py-0 lg:order-2"
+          className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-200 dark:border-[#1E293B] py-2 lg:order-2 lg:w-auto lg:flex-1 lg:justify-center lg:border-t-0 lg:py-0 xl:gap-x-5"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeView === item.id;

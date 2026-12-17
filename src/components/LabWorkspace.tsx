@@ -83,7 +83,7 @@ export const LabWorkspace: React.FC<LabWorkspaceProps> = ({
             >
               {PEPTIDE_COMPOUNDS.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name} ({c.regulatoryStatus === 'approved_rx' ? 'Approved Rx' : 'Investigational'})
+                  {c.name} ({c.regulatoryStatus === 'approved_rx' ? 'Prescription · verify local registration' : c.regulatoryStatus === 'historical_discontinued' ? 'Historical product · discontinued' : 'Investigational'})
                 </option>
               ))}
             </select>
@@ -176,9 +176,7 @@ export const LabWorkspace: React.FC<LabWorkspaceProps> = ({
 
         <div className="pt-4 border-t border-slate-200 dark:border-[#1E293B] space-y-2">
           <div className="text-xs text-slate-600 dark:text-[#94A3B8]">
-            {selectedCompound.regulatoryStatus === 'approved_rx'
-              ? 'Approved Prescription'
-              : 'Investigational / Unapproved'}{' '}
+            {selectedCompound.regulatoryStatus === 'approved_rx' ? 'Prescription · verify local registration' : selectedCompound.regulatoryStatus === 'historical_discontinued' ? 'Historical product · discontinued' : 'Investigational / Unapproved'}{' '}
             · Evidence Grade {selectedCompound.evidenceGrade}
           </div>
           <button

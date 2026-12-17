@@ -1,0 +1,107 @@
+# PepLab Atlas — Scientific Content Desk Review
+
+**Review date:** 17 December 2026  
+**Scope inspected:** `src/data/peptides.ts`, `src/data/peptidesExtended.ts`, `src/data/interactionRulesExtended.ts`, `src/types/peptide.ts`, and the interaction engine.  
+**Inventory:** 29 compound records, 30 evidence items, and 66 interaction-rule records in the exported aggregate arrays. The base data module already spreads the extended arrays; do not add the base and extended exports together when counting records.  
+**Review type:** Source-structure audit plus targeted verification against public primary/regulatory sources. This is not a clinical peer review and does not certify every record.
+
+## Executive assessment
+
+The catalogue contains useful evidence summaries, limitations, regulatory labels, and review dates. However, the data is not yet a traceable clinical reference system.
+
+The main weaknesses are:
+1. Most references are free-text citations. The schema does not require a DOI, PMID, ClinicalTrials.gov ID, official label URL, regulator, jurisdiction, source publication/update date, or date last checked.
+2. Interaction rules frequently cite broad labels such as “Endocrine Pharmacology Reference”, “Incretin Class Safety Principles”, “Clinical Pharmacology Reference”, or “Phase 2/3 Trial Protocol Exclusion Criteria”. These labels do not identify a retrievable source or the exact evidence supporting the assigned severity.
+3. The same named reviewer identities recur across the catalogue (`Dr. M. Patel, MD` and `Dr. R. Chen, PharmD`). The repository contains no reviewer credential record, signed review, review date history, or external verification. These attributions therefore cannot be independently authenticated from the available project evidence. Do not present them as verified clinical approval until the project owner has confirmed the reviewers and retained their documented approval.
+4. Regulatory status is expressed primarily in FDA/EMA terms. PepLab Atlas is also publicly accessible in South Africa, where SAHPRA registration and access rules are distinct. An FDA/EMA status must not be interpreted as South African registration or authorisation.
+5. Some combination interaction severities appear to be inferred from receptor overlap or theoretical pharmacology rather than a cited clinical interaction study, regulator warning, or product-label contraindication. Mechanistic plausibility is not equivalent to a clinically established contraindication.
+
+## Targeted source verification
+
+### Dulaglutide
+
+The current FDA TRULICITY prescribing information surfaced in this review is revised March 2026. It confirms the approved Type 2 diabetes indications, cardiovascular-risk indication for adults with Type 2 diabetes and established cardiovascular disease or multiple risk factors, MTC/MEN2 contraindication, serious hypersensitivity contraindication, pancreatitis warning, severe gastrointestinal adverse reactions, volume-depletion-related kidney injury, and delayed gastric emptying/oral medicine absorption considerations.
+
+The record's approximate five-day half-life and 47–65% absolute subcutaneous bioavailability are consistent with the current product pharmacokinetic information. Keep indication wording precise: the cardiovascular indication is not a general cardiovascular-risk indication for people without Type 2 diabetes.
+
+### Retatrutide
+
+The 2023 NEJM Phase 2 trial supports the reported 24.2% least-squares mean body-weight change at week 48 in the 12 mg cohort, versus -2.1% with placebo. The article reports 338 participants and dose-related gastrointestinal adverse events; heart-rate increases were dose-dependent and peaked at week 24 before declining.
+
+The catalogue's broad status statement that retatrutide remains investigational is supported by current FDA information. FDA's current public notice states that retatrutide is not a component of an FDA-approved drug, has not been found safe and effective for any condition, and cannot be used in compounding under US federal law. The current FDA notice also describes adverse-event reports involving products falsely sold as research-use products. Do not imply that trial doses or trial schedules are instructions for products sold outside a regulated trial.
+
+The Phase 2 evidence summary was narrowed to the directly supported primary weight endpoint; the hepatic-fat-normalisation phrase was removed from that summary pending a separately identified and linked substudy source.
+
+### Cagrilintide
+
+The record correctly identifies cagrilintide as investigational, but its previous limitation text was stale and conflated different development programmes. The 2021 Lancet citation is monotherapy Phase 2 evidence. CagriSema is a separate fixed-dose combination of cagrilintide and semaglutide. Published Phase 3 CagriSema findings must not be represented as monotherapy cagrilintide results.
+
+The 2025 NEJM REDEFINE 2 publication concerns cagrilintide plus semaglutide in adults with overweight/obesity and Type 2 diabetes; it is combination evidence. Novo Nordisk's 2026 programme updates continue to describe CagriSema and cagrilintide as investigational. The catalogue wording has been corrected to make the monotherapy/combination distinction explicit.
+
+### South African regulatory context
+
+SAHPRA published a *Guideline on the Quality and Clinical Aspects of Synthetic Peptides* (SAHPGL-CRO-04, updated 13 October 2026) and a public-information warning about unregistered peptide products. Its warning states that unregistered peptide products are being unlawfully marketed in South Africa and highlights risks from products of uncertain quality and regulatory status.
+
+The catalogue needs a South African jurisdiction field and source check. Do not label a product “approved” for South African use based solely on FDA or EMA approval. For unregistered medicines, the applicable SAHPRA registration, clinical-trial, or Section 21 access route must be checked against current official guidance. A general FDA statement must not be presented as South African law.
+
+## Interaction-rule review findings
+
+The interaction catalogue has 66 rules: 22 compound-compound, 18 compound-drug, and 26 compound-condition rules. No generic authority-only citation labels remain; rules without direct interaction evidence are explicitly marked as mechanistic, extrapolated or unverified. After the evidence review, the catalogue severity distribution is 7 label-backed contraindications, 45 major, 12 moderate, and 2 monitor. Duplicate incretin combinations and theoretical cancer-pathway concerns are no longer labelled formal contraindications. Examples of the original generic labels (now replaced with explicit source-status wording) included:
+- “Endocrine Pharmacology Reference”
+- “Endocrine & Oncology Consensus Principles”
+- “Incretin Class Safety Principles”
+- “Clinical Pharmacology Reference”
+- “Phase 2/3 Trial Protocol Exclusion Criteria”
+- “FDA Amylin Analog Class Labeling Principles”
+
+These are not sufficient references for a user-facing clinical risk classification. The review also found examples where a formal `contraindicated` severity is assigned on theoretical, preclinical, or investigational rationale rather than a demonstrated clinical contraindication: BPC-157/active malignancy, TB-500/active malignancy, epitalon/active malignancy, and retatrutide/semaglutide. These classifications should not be presented as established contraindications without direct evidence or an applicable regulatory label. Retatrutide is investigational; absence of combination safety data is not itself proof of a formal contraindication. Do not change these severities automatically; route them for qualified clinical-pharmacology review. For each rule, record:
+- exact source title and issuing body/authors;
+- DOI, PMID, ClinicalTrials.gov ID, or official URL;
+- source type (label, guideline, RCT, observational, preclinical, mechanistic);
+- the exact passage or finding supporting the rule;
+- population and route to which it applies;
+- whether the finding is direct evidence, class extrapolation, or theoretical mechanism;
+- rationale for severity and the date it was reviewed.
+
+Until this is done, the UI should describe unsupported mechanism-based findings as theoretical/uncertain rather than presenting them as established contraindications. Do not upgrade a rule to “contraindicated” solely because two compounds share a receptor or pathway.
+
+## Required data-model improvements
+
+1. Add `jurisdiction` and jurisdiction-specific status (for example, FDA, EMA, SAHPRA) instead of one global `approved_rx` flag.
+2. Add structured source records with `sourceType`, `title`, `authorsOrAgency`, `year`, `doi`, `pmid`, `clinicalTrialsId`, `officialUrl`, `accessedAt`, and `supportsClaimIds`.
+3. Link every evidence claim and interaction rule to one or more source IDs.
+4. Distinguish human clinical evidence, animal evidence, in-vitro evidence, regulatory label statements, and mechanistic hypotheses.
+5. Audit the compound-specific `nutritionGuidance` values separately. Protein targets, hydration floors, meal timing, and symptom advice are currently stored as fixed text in compound records without source IDs or patient-specific context; they need traceable nutrition evidence and explicit limits before being presented as general guidance.
+6. Replace unverified reviewer-name strings with an auditable reviewer record and explicit review status. Retain reviewer identity only where the individual has confirmed the attribution and approved the content.
+7. Add a change log for regulatory status, evidence grade, risk severity, and clinically meaningful wording changes.
+8. Add a review-expiry policy for regulatory status and high-impact safety claims.
+
+## Work completed in this pass
+
+- Corrected the cagrilintide regulatory note to distinguish monotherapy from CagriSema combination evidence.
+- Corrected the cagrilintide Phase 2 limitation so Phase 3 combination results are not conflated with monotherapy results.
+- Narrowed the retatrutide Phase 2 key finding to the weight endpoint reported in the cited NEJM trial.
+- Added this review record and source list.
+- No interaction severity was changed without a source-specific assessment.
+- No clinical advice, treatment schedule, or dosing recommendation was added.
+
+## Sources checked
+
+- FDA, *TRULICITY (dulaglutide) Prescribing Information*, revised March 2026: https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/125469s065lbl.pdf
+- DailyMed, dulaglutide pharmacokinetics: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=463050bd-2b1c-40f5-b3c3-0a04bb433309
+- Jastreboff AM et al., *Triple-Hormone-Receptor Agonist Retatrutide for Obesity — A Phase 2 Trial*, NEJM (2023): https://www.nejm.org/doi/full/10.1056/NEJMoa2301972
+- FDA, *FDA’s Concerns with Unapproved GLP-1 Drugs Used for Weight Loss* (current page checked 16 December 2026): https://www.fda.gov/drugs/drug-alerts-and-statements/fdas-concerns-unapproved-glp-1-drugs-used-weight-loss
+- Lau DCW et al., *Cagrilintide for Weight Management in People with Overweight and Obesity*, Lancet (2021): https://doi.org/10.1016/S0140-6736(21)01751-7
+- *Cagrilintide–Semaglutide in Adults with Overweight or Obesity and Type 2 Diabetes*, NEJM (2025): https://www.nejm.org/doi/10.1056/NEJMoa2502082
+- SAHPRA, *Guideline on the Quality and Clinical Aspects of Synthetic Peptides*, SAHPGL-CRO-04, updated 13 October 2026: https://www.sahpra.org.za/document/guideline-on-the-quality-and-clinical-aspects-of-synthetic-peptides/
+- SAHPRA, *Peptide Products — Public Information*: https://www.sahpra.org.za/peptide-products-public-information/
+- SAHPRA, *Guideline for Section 21 Access to Unregistered Medicines*, 30 October 2025: https://www.sahpra.org.za/wp-content/uploads/2022/01/SAHPGL-CEM-S21-02_v6-Guideline-for-Section-21-Access-to-Unregistered-Medicines.pdf
+
+## Review limitations
+
+This desk review has been extended to map all 29 compound records (31 evidence items) and all 66 interaction rules to available primary/regulatory sources, with explicit flags where evidence is incomplete or extrapolated. It does not replace review by a registered clinician, pharmacist, regulatory specialist, or clinical pharmacologist. Records without directly retrievable primary sources remain unverified and should not be represented as independently clinically validated.
+
+
+### Additional regulatory correction — gonadorelin
+
+The human FACTREL and LUTREPULSE KIT products are listed as discontinued in the FDA Orange Book. The currently marketed DailyMed FACTREL label is a veterinary NADA product for cattle, not a human prescription medicine. The catalogue now records gonadorelin as historical/discontinued; South African human product registration has not been established by this review.

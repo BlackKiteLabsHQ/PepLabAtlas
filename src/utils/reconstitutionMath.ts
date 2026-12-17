@@ -315,6 +315,15 @@ function buildCoreResult(params: {
     const finalDrawMl = targetDoseMcg / secondaryConcentrationMcgPerMl;
     const finalDrawUnits = finalDrawMl * preset.unitsPerMl;
 
+    if (finalDrawMl > preset.capacityMl + 1e-9) {
+      warnings.push({
+        id: 'serial-exceeds-syringe',
+        level: 'error',
+        title: `Serial-dilution draw exceeds ${preset.shortLabel} capacity`,
+        detail: `The suggested working-stock draw (${formatPrecision(finalDrawMl, 3)} mL / ${formatPrecision(finalDrawUnits, 1)} ${preset.unitLabel}) exceeds the selected instrument capacity of ${preset.capacityMl} mL. This result must not be used with the selected instrument.`,
+      });
+    }
+
     serialDilution = {
       neededBecause: `Primary draw of ${formatPrecision(drawUl, 1)} µL is below optimal volumetric accuracy; a 1:10 working dilution scales the draw 10×.`,
       stockTransferMl,
@@ -327,8 +336,11 @@ function buildCoreResult(params: {
     };
   }
 
+  const blockingWarning = warnings.find((warning) => warning.level === 'error');
+
   return {
-    valid: true,
+    valid: !blockingWarning,
+    ...(blockingWarning ? { errorMessage: blockingWarning.detail } : {}),
     nominalVialMcg,
     effectiveVialMcg,
     purityPercent: safePurity,
