@@ -299,6 +299,7 @@ export const InteractionChecker: React.FC<InteractionCheckerProps> = ({
                                   {source.publisher}: {source.title}
                                   {source.sections?.length ? ` (${source.sections.join(', ')})` : ''}
                                   · {sourceStatusLabel(source.verificationStatus)}
+                                  · {source.doi ? `DOI: ${source.doi}` : source.pmid ? `PMID: ${source.pmid}` : 'DOI/PMID not recorded'}
                                 </a>
                               );
                             })}
