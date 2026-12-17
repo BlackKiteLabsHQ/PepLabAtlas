@@ -7,6 +7,7 @@ An educational pharmacology and supportive nutrition reference application.
 ## Contents
 
 - [Requirements](#requirements)
+- [License](#license)
 - [Get the source code](#get-the-source-code)
 - [Install and run locally](#install-and-run-locally)
 - [Create and configure Firebase](#create-and-configure-firebase)
@@ -306,3 +307,12 @@ Do not deploy rules copied from an old project or replace these rules with permi
 | `docs/deployment-security.md` | Hosting-agnostic security-header policy and verification guidance |
 | `deployment-examples/` | Optional Apache-compatible and Cloudflare Pages configuration examples; not included in the application build |
 | `dist/` | Generated production website; recreated by `bun run build` |
+
+
+## License
+
+PepLab Atlas is distributed under a custom source-available licence. Personal use,
+public forks and modifications, and qualifying commercial research/testing are
+permitted with attribution. Production or revenue-generating use requires a
+separate written commercial agreement. See [LICENSE](LICENSE) for the complete
+terms. This is not an OSI-approved open-source licence.
