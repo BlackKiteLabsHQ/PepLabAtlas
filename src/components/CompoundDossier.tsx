@@ -212,16 +212,22 @@ export const CompoundDossier: React.FC<CompoundDossierProps> = ({
                       const source = EVIDENCE_SOURCE_BY_ID[sourceId];
                       if (!source) return null;
                       return (
-                        <a
-                          key={source.id}
-                          href={source.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title={source.applicabilityNote}
-                          className="text-cyan-700 dark:text-cyan-400 underline underline-offset-2 hover:text-cyan-900 dark:hover:text-cyan-300"
-                        >
-                          {source.title}
-                        </a>
+                        <span key={source.id} className="inline-flex flex-col gap-0.5">
+                          <a
+                            href={source.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={`${source.applicabilityNote} ${source.certaintyRationale ?? ''}`}
+                            className="text-cyan-700 dark:text-cyan-400 underline underline-offset-2 hover:text-cyan-900 dark:hover:text-cyan-300"
+                          >
+                            {source.title}
+                          </a>
+                          <span className="text-[10px] text-slate-500 dark:text-[#64748B]">
+                            {source.doi ? `DOI: ${source.doi}` : source.pmid ? `PMID: ${source.pmid}` : 'DOI/PMID not recorded'}
+                            {source.sourceLocation?.length ? ` · Location: ${source.sourceLocation.join(', ')}` : ' · Source location not recorded'}
+                            {source.supportsClaimIds?.length ? ` · Claims: ${source.supportsClaimIds.join(', ')}` : ''}
+                          </span>
+                        </span>
                       );
                     })}
                     <span className="basis-full text-[11px] text-amber-700 dark:text-amber-300">
