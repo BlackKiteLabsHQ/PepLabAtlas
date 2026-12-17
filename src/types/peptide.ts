@@ -34,6 +34,8 @@ export interface EvidenceSource {
   url: string;
   sections?: string[];
   applicabilityNote: string;
+  /** Issuing agency for regulator-issued material; distinct from journal publisher. */
+  issuingAgency?: string;
   /** Authors are recorded only when the source record provides them explicitly. */
   authors?: string[];
   doi?: string;
