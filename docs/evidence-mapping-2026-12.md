@@ -51,7 +51,7 @@
 
 1. The `reviewedBy` values are not authenticated by repository evidence. Keep them hidden until identity, credentials, permission and signed approval are verified.
 2. All 29 `nutritionGuidance` blocks contain prescriptive numeric targets, fluid floors or meal-timing recommendations without structured source IDs. They require a separate nutrition evidence review and must not be presented as individualized medical nutrition therapy.
-3. `regulatoryStatus: approved_rx` is not jurisdiction-aware. Store status by regulator/jurisdiction, exact product, formulation, indication and last-checked date. FDA approval is not SAHPRA registration.
+3. Regulatory explanations remain jurisdiction-scoped in the existing catalogue. FDA/EMA status must not be read as South African registration; this project does not require a new jurisdiction-specific status model for release.
 4. Pharmacokinetic values (half-life, bioavailability, clearance and dose ranges) need separate claim-level citations. A general review citation is not enough to substantiate every PK field.
 5. For unapproved peptides, remove human dose ranges from prominent user-facing fields unless they are clearly identified as historical trial exposures and explicitly not instructions for use.
 
@@ -157,7 +157,7 @@
 7. `rule-oxy-htn` does not match the retrieved product information: route-specific hypotension/water-intoxication warnings do not establish an uncontrolled-hypertension interaction.
 8. `rule-ddavp-nsaid` conflates hyponatremia with a bleeding-risk note. Split the claims and attach the exact desmopressin/NSAID label passage before release.
 9. The former BPC-157/TB-500/CJC-1295/epitalon cancer-pathway rules, plus sermorelin/ipamorelin and retatrutide class extrapolations, have been reclassified as major evidence-limited precautions and must not be described as established contraindications.
-10. Every record must have a source ID, source type, regulator/author, title, publication/update date, DOI/PMID/trial ID or official URL, access date, supported claim IDs, and evidence-population/route notes.
+10. Each source record should retain a stable source ID, source type, publisher/issuing body, title, available DOI/PMID/trial ID or official URL, section/location, linked claim IDs, applicability limits and evidence-certainty rationale. Author names, verbatim supporting passages and access/review dates are recorded only when verifiable; missing metadata is explicitly left unrecorded and flagged.
 
 ## E. Severity distribution after evidence corrections
 
@@ -165,7 +165,7 @@ The exported catalogue now contains 7 label-backed formal contraindications, 45 
 
 ## F. Release gate
 
-This mapping identifies the support level for every compound and interaction record. It does **not** constitute independent clinical approval. Records marked mechanistic, extrapolated, unverified or insufficient must be revised or clearly labelled before public release. A qualified clinical pharmacologist/pharmacist and South African regulatory reviewer must sign off on final severity and jurisdiction claims.
+This mapping identifies the support level for every compound and interaction record. It does **not** constitute independent clinical approval. The application is an educational research/information resource, not medical advice or a clinical decision system; external specialist sign-off is not a release prerequisite. Records marked mechanistic, extrapolated, unverified or insufficient must retain clear uncertainty labels and source links.
 
 ## G. Follow-up source-to-claim audit — 17 December 2026
 
@@ -196,9 +196,9 @@ This follow-up checked the live interaction-rule text against current primary/re
 - FDA, SAXENDA Prescribing Information (2026), §4: https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/206321s025lbl.pdf
 - FDA, TRULICITY Prescribing Information (2026), §4: https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/125469s065lbl.pdf
 
-### Still requiring qualified clinical review
+### Evidence uncertainty retained for research transparency
 
-The following are not resolved merely by improving their wording: the severity assigned to mechanism-only compound combinations; class extrapolations involving cagrilintide, retatrutide, secretagogues and corticosteroids; whether the two `monitor` entries with no established direct interaction should remain visible in the interaction checker; and the precise population/route/formulation limits for each label-derived rule. No severity change is recommended without a qualified clinical pharmacologist/pharmacist review.
+The following limitations remain visible rather than being treated as a specialist-sign-off gate: mechanism-only compound combinations; class extrapolations involving cagrilintide, retatrutide, secretagogues and corticosteroids; the two `monitor` entries without established direct interaction evidence; and population/route/formulation limits for label-derived rules. No interaction severity was changed in this documentation pass. The UI and source registry must make the evidence basis, missing source links and unverified provenance explicit.
 
 
 ## H. Structured interaction-source migration update — 17 December 2026
