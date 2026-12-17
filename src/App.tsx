@@ -207,7 +207,7 @@ function AppShell() {
         </div>
       )}
 
-      <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="min-w-0 overflow-x-clip flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <Suspense
           fallback={
             <div

@@ -150,7 +150,7 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
   const overallMeta = TIER_META[stackEvaluation.overallTier];
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="min-w-0 max-w-full space-y-6 sm:space-y-8">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 dark:border-[#1E293B] pb-6">
         <div className="space-y-2">
@@ -212,14 +212,14 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
         <div
           role="tablist"
           aria-label="Matrix workspace mode"
-          className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B]"
+          className="flex w-full max-w-full sm:w-auto flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B]"
         >
           <button
             type="button"
             role="tab"
             aria-selected={viewMode === 'stack'}
             onClick={() => setViewMode('stack')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-normal text-center min-w-0 ${
               viewMode === 'stack'
                 ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                 : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -233,7 +233,7 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
             role="tab"
             aria-selected={viewMode === 'matrix'}
             onClick={() => setViewMode('matrix')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-normal text-center min-w-0 ${
               viewMode === 'matrix'
                 ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                 : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -266,7 +266,7 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
       {viewMode === 'stack' ? (
         <div className="space-y-6">
           {/* Curated Literature & Research Case Studies */}
-          <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 space-y-3">
+          <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-[#F1F5F9]">
                 Reference Comparison Scenarios
@@ -310,7 +310,7 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-6 sm:gap-8 items-start">
             {/* Left Selector Column */}
-            <section className="bg-slate-50 dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-4">
+            <section className="min-w-0 bg-slate-50 dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-[#F1F5F9]">
                   Select Compounds (2–6)
@@ -377,8 +377,7 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
                   <div className="text-xs font-mono-tabular text-right">
                     <div>{stackEvaluation.pairs.length} evaluated pair(s)</div>
                     <div>
-                      {stackEvaluation.investigationalCount} investigational ·{' '}
-                      {stackEvaluation.compounds.length - stackEvaluation.investigationalCount} approved Rx
+                      {stackEvaluation.investigationalCount} investigational · {stackEvaluation.historicalDiscontinuedCount} historical/discontinued · {stackEvaluation.compounds.length - stackEvaluation.investigationalCount - stackEvaluation.historicalDiscontinuedCount} prescription-status records
                     </div>
                   </div>
                 </div>
@@ -391,7 +390,7 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
               />
 
               {/* Combined Pharmacokinetic Profile Table */}
-              <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
+              <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
@@ -406,7 +405,7 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
                   )}
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="w-full min-w-0 max-w-full overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-[#1E293B] font-mono-tabular text-slate-600 dark:text-[#94A3B8]">
@@ -431,7 +430,7 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
                                 {c.name}
                               </button>
                               <div className="text-[11px] text-slate-500 dark:text-[#64748B]">
-                                {c.regulatoryStatus === 'approved_rx' ? 'Approved Rx' : 'Investigational'}
+                                {c.regulatoryStatus === 'approved_rx' ? 'Prescription · verify local registration' : c.regulatoryStatus === 'historical_discontinued' ? 'Historical product · discontinued' : 'Investigational'}
                               </div>
                             </td>
                             <td className="py-3 px-3 font-mono-tabular text-slate-900 dark:text-[#F1F5F9] whitespace-nowrap">
@@ -460,7 +459,7 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
               </section>
 
               {/* Organ-System & Receptor Pathway Coverage */}
-              <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
+              <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
                   <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
@@ -549,7 +548,7 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
               </section>
 
               {/* Pairwise Compatibility Breakdown */}
-              <section className="space-y-3">
+              <section className="min-w-0 space-y-3">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
                   Pairwise Interaction &amp; Synergy Breakdown ({stackEvaluation.pairs.length})
                 </h2>
@@ -624,7 +623,7 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
           </div>
 
           {/* Selected Pair Inspector Card */}
-          <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-3">
+          <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <FlaskConical className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
@@ -668,11 +667,11 @@ export const SynergyMatrixWorkspace: React.FC<SynergyMatrixWorkspaceProps> = ({
           </section>
 
           {/* Interactive Matrix Table */}
-          <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 space-y-3">
+          <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 space-y-3">
             <p className="text-xs text-slate-600 dark:text-[#94A3B8]">
               Click any cell in the {matrixCompounds.length}×{matrixCompounds.length} matrix to inspect pathway complementarity, receptor overlap, and pharmacokinetic synchrony above.
             </p>
-            <div className="overflow-x-auto">
+            <div className="w-full min-w-0 max-w-full overflow-x-auto">
               <table className="border-collapse text-[11px] font-mono-tabular">
                 <thead>
                   <tr>

@@ -59,7 +59,7 @@ function getCompoundResearchNotice(compoundId: string): { title: string; message
   const compound = PEPTIDE_COMPOUNDS.find((item) => item.id === compoundId);
   if (compound?.regulatoryStatus === 'approved_rx') {
     return {
-      title: 'Approved Prescription — Research Notice',
+      title: 'Prescription · verify local registration — Research Notice',
       message: 'Regulatory approval applies only to the authorised product, indication, and conditions of use. This planner is for research observation only; verify the information and any proposed use with your doctor or an appropriate specialist.',
       tone: 'blue',
     };
@@ -354,7 +354,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
   );
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="min-w-0 max-w-full space-y-6 sm:space-y-8">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 dark:border-[#1E293B] pb-6">
         <div className="space-y-2">
@@ -425,7 +425,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
       )}
 
       {/* Research Timeline Configuration */}
-      <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+      <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
           <div className="space-y-1">
             <label htmlFor="proto-name" className="text-xs text-slate-600 dark:text-[#94A3B8]">
@@ -488,14 +488,14 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
         <div
           role="tablist"
           aria-label="Schedule display mode"
-          className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B] self-start xl:self-end"
+          className="flex w-full max-w-full sm:w-auto flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B] self-start xl:self-end"
         >
           <button
             type="button"
             role="tab"
             aria-selected={viewMode === 'calendar'}
             onClick={() => setViewMode('calendar')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-normal text-center min-w-0 ${
               viewMode === 'calendar'
                 ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                 : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -509,7 +509,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
             role="tab"
             aria-selected={viewMode === 'timeline'}
             onClick={() => setViewMode('timeline')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-normal text-center min-w-0 ${
               viewMode === 'timeline'
                 ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                 : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -524,7 +524,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
       {/* Main Two-Column Scheduler: Track Builder (Left) + Calendar/Gantt & Day Inspector (Right) */}
       <div className="grid grid-cols-1 xl:grid-cols-[380px_1fr] gap-6 sm:gap-8 items-start">
         {/* LEFT COLUMN: Compound Track Builder */}
-        <section className="bg-slate-50 dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-5">
+        <section className="min-w-0 bg-slate-50 dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
               Research Tracks ({protocol.tracks.length})
@@ -600,7 +600,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
                 >
                   {PEPTIDE_COMPOUNDS.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name}{c.regulatoryStatus === 'investigational' ? ' — Investigational / Unapproved' : ' — Approved Rx'}
+                      {c.name}{c.regulatoryStatus === 'investigational' ? ' — Investigational / Unapproved' : ' — Prescription · verify local registration'}
                     </option>
                   ))}
                   <option value="custom">Custom Compound</option>
@@ -767,7 +767,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
         {/* RIGHT COLUMN: Calendar Grid OR Gantt Timeline + Selected Day Inspector */}
         <div className="space-y-6 min-w-0">
           {viewMode === 'calendar' ? (
-            <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 space-y-4">
+            <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 space-y-4">
               {/* Pagination Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -808,7 +808,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
               </div>
 
               {/* Multi-Week Grid */}
-              <div className="overflow-x-auto">
+              <div className="w-full min-w-0 max-w-full overflow-x-auto">
                 <div className="min-w-[700px] space-y-3">
                   {visibleWeeks.map((wk) => (
                     <div
@@ -897,7 +897,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
             </section>
           ) : (
             /* GANTT CYCLE TIMELINE VIEW */
-            <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 space-y-4">
+            <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
                   Observation / Gap Timeline ({protocol.totalWeeks} Weeks)
@@ -982,7 +982,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
 
           {/* Selected Day Inspector */}
           {selectedDay && (
-            <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-4">
+            <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1E293B] pb-3">
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
@@ -1119,7 +1119,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
 
       {/* Bottom Section: Protocol Supply & Vial Estimator + Saved Local Protocols */}
       <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6 sm:gap-8 items-start">
-        <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
+        <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
           <div className="space-y-1">
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
               Research Checkpoint Summary ({protocol.totalWeeks} Weeks)
@@ -1157,7 +1157,7 @@ export const CycleCalendarWorkspace: React.FC<CycleCalendarWorkspaceProps> = ({
           </div>
         </section>
 
-        <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
+        <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
           <div className="space-y-1">
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
               Saved Research Timelines (Local Device)

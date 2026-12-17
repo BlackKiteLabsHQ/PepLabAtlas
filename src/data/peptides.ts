@@ -257,7 +257,7 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     aliases: ['Dual GIP/GLP-1 RA', 'Mounjaro', 'Zepbound'],
     pharmacologicalClass: 'Dual GIP / GLP-1 Receptor Agonist',
     regulatoryStatus: 'approved_rx',
-    regulatoryNote: 'FDA/EMA approved prescription medication for Type 2 diabetes, obesity, and moderate-to-severe OSA.',
+    regulatoryNote: 'FDA-approved for Type 2 diabetes, chronic weight management and moderate-to-severe OSA in adults with obesity. EMA authorisation and indications differ by product; verify the local label rather than generalising FDA OSA approval.',
     evidenceGrade: 'A',
     aminoAcidCount: 39,
     molecularWeightDa: 4813.5,
@@ -781,7 +781,7 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       'Unregulated product purity, endotoxin, or mislabeling risks in non-pharmacy sourcing',
     ],
     contraindications: [
-      'Active malignancy or history of vascular/angiogenic tumors (theoretical pro-angiogenic concern).',
+      'Active malignancy: theoretical preclinical angiogenesis concern only; no human evidence establishes a formal contraindication.',
       'Pregnancy or lactation (zero human reproductive safety data).',
       'Competitive athletes subject to WADA anti-doping regulations.',
     ],
@@ -884,17 +884,17 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     plainLanguageOverview:
       'A short synthetic fragment of a natural cellular protein involved in cell movement and repair, but human systemic clinical trial evidence is absent and theoretical tumor-promotion concerns exist.',
     pharmacology: {
-      routesStudied: 'Preclinical animal systemic/local models; full-length Thymosin Beta-4 studied topically/ophthalmically in small early clinical trials',
+      routesStudied: 'No human exposure data identified for drug products containing the TB-500 LKKTETQ fragment; full-length Thymosin Beta-4 has separate early topical/ophthalmic research',
       literatureDoseRange:
         'No established human systemic dose. Preclinical animal and equine literature varies widely without standardized human pharmacokinetic scaling; not approved for systemic human use.',
-      halfLife: 'Minutes to ~2 hours for short 7-aa linear fragments (rapidly hydrolyzed unless chemically stabilized)',
+      halfLife: 'Not established in humans for the TB-500 LKKTETQ fragment; do not infer from full-length Thymosin Beta-4 or generic peptide kinetics',
       bioavailabilityAndAbsorption:
         'Poor oral stability due to rapid GI proteolysis; preclinical studies rely on parenteral or localized tissue models.',
       metabolismAndClearance:
         'Cleaved by endogenous endopeptidases and aminopeptidases into constituent amino acids (Ac-SDKP metabolite reported for native Tβ4).',
       clinicalContextNote:
         'Do not confuse early-stage topical/ophthalmic full-length Thymosin Beta-4 trials with unapproved systemic TB-500 fragment products.',
-      sourceReference: 'Maar K et al., Expert Opin Biol Ther. 2021; Ruff D et al., Ann N Y Acad Sci. 2010',
+      sourceReference: 'FDA PCAC/FDA bulk-substance review of Thymosin Beta-4 fragment LKKTETQ (TB-500); full-length Tβ4 literature is not direct TB-500 evidence',
     },
     commonSideEffects: [
       'No validated human systemic safety database',
@@ -902,7 +902,7 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       'Theoretical proliferative/angiogenic risk in occult neoplasia',
     ],
     contraindications: [
-      'Active cancer or history of malignancy.',
+      'Active malignancy: no human safety data for the TB-500 fragment; theoretical preclinical concern only, not a labelled clinical contraindication.',
       'Pregnancy or breastfeeding.',
       'Competitive sports (WADA prohibited substance).',
     ],
@@ -949,13 +949,13 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'tb500-ev-1',
-        studyTitle: 'Thymosin Beta-4 Wound Healing and Cellular Migration Literature',
+        studyTitle: 'Full-Length Thymosin Beta-4 Wound Healing Literature (Not TB-500 Fragment Evidence)',
         studyType: 'Preclinical / Mechanistic',
         grade: 'C',
         year: 2020,
-        citation: 'Maar K et al., Expert Opin Biol Ther. 2021;21(6):775-788',
+        citation: 'Full-length Tβ4 literature review; FDA bulk-substance review states no human exposure data for TB-500 fragment LKKTETQ',
         keyFinding:
-          'Endogenous Tβ4 promotes keratinocyte/endothelial migration in animal dermal and corneal models.',
+          'Full-length endogenous Tβ4 has been studied for cell migration and wound repair; these findings do not establish efficacy or safety of the TB-500 LKKTETQ fragment.',
         limitations: 'Systemic injectable TB-500 fragment lacks human randomized clinical efficacy or carcinogenicity clearance.',
       },
     ],
@@ -981,7 +981,7 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     aliases: ['Modified GRF (1-29)', 'Tetrasubstituted GHRH'],
     pharmacologicalClass: 'Investigational GHRH(1-29) Analog',
     regulatoryStatus: 'investigational',
-    regulatoryNote: 'NOT FDA/EMA approved. Clinical development of the DAC form was halted after Phase II safety/adverse events; prohibited by WADA.',
+    regulatoryNote: 'NOT FDA/EMA approved. The human Phase II pharmacokinetic study cited in this record evaluated long-acting CJC-1295 DAC, not short-acting Mod GRF (1-29) without DAC. Do not transfer DAC results to this distinct variant; prohibited by WADA.',
     evidenceGrade: 'C',
     aminoAcidCount: 29,
     molecularWeightDa: 3367.9,
@@ -994,15 +994,15 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     pharmacology: {
       routesStudied: 'Subcutaneous (SC) injection in early-phase human PK research',
       literatureDoseRange:
-        'No approved therapeutic dose. Teichman et al. (2006) evaluated single SC doses of 30–250 mcg/kg of the long-acting DAC variant in healthy adults; Mod GRF (1-29) without DAC has no Phase III human dosing standard.',
-      halfLife: '~30 minutes (Mod GRF 1-29 without DAC) vs. 6–8 days (discontinued DAC albumin-bound variant)',
+        'No approved or validated therapeutic dose for Mod GRF (1-29) without DAC. The cited Teichman et al. study tested long-acting CJC-1295 DAC; its exposures must not be transferred to this distinct short-acting variant.',
+      halfLife: 'Not established by the cited human study for Mod GRF (1-29) without DAC. Teichman et al. reported 5.8–8.1 days for the long-acting DAC variant only.',
       bioavailabilityAndAbsorption:
         'Subcutaneous absorption in early PK cohorts; tetrasubstitution (D-Ala2, Gln8, Ala15, Leu27) reduces rapid DPP-4 cleavage compared to native GHRH(1-29).',
       metabolismAndClearance:
         'Hepatic and renal peptide proteolysis; secondary endocrine clearance governed by somatostatin negative feedback and IGF-1 binding proteins.',
       clinicalContextNote:
         'Clinical development of CJC-1295 with DAC was discontinued during Phase II; consult an endocrinologist regarding approved diagnostic or therapeutic options.',
-      sourceReference: 'Teichman SL et al., J Clin Endocrinol Metab. 2006;91(3):799-805',
+      sourceReference: 'Teichman SL et al., JCEM. 2006;91(3):799-805; PMID 16352683; DOI 10.1210/jc.2005-1536 (long-acting DAC variant only; not direct evidence for Mod GRF 1-29)',
     },
     commonSideEffects: [
       'Facial flushing, transient warmth, and head rush',
@@ -1010,7 +1010,7 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
       'Risk of pituitary desensitization or inappropriate IGF-1 elevation',
     ],
     contraindications: [
-      'Active malignancy or history of cancer.',
+      'Active malignancy: theoretical GH/IGF-1 pathway concern; no product-label contraindication for Mod GRF 1-29 established in this evidence set.',
       'Diabetes or impaired glucose tolerance without specialist supervision.',
       'Pregnancy or lactation.',
     ],
@@ -1057,14 +1057,14 @@ export const PEPTIDE_COMPOUNDS: PeptideCompound[] = [
     evidenceItems: [
       {
         id: 'cjc-ev-1',
-        studyTitle: 'Prolonged Stimulation of GH and IGF-1 Secretion by CJC-1295 in Healthy Adults',
-        studyType: 'Cohort Study',
+        studyTitle: 'Prolonged Stimulation of GH and IGF-1 by Long-Acting CJC-1295 DAC in Healthy Adults',
+        studyType: 'Randomized Controlled Trial',
         grade: 'C',
         year: 2006,
-        citation: 'Teichman SL et al., J Clin Endocrinol Metab. 2006;91(3):799-805',
+        citation: 'Teichman SL et al., JCEM. 2006;91(3):799-805. DOI: 10.1210/jc.2005-1536. PMID: 16352683. Study variant: long-acting DAC.',
         keyFinding:
           'Demonstrated dose-dependent increases in mean GH and IGF-1 levels in small healthy-volunteer cohorts.',
-        limitations: 'Small sample size, short duration, and lacked long-term Phase III safety/efficacy endpoints.',
+        limitations: 'Small healthy-volunteer studies of the long-acting DAC variant; results do not establish PK, safety or efficacy for Mod GRF (1-29) without DAC. No long-term Phase III endpoints.',
       },
     ],
     structureProfile: {
@@ -1093,13 +1093,13 @@ export const INTERACTION_RULES: InteractionRule[] = [
     type: 'compound_compound',
     compoundId: 'semaglutide',
     targetId: 'tirzepatide',
-    severity: 'contraindicated',
-    title: 'Redundant GLP-1 Receptor Agonism (Duplicate Incretin Class)',
+    severity: 'major',
+    title: 'Concomitant GLP-1 Therapy Not Recommended by Semaglutide Label',
     mechanism:
       'Both semaglutide and tirzepatide strongly activate GLP-1 receptors. Concurrent exposure compounds gastrointestinal motility inhibition, severe nausea, dehydration, and pancreatitis risk without additive clinical benefit.',
     discussionPrompt:
       'Ask your prescriber why two GLP-1-active agents are selected; clinical guidelines avoid overlapping incretin therapies.',
-    citation: 'ADA Standards of Care in Diabetes, 2026',
+    citation: 'FDA WEGOVY Prescribing Information — concomitant use with other GLP-1 RAs not recommended',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1107,13 +1107,13 @@ export const INTERACTION_RULES: InteractionRule[] = [
     type: 'compound_compound',
     compoundId: 'semaglutide',
     targetId: 'liraglutide',
-    severity: 'contraindicated',
-    title: 'Duplicate GLP-1 Receptor Agonist Exposure',
+    severity: 'major',
+    title: 'Concomitant GLP-1 Receptor Agonist Use Not Recommended',
     mechanism:
       'Combining weekly semaglutide with daily liraglutide causes overlapping GLP-1 receptor saturation and high risk of severe GI intolerance or hypoglycemia.',
     discussionPrompt:
       'Confirm with your prescriber that only a single GLP-1 agonist is part of a treatment plan.',
-    citation: 'FDA Prescribing Information — Semaglutide & Liraglutide',
+    citation: 'FDA WEGOVY and SAXENDA Prescribing Information — concomitant GLP-1 RA use not recommended',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1121,13 +1121,13 @@ export const INTERACTION_RULES: InteractionRule[] = [
     type: 'compound_compound',
     compoundId: 'tirzepatide',
     targetId: 'liraglutide',
-    severity: 'contraindicated',
-    title: 'Duplicate GLP-1 Receptor Agonist Exposure',
+    severity: 'major',
+    title: 'Overlapping Incretin Therapy — Combination Not Recommended',
     mechanism:
       'Concurrent tirzepatide and liraglutide over-stimulate GLP-1 pathways, elevating severe gastric stasis and dehydration risk.',
     discussionPrompt:
       'Discuss transitioning rather than combining incretin therapies with your prescriber.',
-    citation: 'FDA Prescribing Information — Tirzepatide',
+    citation: 'FDA SAXENDA Prescribing Information — concomitant GLP-1 RA use not recommended; no direct pair trial identified',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1141,7 +1141,7 @@ export const INTERACTION_RULES: InteractionRule[] = [
       'Both compounds act on pituitary GHRH receptors, compounding IGF-1 elevation, peripheral edema, arthralgia, and impaired glucose tolerance.',
     discussionPrompt:
       'Discuss IGF-1 monitoring and avoid unapproved overlapping GHRH analogs with your endocrinologist.',
-    citation: 'Endocrine Society Clinical Practice Guidelines',
+    citation: 'Mechanistic GHRH-axis extrapolation; no direct tesamorelin/CJC-1295 combination study identified',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1155,7 +1155,7 @@ export const INTERACTION_RULES: InteractionRule[] = [
       'Neither BPC-157 nor TB-500 has human safety clearance; combining two unapproved compounds with angiogenic/cell-migration signaling multiplies unknown systemic risks.',
     discussionPrompt:
       'Bring questions about evidence-based physical therapy and approved recovery options to your physician.',
-    citation: 'FDA Bulk Drug Substances Review & WADA Prohibited List',
+    citation: 'FDA bulk-substance safety review — supports limited safety information for each fragment, not a demonstrated BPC-157/TB-500 interaction',
     reviewedBy: 'Dr. R. Chen, PharmD',
   },
   {
@@ -1269,7 +1269,7 @@ export const INTERACTION_RULES: InteractionRule[] = [
       'Both systemic corticosteroids and elevated GH/IGF-1 promote insulin resistance, increasing risk of hyperglycemia.',
     discussionPrompt:
       'Discuss fasting glucose and HbA1c monitoring with your physician.',
-    citation: 'Clinical Pharmacology Reference — Somatotropic Axis',
+    citation: 'Mechanistic glycaemic extrapolation; no direct tesamorelin/systemic glucocorticoid interaction study identified',
     reviewedBy: 'Dr. M. Patel, MD',
   },
 
@@ -1355,7 +1355,7 @@ export const INTERACTION_RULES: InteractionRule[] = [
       'GLP-1 agonists further delay gastric emptying and are not recommended in severe gastroparesis.',
     discussionPrompt:
       'Discuss motility symptoms and gastric emptying history with your gastroenterologist.',
-    citation: 'AGA Clinical Practice Update on GLP-1 RAs and GI Motility',
+    citation: 'FDA WEGOVY Prescribing Information — severe gastrointestinal adverse reactions / severe gastroparesis precaution',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   {
@@ -1405,13 +1405,13 @@ export const INTERACTION_RULES: InteractionRule[] = [
     type: 'compound_condition',
     compoundId: 'bpc157',
     targetId: 'active_malignancy',
-    severity: 'contraindicated',
-    title: 'Theoretical Angiogenic Risk in Active Malignancy',
+    severity: 'major',
+    title: 'Uncertain Theoretical Angiogenesis Concern — Not an Established Contraindication',
     mechanism:
       'Preclinical studies show upregulation of VEGF/VEGFR2 and nitric oxide pathways; unapproved angiogenic agents should be strictly avoided in active malignancy.',
     discussionPrompt:
       'Consult your oncologist before using any unapproved peptide or supplement.',
-    citation: 'Preclinical Angiogenesis Mechanistic Literature',
+    citation: 'Preclinical-only rationale; FDA reports limited human safety information for BPC-157',
     reviewedBy: 'Dr. R. Chen, PharmD',
   },
   {
@@ -1419,13 +1419,13 @@ export const INTERACTION_RULES: InteractionRule[] = [
     type: 'compound_condition',
     compoundId: 'tb500',
     targetId: 'active_malignancy',
-    severity: 'contraindicated',
-    title: 'Theoretical Proliferative & Angiogenic Risk in Malignancy',
+    severity: 'major',
+    title: 'Unknown Oncology Safety of TB-500 Fragment — Not an Established Contraindication',
     mechanism:
       'Thymosin beta-4 pathways promote cellular migration and angiogenesis in preclinical models and lack oncologic safety clearance.',
     discussionPrompt:
       'Consult your oncologist before any investigational compound.',
-    citation: 'Oncology Safety Review — Actin-Binding Peptides',
+    citation: 'FDA bulk-substance review: no human exposure data identified for TB-500 fragment LKKTETQ',
     reviewedBy: 'Dr. R. Chen, PharmD',
   },
   {
@@ -1433,13 +1433,13 @@ export const INTERACTION_RULES: InteractionRule[] = [
     type: 'compound_condition',
     compoundId: 'cjc1295',
     targetId: 'active_malignancy',
-    severity: 'contraindicated',
-    title: 'Contraindicated in Active Malignancy (IGF-1 Pathway)',
+    severity: 'major',
+    title: 'Theoretical GH/IGF-1 Concern — No Established CJC-1295 Contraindication',
     mechanism:
       'GHRH analogs elevate IGF-1, a mitogenic growth factor contraindicated in active malignancy.',
     discussionPrompt:
       'Discuss safe recovery and metabolic support with your oncology team.',
-    citation: 'Endocrine & Oncology Consensus Principles',
+    citation: 'Mechanistic extrapolation only; FDA reports limited clinical safety data for CJC-1295',
     reviewedBy: 'Dr. M. Patel, MD',
   },
   ...EXTENDED_INTERACTION_RULES,

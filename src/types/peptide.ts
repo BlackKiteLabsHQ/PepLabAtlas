@@ -1,4 +1,4 @@
-export type RegulatoryStatus = 'approved_rx' | 'investigational';
+export type RegulatoryStatus = 'approved_rx' | 'investigational' | 'historical_discontinued';
 
 export type EvidenceGrade = 'A' | 'B' | 'C' | 'D';
 
@@ -12,7 +12,7 @@ export type BodySystemId =
 export interface EvidenceItem {
   id: string;
   studyTitle: string;
-  studyType: 'Randomized Controlled Trial' | 'Meta-Analysis' | 'Cohort Study' | 'Preclinical / Mechanistic';
+  studyType: 'Randomized Controlled Trial' | 'Meta-Analysis' | 'Systematic Review' | 'Clinical Practice Guideline' | 'Narrative Review' | 'Cohort Study' | 'Preclinical / Mechanistic';
   grade: EvidenceGrade;
   year: number;
   citation: string;

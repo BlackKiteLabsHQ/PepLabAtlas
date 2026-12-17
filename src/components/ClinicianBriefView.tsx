@@ -117,8 +117,8 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
         ? compounds.map(
             (c) =>
               `- **${c.name}** (${c.pharmacologicalClass} · ${
-                c.regulatoryStatus === 'approved_rx' ? 'Approved Rx' : 'Investigational / Unapproved'
-              } · Evidence Grade ${c.evidenceGrade} · Reviewed by ${c.reviewedBy}, ${c.reviewedDate})`
+                c.regulatoryStatus === 'approved_rx' ? 'Prescription · verify local registration' : c.regulatoryStatus === 'historical_discontinued' ? 'Historical product · discontinued' : 'Investigational / Unapproved'
+              } · Evidence Grade ${c.evidenceGrade} · Reviewer attribution not independently verified · Record date ${c.reviewedDate})`
           )
         : ['- None selected']),
       '',
@@ -388,9 +388,7 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
                         {c.name}
                       </span>
                       <span className="print-ink-muted font-mono-tabular text-[11px] text-slate-600 dark:text-[#94A3B8]">
-                        {c.regulatoryStatus === 'approved_rx'
-                          ? 'Approved Prescription'
-                          : 'Investigational / Unapproved'}{' '}
+                        {c.regulatoryStatus === 'approved_rx' ? 'Prescription · verify local registration' : c.regulatoryStatus === 'historical_discontinued' ? 'Historical product · discontinued' : 'Investigational / Unapproved'}{' '}
                         · Grade {c.evidenceGrade}
                       </span>
                     </div>
@@ -620,7 +618,7 @@ export const ClinicianBriefView: React.FC<ClinicianBriefViewProps> = ({
                         {c.name}
                       </span>
                       <span className="print-ink-muted font-mono-tabular text-[11px] text-slate-600 dark:text-[#94A3B8]">
-                        Reviewed by {c.reviewedBy} ({c.reviewedDate})
+                        Reviewer attribution not independently verified · Record date {c.reviewedDate}
                       </span>
                     </div>
                     <div className="print-ink-muted text-[11px] font-mono-tabular text-slate-600 dark:text-[#94A3B8]">

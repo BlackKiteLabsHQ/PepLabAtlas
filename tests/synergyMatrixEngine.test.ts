@@ -29,17 +29,21 @@ describe('synergy classification evidence boundaries', () => {
     expect(overlappingPair!.tier).toBe('redundant_antagonistic');
   });
 
-  test('gives explicit contraindication rules precedence over mechanistic notes', () => {
-    const rule = INTERACTION_RULES.find(
-      (candidate) => candidate.type === 'compound_compound' && candidate.severity === 'contraindicated'
-    );
+  test('does not mislabel class-overlap combinations as formal contraindications', () => {
+    const rule = INTERACTION_RULES.find((candidate) => candidate.id === 'rule-sema-tirz');
     expect(rule).toBeDefined();
-    const compoundA = PEPTIDE_COMPOUNDS.find((compound) => compound.id === rule!.compoundId);
-    const compoundB = PEPTIDE_COMPOUNDS.find((compound) => compound.id === rule!.targetId);
-    expect(compoundA).toBeDefined();
-    expect(compoundB).toBeDefined();
-    expect(evaluateSynergyPair(compoundA!, compoundB!).tier).toBe('contraindicated');
-    expect(evaluateSynergyPair(compoundB!, compoundA!).tier).toBe('contraindicated');
+    expect(rule!.severity).toBe('major');
+    const semaglutide = PEPTIDE_COMPOUNDS.find((compound) => compound.id === 'semaglutide');
+    const tirzepatide = PEPTIDE_COMPOUNDS.find((compound) => compound.id === 'tirzepatide');
+    expect(semaglutide).toBeDefined();
+    expect(tirzepatide).toBeDefined();
+    const forward = evaluateSynergyPair(semaglutide!, tirzepatide!);
+    const reverse = evaluateSynergyPair(tirzepatide!, semaglutide!);
+    expect(forward.matchedRuleSeverity).toBe('major');
+    expect(forward.tier).toBe('redundant_antagonistic');
+    expect(reverse.tier).toBe(forward.tier);
+    expect(INTERACTION_RULES.some((candidate) => candidate.type === 'compound_compound' && candidate.severity === 'contraindicated')).toBe(false);
+    expect(INTERACTION_RULES.find((candidate) => candidate.id === 'rule-sema-mtc')?.severity).toBe('contraindicated');
   });
 
   test('keeps pair classification symmetric across the catalogue', () => {

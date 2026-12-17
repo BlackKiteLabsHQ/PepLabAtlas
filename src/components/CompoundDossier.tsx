@@ -50,7 +50,7 @@ export const CompoundDossier: React.FC<CompoundDossierProps> = ({
               }
             >
               {compound.regulatoryStatus === 'approved_rx'
-                ? '● Approved Prescription'
+                ? '● Prescription · verify local registration'
                 : '▲ Investigational / Unapproved'}
             </span>
             <span className="text-slate-400 dark:text-[#475569]">·</span>
@@ -61,7 +61,7 @@ export const CompoundDossier: React.FC<CompoundDossierProps> = ({
             <span className="text-slate-600 dark:text-[#94A3B8]">{compound.molecularWeightDa.toFixed(1)} Da</span>
             <span className="text-slate-400 dark:text-[#475569]">·</span>
             <span className="text-slate-600 dark:text-[#94A3B8]">
-              Reviewed by {compound.reviewedBy} ({compound.reviewedDate})
+              Review attribution not independently verified · Record date {compound.reviewedDate}
             </span>
           </div>
         </div>
@@ -211,7 +211,7 @@ export const CompoundDossier: React.FC<CompoundDossierProps> = ({
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-400" />
               <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-[#F1F5F9]">
-                Side Effects &amp; Contraindications
+                Safety Profile
               </h2>
             </div>
             <div className="space-y-3">
@@ -224,7 +224,8 @@ export const CompoundDossier: React.FC<CompoundDossierProps> = ({
                 </ul>
               </div>
               <div className="pt-3 border-t border-slate-200 dark:border-[#1E293B]">
-                <h3 className="text-xs font-medium text-rose-700 dark:text-rose-400 mb-1.5">Contraindications</h3>
+                <h3 className="text-xs font-medium text-rose-700 dark:text-rose-400 mb-1.5">Contraindications &amp; Precautions</h3>
+                <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400 mb-2">This list includes formal product-label contraindications and evidence-limited precautions. Items marked “Precaution” are not established labelled contraindications; verify the current product label and jurisdiction.</p>
                 <ul className="space-y-1.5 text-sm text-slate-700 dark:text-[#CBD5E1] list-disc list-inside">
                   {compound.contraindications.map((item) => (
                     <li key={item}>{item}</li>

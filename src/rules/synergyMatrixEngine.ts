@@ -54,6 +54,7 @@ export interface StackEvaluationSummary {
   combinedMonitoringLabs: string[];
   gastricDelayWarning: boolean;
   investigationalCount: number;
+  historicalDiscontinuedCount: number;
 }
 
 export interface CuratedStackScenario {
@@ -407,11 +408,11 @@ export function evaluateSynergyPair(
   if (pkA.gastricSlowingEffect || pkB.gastricSlowingEffect) {
     monitoring.add('GI motility, hydration & protein sufficiency');
   }
-  if (
-    compoundA.regulatoryStatus === 'investigational' ||
-    compoundB.regulatoryStatus === 'investigational'
-  ) {
-    monitoring.add('Investigational status & absence of human RCT safety data');
+  if (compoundA.regulatoryStatus === 'investigational' || compoundB.regulatoryStatus === 'investigational') {
+    monitoring.add('Investigational status & absence of established product-label safety data');
+  }
+  if (compoundA.regulatoryStatus === 'historical_discontinued' || compoundB.regulatoryStatus === 'historical_discontinued') {
+    monitoring.add('Historical product discontinued; current human marketing authorisation is not established');
   }
 
   const meta = TIER_META[tier];
@@ -506,5 +507,6 @@ export function evaluateStackProfile(compoundIds: string[]): StackEvaluationSumm
     combinedMonitoringLabs: Array.from(labSet),
     gastricDelayWarning: pkProfiles.some((pk) => pk.gastricSlowingEffect),
     investigationalCount: compounds.filter((c) => c.regulatoryStatus === 'investigational').length,
+    historicalDiscontinuedCount: compounds.filter((c) => c.regulatoryStatus === 'historical_discontinued').length,
   };
 }

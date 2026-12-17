@@ -279,7 +279,7 @@ export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> =
         : [5, 10, 20, 25, 40];
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="min-w-0 max-w-full space-y-6 sm:space-y-8">
       {/* Header & Research Disclaimer */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 dark:border-[#1E293B] pb-6">
         <div className="space-y-2">
@@ -339,20 +339,20 @@ export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> =
       </div>
 
       {/* Compound Selector & Mode Switcher */}
-      <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-6 space-y-5">
+      <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-4 sm:p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Solver Mode Toggle */}
           <div
             role="tablist"
             aria-label="Calculation mode"
-            className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B] self-start"
+            className="flex w-full max-w-full sm:w-auto flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-[#1E293B] self-start"
           >
             <button
               type="button"
               role="tab"
               aria-selected={solverMode === 'forward'}
               onClick={() => setSolverMode('forward')}
-              className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-normal text-center min-w-0 ${
                 solverMode === 'forward'
                   ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                   : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -365,7 +365,7 @@ export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> =
               role="tab"
               aria-selected={solverMode === 'reverse'}
               onClick={() => setSolverMode('reverse')}
-              className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-normal text-center min-w-0 ${
                 solverMode === 'reverse'
                   ? 'bg-white text-cyan-800 shadow-xs ring-1 ring-slate-200 dark:ring-0 dark:shadow-none dark:bg-[#151C2C] dark:text-cyan-400'
                   : 'text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -466,7 +466,7 @@ export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> =
       {/* Main Two-Column Calculator Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-6 sm:gap-8 items-start">
         {/* LEFT COLUMN: Inputs & Instrument Selection */}
-        <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-6">
+        <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-6">
           <div className="flex items-center gap-2 border-b border-slate-200 dark:border-[#1E293B] pb-3">
             <FlaskConical className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
@@ -793,7 +793,7 @@ export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> =
         {/* RIGHT COLUMN: Results, Visualizer, Warnings, Formula Audit */}
         <div className="space-y-6">
           {/* Primary Readout Panel */}
-          <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-5">
+          <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-5">
             <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-[#1E293B] pb-3">
               <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
                 02. Calculated Output
@@ -893,7 +893,7 @@ export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> =
 
           {/* Guardrails & Accuracy Warnings */}
           {result.warnings.length > 0 && (
-            <section className="space-y-2.5" aria-label="Accuracy and volume warnings">
+            <section className="min-w-0 space-y-2.5" aria-label="Accuracy and volume warnings">
               {result.warnings.map((w) => (
                 <div
                   key={w.id}
@@ -931,7 +931,7 @@ export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> =
 
           {/* Optional 2-Step Serial Dilution Helper */}
           {result.valid && result.serialDilution && (
-            <section className="bg-white dark:bg-[#0F141F] border border-cyan-600/40 dark:border-cyan-500/40 rounded-xl p-5 space-y-3">
+            <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-cyan-600/40 dark:border-cyan-500/40 rounded-xl p-5 space-y-3">
               <div className="flex items-center gap-2">
                 <Beaker className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
                 <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-[#F1F5F9]">
@@ -971,7 +971,7 @@ export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> =
 
           {/* Dimensional Analysis Formula Audit */}
           {result.valid && (
-            <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-2.5">
+            <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 space-y-2.5">
               <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-[#F1F5F9]">
                 Dimensional Analysis Formula Audit
               </h3>
@@ -1010,9 +1010,9 @@ export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> =
       </div>
 
       {/* Bottom Section: Quick-Reference Aliquot Table & Saved Local Presets */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-6 sm:gap-8 items-start">
+      <div className="grid min-w-0 grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-6 sm:gap-8 items-start">
         {/* Reference Aliquot Table */}
-        <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
+        <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
           <div className="space-y-1">
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
               Microgram-to-Volume Conversion Matrix ({effectiveCompoundName})
@@ -1027,7 +1027,7 @@ export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> =
               Enter valid parameters above to populate the aliquot table.
             </p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full min-w-0 max-w-full overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-[#1E293B] font-mono-tabular text-slate-600 dark:text-[#94A3B8]">
@@ -1089,7 +1089,7 @@ export const ReconstitutionCalculator: React.FC<ReconstitutionCalculatorProps> =
         </section>
 
         {/* Saved Local Calculation Presets */}
-        <section className="bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
+        <section className="min-w-0 bg-white dark:bg-[#0F141F] border border-slate-200 dark:border-[#1E293B] rounded-xl p-5 sm:p-6 space-y-4">
           <div className="space-y-1">
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-[#F1F5F9]">
               Saved Bench Presets (Local Device)

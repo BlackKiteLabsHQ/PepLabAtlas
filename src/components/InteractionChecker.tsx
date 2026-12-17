@@ -145,7 +145,7 @@ export const InteractionChecker: React.FC<InteractionCheckerProps> = ({
                     <span className="truncate">
                       {c.name}{' '}
                       <span className="text-slate-500 dark:text-[#64748B]">
-                        ({c.regulatoryStatus === 'approved_rx' ? 'Rx' : 'Investigational'})
+                        ({c.regulatoryStatus === 'approved_rx' ? 'Prescription · local status varies' : c.regulatoryStatus === 'historical_discontinued' ? 'Historical · discontinued' : 'Investigational'})
                       </span>
                     </span>
                     {active && <Check className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400 shrink-0" />}
@@ -280,7 +280,7 @@ export const InteractionChecker: React.FC<InteractionCheckerProps> = ({
                       </div>
                       <p className="text-xs text-slate-900 dark:text-[#F1F5F9]">{finding.discussionPrompt}</p>
                       <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-[#64748B] pt-1">
-                        Source: {finding.citation} · Reviewed by {finding.reviewedBy}
+                        Source: {finding.citation} · Reviewer attribution not independently verified
                       </div>
                     </div>
                   </article>
