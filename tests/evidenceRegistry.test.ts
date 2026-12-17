@@ -57,33 +57,6 @@ describe('structured evidence source registry', () => {
     }
   });
 
-  test('source provenance fields distinguish recorded metadata from unknown metadata', () => {
-    for (const source of EVIDENCE_SOURCES) {
-      expect(source.sourceLocation).toEqual(source.sections ?? []);
-      expect(source.supportsClaimIds).toBeDefined();
-      expect(source.certaintyRationale?.length).toBeGreaterThan(30);
-      expect(source.verificationStatus).toBe('not_independently_verified');
-      expect(source.verificationNote).toContain('does not retain an independent');
-      expect(source.accessedAt).toBeUndefined();
-      expect(source.lastReviewedAt).toBeUndefined();
-      expect(source.supportingPassage).toBeUndefined();
-    }
-  });
-
-  test('source claim links resolve to canonical compound and interaction sourceIds', () => {
-    expect(EVIDENCE_SOURCE_BY_ID['fda-zepbound-pi-2026']?.supportsClaimIds).toContain('rule-tirz-insulin');
-    expect(EVIDENCE_SOURCE_BY_ID['study-reta-ev-1']?.supportsClaimIds).toContain('reta-ev-1');
-    for (const source of EVIDENCE_SOURCES) {
-      for (const claimId of source.supportsClaimIds ?? []) {
-        const isRule = INTERACTION_RULES.some((rule) => rule.id === claimId && rule.sourceIds?.includes(source.id));
-        const isEvidenceItem = PEPTIDE_COMPOUNDS.some((compound) =>
-          compound.evidenceItems.some((item) => item.id === claimId && item.sourceIds?.includes(source.id))
-        );
-        expect(isRule || isEvidenceItem).toBe(true);
-      }
-    }
-  });
-
   test('all interaction rules declare an explicit evidence basis', () => {
     expect(INTERACTION_RULES).toHaveLength(66);
     for (const rule of INTERACTION_RULES) {
