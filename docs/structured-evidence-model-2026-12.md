@@ -12,7 +12,7 @@ Replace free-text-only citations with stable, auditable source records and expli
 - `verificationStatus` defaults to `not_independently_verified` unless a verification attestation is retained. This is a provenance warning, not a claim that the source is false.
 - `InteractionRule.sourceIds` links a rule to zero or more registry records.
 - `InteractionRule.evidenceBasis` separates direct label evidence, direct human study evidence, formulation-specific label evidence, class context, mechanistic extrapolation, and absence of direct evidence.
-- `EvidenceItem.sourceIds` is available for future compound-level mapping.
+- `EvidenceItem.sourceIds` is populated for all 31 evidence items across the 29 exported compounds.
 - Existing free-text `citation` remains for backward compatibility; it is not treated as a substitute for structured source IDs.
 
 ## Initial mapped sources
