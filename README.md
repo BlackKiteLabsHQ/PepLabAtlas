@@ -31,7 +31,7 @@ An educational pharmacology and supportive nutrition reference application.
 Clone the repository and enter the project directory:
 
 ```bash
-git clone https://github.com/BlackKiteLabs/PepLabAtlas.git
+git clone https://github.com/BlackKiteLabsHQ/PepLabAtlas.git
 cd PepLabAtlas
 ```
 
