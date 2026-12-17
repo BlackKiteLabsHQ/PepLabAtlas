@@ -7,6 +7,8 @@ An educational pharmacology and supportive nutrition reference application.
 ## Contents
 
 - [Requirements](#requirements)
+- [Project documentation](#project-documentation)
+- [Security automation and maintenance](#security-automation-and-maintenance)
 - [License](#license)
 - [Get the source code](#get-the-source-code)
 - [Install and run locally](#install-and-run-locally)
@@ -18,6 +20,23 @@ An educational pharmacology and supportive nutrition reference application.
 - [Account deletion behaviour and verification](#account-deletion-behaviour-and-verification)
 - [Deploy Firestore security rules](#deploy-firestore-security-rules)
 - [Troubleshooting and security notes](#troubleshooting-and-security-notes)
+
+## Project documentation
+
+- [Audit remediation record](docs/audit-remediation-2026-12.md)
+- [Evidence mapping and source traceability](docs/evidence-mapping-2026-12.md)
+- [Structured evidence data model](docs/structured-evidence-model-2026-12.md)
+- [Scientific content scope and review status](docs/scientific-content-review-2026-12.md)
+- [Deployment security policy](docs/deployment-security.md)
+- [Privacy and diagnostics](docs/privacy-diagnostics.md)
+- [Account deletion implementation and limitations](docs/account-deletion.md)
+- [Deployment configuration examples](deployment-examples/README.md)
+
+## Security automation and maintenance
+
+GitHub Actions runs the CI workflow on pushes and pull requests. It type-checks and lints the project, runs unit and Firestore rules tests, and builds the production bundle. CodeQL performs JavaScript/TypeScript security analysis on pushes to the default and audit branches, on pull requests to the default branch, and on its weekly schedule. Dependabot checks Bun dependencies and GitHub Actions monthly; minor and patch updates are grouped to reduce routine update noise.
+
+The project is in maintenance/finalised state after the December 2026 audit. Do not add features or perform routine refactoring. Dependency changes are limited to the scheduled monthly Dependabot process. Make additional changes only to address a major security vulnerability or a material defect that prevents the documented application from operating safely.
 
 ## Requirements
 
