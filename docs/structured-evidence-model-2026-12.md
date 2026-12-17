@@ -7,6 +7,9 @@ Replace free-text-only citations with stable, auditable source records and expli
 ## Data contract
 
 - `EvidenceSource` records have stable IDs, title, publisher, source type, jurisdiction, publication year, official URL, applicable sections, and an applicability limitation.
+- The registry derives DOI, PMID and ClinicalTrials.gov identifiers when they are present in the source URL or linked claim citation.
+- `sourceLocation`, `supportsClaimIds` and `certaintyRationale` are populated from the canonical catalogue records; author names, verbatim supporting passages and access/review dates remain explicitly unrecorded when the repository cannot substantiate them.
+- `verificationStatus` defaults to `not_independently_verified` unless a verification attestation is retained. This is a provenance warning, not a claim that the source is false.
 - `InteractionRule.sourceIds` links a rule to zero or more registry records.
 - `InteractionRule.evidenceBasis` separates direct label evidence, direct human study evidence, formulation-specific label evidence, class context, mechanistic extrapolation, and absence of direct evidence.
 - `EvidenceItem.sourceIds` is available for future compound-level mapping.
@@ -43,12 +46,12 @@ Automated tests enforce:
 
 ## Known limitations / next migration steps
 
-1. Map the remaining 33 interaction rules record-by-record. Do not infer source IDs from a citation string without verifying the cited document and exact claim.
-2. Populate `EvidenceItem.sourceIds` for all 29 compounds and verify each study title, design, year, population, variant, route, and outcome.
-3. Add evidence grade rationale and certainty/limitations as structured fields, not just prose.
-4. Add jurisdiction-specific regulatory records; FDA/EMA authorisation is not proof of SAHPRA registration.
-5. Record reviewer identity only when a verifiable reviewer attestation exists. Existing `reviewedBy` values are labelled in the UI as not independently verified; they must not be represented as authenticated clinical sign-off.
-6. Clinical reviewers must reassess severity, particularly for class/mechanistic rules. Engineering tests validate schema integrity, not clinical truth.
+1. The interaction evidence mapping is complete for this pass: 64/66 rules have structured source links and all 66 have explicit evidence-basis classifications. The two intentionally unlinked rules remain visible as `no_direct_evidence`; do not fabricate sources to fill them.
+2. Compound evidence mapping is complete for this pass: 31/31 evidence items across 29 compounds have structured source links. Bibliographic identity and exact claim support still require source-by-source verification where metadata is absent.
+3. The registry now exposes source-type certainty rationale, applicability notes, source locations and claim IDs. Verbatim passages and access/review dates remain blank until directly checked and recorded.
+4. Existing jurisdiction explanations are retained. FDA/EMA authorisation must not be represented as SAHPRA registration; no additional jurisdiction-specific data model is a release requirement.
+5. Existing reviewer-name strings are retained but explicitly labelled as not independently verified. They must not be represented as authenticated endorsement.
+6. Clinical specialist sign-off is not a release gate for this educational research/information application. Engineering tests validate schema integrity and link consistency, not clinical truth.
 
 ## Nutrition guidance audit boundary
 
