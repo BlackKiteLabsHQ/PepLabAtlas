@@ -8,7 +8,7 @@ An educational pharmacology and supportive nutrition reference application.
 
 **Or scan to donate:**
 
-![Donate to BlackKite Labs](docs/images/donatr-qr.png)
+<img src="docs/images/donatr-qr.png" alt="Donate to BlackKite Labs" width="160">
 
 ## Contents
 
