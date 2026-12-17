@@ -18,6 +18,12 @@ export type EvidenceBasis =
   | 'no_direct_evidence'
   | 'regulatory_context';
 
+export type EvidenceVerificationStatus =
+  | 'independently_verified'
+  | 'publisher_metadata_verified'
+  | 'not_independently_verified'
+  | 'unavailable';
+
 export interface EvidenceSource {
   id: string;
   title: string;
@@ -28,6 +34,24 @@ export interface EvidenceSource {
   url: string;
   sections?: string[];
   applicabilityNote: string;
+  /** Authors are recorded only when the source record provides them explicitly. */
+  authors?: string[];
+  doi?: string;
+  pmid?: string;
+  clinicalTrialsId?: string;
+  /** Exact section/table/figure references available from the current source record. */
+  sourceLocation?: string[];
+  /** Verbatim supporting passage; intentionally absent until checked against the source. */
+  supportingPassage?: string;
+  /** ISO date strings; absent means the registry has no recorded access/review date. */
+  accessedAt?: string;
+  lastReviewedAt?: string;
+  /** Evidence-item and interaction-rule IDs linked to this source. */
+  supportsClaimIds?: string[];
+  /** Source-type limitations relevant to interpreting certainty. */
+  certaintyRationale?: string;
+  verificationStatus?: EvidenceVerificationStatus;
+  verificationNote?: string;
 }
 
 export interface EvidenceItem {
