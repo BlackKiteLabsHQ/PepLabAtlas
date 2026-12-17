@@ -41,6 +41,12 @@ describe('structured evidence source registry', () => {
     }
   });
 
+  test('available DOI, PMID and issuing-agency metadata are extracted without guessing', () => {
+    expect(EVIDENCE_SOURCE_BY_ID['study-pt141-ev-1']?.pmid).toBe('31599840');
+    expect(EVIDENCE_SOURCE_BY_ID['nejm-redefine1-cagrisema-2025']?.doi).toBe('10.1056/NEJMoa2502081');
+    expect(EVIDENCE_SOURCE_BY_ID['fda-zepbound-pi-2026']?.issuingAgency).toBe('U.S. Food and Drug Administration');
+  });
+
   test('source claim links are generated from canonical compound and interaction sourceIds', () => {
     const semaglutideSource = EVIDENCE_SOURCE_BY_ID['fda-zepbound-pi-2026'];
     expect(semaglutideSource?.supportsClaimIds).toContain('rule-tirz-insulin');
