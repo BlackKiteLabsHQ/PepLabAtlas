@@ -9,7 +9,6 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - "dependencies"
-      - "automated"
     groups:
       bun-dependencies:
         patterns:
@@ -25,9 +24,6 @@ updates:
       time: "06:30"
       timezone: "Africa/Johannesburg"
     open-pull-requests-limit: 5
-    labels:
-      - "github-actions"
-      - "automated"
     groups:
       github-actions:
         patterns:
