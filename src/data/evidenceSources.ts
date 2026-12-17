@@ -612,10 +612,10 @@ function certaintyRationale(source: EvidenceSource): string {
 for (const source of EVIDENCE_SOURCES) {
   const linkedCitations = citationTextBySource.get(source.id) ?? [];
   const identifiers = [source.url, ...linkedCitations];
-  source.doi ??= extractIdentifier(/(10\\.\\d{4,9}\\/[^\\s?#]+)/i, identifiers);
-  source.pmid ??= extractIdentifier(/pubmed\\.ncbi\\.nlm\\.nih\\.gov\\/(\\d+)/i, [source.url])
-    ?? extractIdentifier(/PMID:?\\s*(\\d+)/i, linkedCitations);
-  source.clinicalTrialsId ??= extractIdentifier(/(NCT\\d{8})/i, identifiers);
+  source.doi ??= extractIdentifier(/(10\.\d{4,9}\/[^\s?#]+)/i, identifiers);
+  source.pmid ??= extractIdentifier(/pubmed\.ncbi\.nlm\.nih\.gov\/(\d+)/i, [source.url])
+    ?? extractIdentifier(/PMID:?\s*(\d+)/i, linkedCitations);
+  source.clinicalTrialsId ??= extractIdentifier(/(NCT\d{8})/i, identifiers);
   source.sourceLocation ??= source.sections ?? [];
   source.supportsClaimIds = [...(claimIdsBySource.get(source.id) ?? [])].sort();
   source.certaintyRationale ??= certaintyRationale(source);
