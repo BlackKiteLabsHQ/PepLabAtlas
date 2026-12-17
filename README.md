@@ -313,6 +313,8 @@ Do not deploy rules copied from an old project or replace these rules with permi
 
 PepLab Atlas is distributed under a custom source-available licence. Personal use,
 public forks and modifications, and qualifying commercial research/testing are
-permitted with attribution. Production or revenue-generating use requires a
-separate written commercial agreement. See [LICENSE](LICENSE) for the complete
-terms. This is not an OSI-approved open-source licence.
+permitted with attribution. Production and sales remain prohibited without a
+separate written commercial agreement. Unauthorised sales trigger a cease-and-
+desist requirement and a claim for 10% of the gross sale price of each
+infringing unit, without granting permission to sell. See [LICENSE](LICENSE)
+for the complete terms. This is not an OSI-approved open-source licence.
