@@ -34,7 +34,7 @@ An educational pharmacology and supportive nutrition reference application.
 
 ## Security automation and maintenance
 
-GitHub Actions runs the CI workflow on pushes and pull requests. It type-checks and lints the project, runs unit and Firestore rules tests, and builds the production bundle. CodeQL performs JavaScript/TypeScript security analysis on pushes to the default and audit branches, on pull requests to the default branch, and on its weekly schedule. Dependabot checks Bun dependencies and GitHub Actions monthly; minor and patch updates are grouped to reduce routine update noise.
+GitHub Actions runs the CI workflow on pushes and pull requests. It type-checks and lints the project, runs unit and Firestore rules tests, and builds the production bundle. GitHub's repository-level CodeQL default setup performs JavaScript/TypeScript security analysis. Keep the default setup enabled; do not add a competing advanced CodeQL workflow unless the repository is deliberately migrated to advanced setup. Dependabot checks Bun dependencies and GitHub Actions monthly; minor and patch updates are grouped to reduce routine update noise.
 
 The project is in maintenance/finalised state after the December 2026 audit. Do not add features or perform routine refactoring. Dependency changes are limited to the scheduled monthly Dependabot process. Make additional changes only to address a major security vulnerability or a material defect that prevents the documented application from operating safely.
 
