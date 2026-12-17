@@ -616,6 +616,9 @@ for (const source of EVIDENCE_SOURCES) {
   source.pmid ??= extractIdentifier(/pubmed\.ncbi\.nlm\.nih\.gov\/(\d+)/i, [source.url])
     ?? extractIdentifier(/PMID:?\s*(\d+)/i, linkedCitations);
   source.clinicalTrialsId ??= extractIdentifier(/(NCT\d{8})/i, identifiers);
+  if (source.sourceType.startsWith('regulatory_')) {
+    source.issuingAgency ??= source.publisher;
+  }
   source.sourceLocation ??= source.sections ?? [];
   source.supportsClaimIds = [...(claimIdsBySource.get(source.id) ?? [])].sort();
   source.certaintyRationale ??= certaintyRationale(source);
