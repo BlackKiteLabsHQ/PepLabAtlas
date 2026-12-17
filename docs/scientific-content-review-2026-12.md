@@ -7,13 +7,13 @@
 
 ## Executive assessment
 
-The catalogue contains useful evidence summaries, limitations, regulatory labels, and review dates. However, the data is not yet a traceable clinical reference system.
+The catalogue contains useful evidence summaries, limitations, regulatory labels, and review dates. It is a traceable research/information catalogue, but source metadata and reviewer provenance are not fully independently verified.
 
 The main weaknesses are:
 1. Most references are free-text citations. The schema does not require a DOI, PMID, ClinicalTrials.gov ID, official label URL, regulator, jurisdiction, source publication/update date, or date last checked.
 2. Interaction rules frequently cite broad labels such as “Endocrine Pharmacology Reference”, “Incretin Class Safety Principles”, “Clinical Pharmacology Reference”, or “Phase 2/3 Trial Protocol Exclusion Criteria”. These labels do not identify a retrievable source or the exact evidence supporting the assigned severity.
-3. The same named reviewer identities recur across the catalogue (`Dr. M. Patel, MD` and `Dr. R. Chen, PharmD`). The repository contains no reviewer credential record, signed review, review date history, or external verification. These attributions therefore cannot be independently authenticated from the available project evidence. Do not present them as verified clinical approval until the project owner has confirmed the reviewers and retained their documented approval.
-4. Regulatory status is expressed primarily in FDA/EMA terms. PepLab Atlas is also publicly accessible in South Africa, where SAHPRA registration and access rules are distinct. An FDA/EMA status must not be interpreted as South African registration or authorisation.
+3. The same named reviewer identities recur across the catalogue (`Dr. M. Patel, MD` and `Dr. R. Chen, PharmD`). The repository contains no reviewer credential record, signed review, review date history, or external verification. Retain the existing content, but label these reviewer attributions as not independently verified; do not imply authenticated endorsement.
+4. Regulatory status is expressed primarily in FDA/EMA terms. Existing catalogue explanations already distinguish these jurisdictions and state that FDA/EMA status is not South African registration or authorisation. This remains an applicability caveat, not a requirement for additional jurisdiction-specific modelling or specialist sign-off.
 5. Some combination interaction severities appear to be inferred from receptor overlap or theoretical pharmacology rather than a cited clinical interaction study, regulator warning, or product-label contraindication. Mechanistic plausibility is not equivalent to a clinically established contraindication.
 
 ## Targeted source verification
@@ -42,7 +42,7 @@ The 2025 NEJM REDEFINE 2 publication concerns cagrilintide plus semaglutide in a
 
 SAHPRA published a *Guideline on the Quality and Clinical Aspects of Synthetic Peptides* (SAHPGL-CRO-04, updated 13 October 2026) and a public-information warning about unregistered peptide products. Its warning states that unregistered peptide products are being unlawfully marketed in South Africa and highlights risks from products of uncertain quality and regulatory status.
 
-The catalogue needs a South African jurisdiction field and source check. Do not label a product “approved” for South African use based solely on FDA or EMA approval. For unregistered medicines, the applicable SAHPRA registration, clinical-trial, or Section 21 access route must be checked against current official guidance. A general FDA statement must not be presented as South African law.
+The existing catalogue caveat is retained: do not label a product “approved” for South African use based solely on FDA or EMA approval, and do not present a general FDA statement as South African law. No additional jurisdiction-specific registry fields are required for this application's current research/information scope.
 
 ## Interaction-rule review findings
 
@@ -54,7 +54,7 @@ The interaction catalogue has 66 rules: 22 compound-compound, 18 compound-drug, 
 - “Phase 2/3 Trial Protocol Exclusion Criteria”
 - “FDA Amylin Analog Class Labeling Principles”
 
-These are not sufficient references for a user-facing clinical risk classification. The review also found examples where a formal `contraindicated` severity is assigned on theoretical, preclinical, or investigational rationale rather than a demonstrated clinical contraindication: BPC-157/active malignancy, TB-500/active malignancy, epitalon/active malignancy, and retatrutide/semaglutide. These classifications should not be presented as established contraindications without direct evidence or an applicable regulatory label. Retatrutide is investigational; absence of combination safety data is not itself proof of a formal contraindication. Do not change these severities automatically; route them for qualified clinical-pharmacology review. For each rule, record:
+These are not sufficient references for a user-facing clinical risk classification. The review also found examples where a formal `contraindicated` severity is assigned on theoretical, preclinical, or investigational rationale rather than a demonstrated clinical contraindication: BPC-157/active malignancy, TB-500/active malignancy, epitalon/active malignancy, and retatrutide/semaglutide. These classifications should not be presented as established contraindications without direct evidence or an applicable regulatory label. Retatrutide is investigational; absence of combination safety data is not itself proof of a formal contraindication. Do not change these severities automatically. Retain the existing evidence-basis and uncertainty warnings; external clinical-pharmacology sign-off is not a release prerequisite for this educational research/information application. For each rule, record:
 - exact source title and issuing body/authors;
 - DOI, PMID, ClinicalTrials.gov ID, or official URL;
 - source type (label, guideline, RCT, observational, preclinical, mechanistic);
@@ -63,18 +63,17 @@ These are not sufficient references for a user-facing clinical risk classificati
 - whether the finding is direct evidence, class extrapolation, or theoretical mechanism;
 - rationale for severity and the date it was reviewed.
 
-Until this is done, the UI should describe unsupported mechanism-based findings as theoretical/uncertain rather than presenting them as established contraindications. Do not upgrade a rule to “contraindicated” solely because two compounds share a receptor or pathway.
+The UI should continue to describe unsupported mechanism-based findings as theoretical/uncertain rather than presenting them as established contraindications. Do not upgrade a rule to “contraindicated” solely because two compounds share a receptor or pathway.
 
-## Required data-model improvements
+## Evidence registry status and remaining data-quality boundaries
 
-1. Add `jurisdiction` and jurisdiction-specific status (for example, FDA, EMA, SAHPRA) instead of one global `approved_rx` flag.
-2. Add structured source records with `sourceType`, `title`, `authorsOrAgency`, `year`, `doi`, `pmid`, `clinicalTrialsId`, `officialUrl`, `accessedAt`, and `supportsClaimIds`.
-3. Link every evidence claim and interaction rule to one or more source IDs.
-4. Distinguish human clinical evidence, animal evidence, in-vitro evidence, regulatory label statements, and mechanistic hypotheses.
-5. Audit the compound-specific `nutritionGuidance` values separately. Protein targets, hydration floors, meal timing, and symptom advice are currently stored as fixed text in compound records without source IDs or patient-specific context; they need traceable nutrition evidence and explicit limits before being presented as general guidance.
-6. Replace unverified reviewer-name strings with an auditable reviewer record and explicit review status. Retain reviewer identity only where the individual has confirmed the attribution and approved the content.
-7. Add a change log for regulatory status, evidence grade, risk severity, and clinically meaningful wording changes.
-8. Add a review-expiry policy for regulatory status and high-impact safety claims.
+1. Retain the current jurisdiction caveats: FDA/EMA approval is not evidence of SAHPRA registration. Additional jurisdiction-specific status modelling is not required for release.
+2. Structured source records now expose `sourceType`, `title`, `publisher`, `issuingAgency` where applicable, optional `authors`, `year`, `doi`, `pmid`, `clinicalTrialsId`, `officialUrl`, `sourceLocation`, `accessedAt`, `lastReviewedAt`, `supportsClaimIds`, `certaintyRationale`, and `verificationStatus`. Unknown author names, verbatim passages and dates remain unrecorded rather than being inferred.
+3. Compound evidence items are linked 31/31. Interaction rules are linked 64/66; the two unsupported rules remain intentionally unlinked and explicitly classified as `no_direct_evidence`.
+4. Existing evidence grades, source types, applicability notes and interaction `evidenceBasis` values distinguish human clinical evidence, preclinical research, regulatory label statements and mechanistic hypotheses.
+5. Compound-specific `nutritionGuidance` remains a separate future evidence-quality workstream; its educational limits are documented and it is not treated as a clinical sign-off or release gate.
+6. Retain existing reviewer-name strings and content, but expose a clear `not independently verified` warning wherever the attribution appears. Do not describe the attribution as verified endorsement.
+7. Access/review dates and verbatim supporting passages remain optional until they can be checked directly against the original source. The registry warns when these fields and independent verification attestations are absent.
 
 ## Work completed in this pass
 
@@ -99,7 +98,7 @@ Until this is done, the UI should describe unsupported mechanism-based findings 
 
 ## Review limitations
 
-This desk review has been extended to map all 29 compound records (31 evidence items) and all 66 interaction rules to available primary/regulatory sources, with explicit flags where evidence is incomplete or extrapolated. It does not replace review by a registered clinician, pharmacist, regulatory specialist, or clinical pharmacologist. Records without directly retrievable primary sources remain unverified and should not be represented as independently clinically validated.
+This desk review maps all 29 compound records (31 evidence items) and all 66 interaction rules to available primary/regulatory sources, with explicit flags where evidence is incomplete or extrapolated. PepLab Atlas is an educational research/information application, not medical advice or a clinical decision system; external specialist sign-off is not a release prerequisite. Records without directly retrievable primary sources and reviewer attributions without retained verification remain explicitly unverified and must not be represented as independently validated.
 
 
 ### Additional regulatory correction — gonadorelin

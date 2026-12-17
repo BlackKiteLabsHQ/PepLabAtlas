@@ -1,0 +1,103 @@
+PepLab Atlas Source-Available Licence v1.0
+Copyright (c) 2026 BlackKite Labs / the original project author.
+
+This licence applies to the PepLab Atlas source code, documentation and other
+project materials distributed with this notice (the "Work"), unless a file
+contains a separate licence notice.
+
+1. Attribution
+You may use, copy, modify and redistribute the Work under the permissions below,
+provided that you retain this copyright notice and a copy of this licence.
+If you publish the Work, a fork, or a derivative based on it, you must clearly
+acknowledge that it is based on PepLab Atlas and identify BlackKite Labs as the
+original project source. Do not imply that the original author endorses your
+fork, derivative, product or claims.
+
+2. Free personal use
+Personal, non-commercial use is permitted without charge, subject to the
+attribution requirements above.
+
+3. Public forks and modifications
+You may publish, fork, modify and redistribute the Work without charge, subject
+to the attribution requirements above and the restrictions in this licence.
+
+4. Commercial research and testing
+Commercial organisations may use, copy and modify the Work without charge
+solely for internal research, evaluation, development and testing, provided
+that the Work is not used in a production environment, operational service,
+customer-facing deployment, or activity that generates revenue.
+
+5. Production and revenue-generating use
+Production use, commercial deployment, provision of the Work as part of a
+revenue-generating service, or other revenue-generating use is not permitted
+under this licence. Such use requires a separate written commercial agreement
+signed by the rights holder. Paying a royalty does not, by itself, grant
+permission to undertake a use prohibited by this licence.
+
+6. Consequences of unauthorised production or sale
+Production use, commercial deployment, offering the Work for sale, selling the
+Work, or selling a product or service that incorporates, is derived from, or
+materially uses the Work remains prohibited unless the rights holder has first
+signed a separate written commercial agreement. No payment, royalty, or
+accounting under this section grants permission, retrospectively authorises a
+sale, or converts prohibited activity into licensed activity.
+
+If the rights holder discovers sales made in breach of this licence, the
+person or entity responsible must immediately cease and desist from the
+unauthorised activity. This includes stopping further offers, sales,
+distribution and production; removing or disabling unauthorised listings and
+deployments; and taking reasonable steps to withdraw infringing copies from
+distribution, subject to applicable law and any further written directions
+from the rights holder.
+
+For each unit sold in breach of this licence, the person or entity
+responsible for the unauthorised sale is liable to the rights holder for an
+amount equal to ten percent (10%) of the gross sale price actually charged for
+that unit, and the rights holder is entitled to demand and recover that
+amount. The responsible person or entity must provide a complete and
+accurate accounting of the infringing sales, including quantities, dates,
+gross sale prices, sales channels and available supporting records, and pay
+the corresponding amount on written demand within the period stated in that
+demand. This amount is a consequence claimed for unauthorised sales and is
+not a licence fee, royalty for authorised use, permission to continue selling,
+or a settlement of the infringement.
+
+The rights holder reserves all other rights and remedies available under
+applicable law, including seeking urgent interdictory or injunctive relief,
+damages, delivery-up or removal of infringing copies, recovery of profits,
+costs and any other relief a competent court may grant. Any amount recovered
+under this section will be treated as a credit against overlapping monetary
+relief to the extent required to prevent double recovery. This section applies
+only to the extent enforceable under applicable law and does not limit
+mandatory statutory rights or remedies.
+
+7. Commercial licensing by written agreement
+Any permitted production or revenue-generating use must be covered by a
+separate written commercial agreement signed by the rights holder before that
+use begins. Unless that agreement expressly states otherwise, it will require
+a royalty of ten percent (10%) of gross sales revenue directly attributable to
+the specifically licensed commercial product or service. The agreement must
+define the licensed product, revenue attribution, reporting period, reporting
+and payment terms, audit rights, and any minimum fees or exclusions. This
+prospective commercial royalty is separate from, and does not replace, the
+consequences of unauthorised sales described in section 6.
+
+
+8. No additional rights
+No trademark, logo, patent, or other intellectual-property right is granted
+except the limited copyright permissions expressly stated here. All rights not
+expressly granted are reserved.
+
+9. Disclaimer
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE WORK OR ITS USE.
+
+10. Licence classification
+This is a custom source-available licence. It is not an OSI-approved open-source
+licence and does not grant unrestricted commercial use.
+
+For commercial licensing enquiries, contact the project rights holder through
+the BlackKite Labs project repository.

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AlertTriangle, ArrowLeft, Atom, Calculator, Check, Clock, ShieldAlert, Utensils } from 'lucide-react';
 import { getMicronutrientGuide } from '../data/nutritionGuidanceData';
 import { EVIDENCE_SOURCE_BY_ID } from '../data/evidenceSources';
+import { sourceStatusLabel } from '../utils/evidenceProvenance';
 import { BODY_SYSTEM_META } from '../data/peptides';
 import type { PeptideCompound } from '../types/peptide';
 import { PharmacologySection } from './PharmacologySection';
@@ -183,6 +184,9 @@ export const CompoundDossier: React.FC<CompoundDossierProps> = ({
           <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-[#F1F5F9]">
             Graded Evidence &amp; Primary Literature
           </h2>
+          <p className="rounded-lg border border-amber-300/70 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/20 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+            Provenance notice: reviewer attribution is not independently verified. Source records retain their existing citations, but author metadata, exact supporting passages and access/review dates are shown only where recorded; missing details must not be assumed.
+          </p>
           <div className="divide-y divide-slate-200 dark:divide-[#1E293B]">
             {compound.evidenceItems.map((ev) => (
               <div key={ev.id} className="py-4 first:pt-0 last:pb-0 space-y-2">
@@ -208,18 +212,27 @@ export const CompoundDossier: React.FC<CompoundDossierProps> = ({
                       const source = EVIDENCE_SOURCE_BY_ID[sourceId];
                       if (!source) return null;
                       return (
-                        <a
-                          key={source.id}
-                          href={source.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title={source.applicabilityNote}
-                          className="text-cyan-700 dark:text-cyan-400 underline underline-offset-2 hover:text-cyan-900 dark:hover:text-cyan-300"
-                        >
-                          {source.title}
-                        </a>
+                        <span key={source.id} className="inline-flex flex-col gap-0.5">
+                          <a
+                            href={source.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={`${source.applicabilityNote} ${source.certaintyRationale ?? ''}`}
+                            className="text-cyan-700 dark:text-cyan-400 underline underline-offset-2 hover:text-cyan-900 dark:hover:text-cyan-300"
+                          >
+                            {source.title}
+                          </a>
+                          <span className="text-[10px] text-slate-500 dark:text-[#64748B]">
+                            {source.doi ? `DOI: ${source.doi}` : source.pmid ? `PMID: ${source.pmid}` : 'DOI/PMID not recorded'}
+                            {source.sourceLocation?.length ? ` · Location: ${source.sourceLocation.join(', ')}` : ' · Source location not recorded'}
+                            {source.supportsClaimIds?.length ? ` · Claims: ${source.supportsClaimIds.join(', ')}` : ''}
+                          </span>
+                        </span>
                       );
                     })}
+                    <span className="basis-full text-[11px] text-amber-700 dark:text-amber-300">
+                      Source status: {sourceStatusLabel(EVIDENCE_SOURCE_BY_ID[ev.sourceIds[0]]?.verificationStatus)}. Check the original source; this registry does not retain an independent verification attestation.
+                    </span>
                   </div>
                 )}
               </div>

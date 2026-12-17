@@ -1,4 +1,5 @@
 import type { EvidenceSource } from '../types/peptide';
+import { INTERACTION_RULES, PEPTIDE_COMPOUNDS } from './peptides';
 
 /** Stable source records for audited, high-impact interaction claims. */
 export const EVIDENCE_SOURCES: EvidenceSource[] = [
@@ -543,6 +544,87 @@ export const EVIDENCE_SOURCES: EvidenceSource[] = [
     applicabilityNote: 'FDA 2026 PCAC review of Semax free base and Semax acetate found insufficient characterization and safety/efficacy evidence to support placement on the U.S. 503A Bulks List. This is a U.S. compounding assessment, not a determination of marketing authorisation in Russia, the EU, South Africa or other jurisdictions.',
   },
 ];
+
+/**
+ * Complete provenance fields from information already present in the catalogue.
+ * Missing author, access-date and verbatim-passage data remain absent rather than
+ * being guessed. Claim links are generated from the canonical sourceIds fields.
+ */
+const claimIdsBySource = new Map<string, Set<string>>();
+const citationTextBySource = new Map<string, string[]>();
+
+function addSourceClaim(sourceId: string, claimId: string, citation?: string) {
+  const claims = claimIdsBySource.get(sourceId) ?? new Set<string>();
+  claims.add(claimId);
+  claimIdsBySource.set(sourceId, claims);
+  if (citation) {
+    const citations = citationTextBySource.get(sourceId) ?? [];
+    citations.push(citation);
+    citationTextBySource.set(sourceId, citations);
+  }
+}
+
+for (const rule of INTERACTION_RULES) {
+  for (const sourceId of rule.sourceIds ?? []) {
+    addSourceClaim(sourceId, rule.id, rule.citation);
+  }
+}
+
+for (const compound of PEPTIDE_COMPOUNDS) {
+  for (const item of compound.evidenceItems) {
+    for (const sourceId of item.sourceIds ?? []) {
+      addSourceClaim(sourceId, item.id, item.citation);
+    }
+  }
+}
+
+function extractIdentifier(pattern: RegExp, values: string[]): string | undefined {
+  for (const value of values) {
+    const match = value.match(pattern);
+    if (match?.[1]) return match[1].replace(/[).,;]+$/, '');
+  }
+  return undefined;
+}
+
+function certaintyRationale(source: EvidenceSource): string {
+  switch (source.sourceType) {
+    case 'regulatory_label':
+      return 'High authority for the named product, formulation, jurisdiction and labelled sections; it does not establish unlisted combinations or claims about other products.';
+    case 'regulatory_correspondence':
+      return 'Documents a regulator action or label change; it should not be interpreted as standalone clinical efficacy evidence.';
+    case 'regulatory_safety_review':
+      return 'Documents regulatory safety concerns or evidence gaps; it is not by itself proof of a clinical interaction or formal contraindication.';
+    case 'regulatory_guidance':
+      return 'Describes regulator policy or expectations; confirm the jurisdiction and scope before applying it to a product-specific claim.';
+    case 'clinical_trial':
+      return 'Human trial evidence is limited to its enrolled population, intervention, comparator, endpoints, route and follow-up; it does not establish unstudied combinations.';
+    case 'systematic_review':
+      return 'Certainty depends on the included studies, risk of bias, consistency, precision and outcome; consult the review findings and certainty ratings.';
+    case 'clinical_guideline':
+      return 'Recommendations are population- and context-specific; check the guideline methods, publication date and intended setting.';
+    case 'narrative_review':
+      return 'Narrative synthesis may be selective and is not equivalent to a systematic review or primary clinical study.';
+    case 'primary_research':
+      return 'Interpretation depends on the experimental model, population, route and endpoints; preclinical findings do not establish human therapeutic efficacy.';
+  }
+}
+
+for (const source of EVIDENCE_SOURCES) {
+  const linkedCitations = citationTextBySource.get(source.id) ?? [];
+  const identifiers = [source.url, ...linkedCitations];
+  source.doi ??= extractIdentifier(/(10\.\d{4,9}\/[^\s?#]+)/i, identifiers);
+  source.pmid ??= extractIdentifier(/pubmed\.ncbi\.nlm\.nih\.gov\/(\d+)/i, [source.url])
+    ?? extractIdentifier(/PMID:?\s*(\d+)/i, linkedCitations);
+  source.clinicalTrialsId ??= extractIdentifier(/(NCT\d{8})/i, identifiers);
+  if (source.sourceType.startsWith('regulatory_')) {
+    source.issuingAgency ??= source.publisher;
+  }
+  source.sourceLocation ??= source.sections ?? [];
+  source.supportsClaimIds = [...(claimIdsBySource.get(source.id) ?? [])].sort();
+  source.certaintyRationale ??= certaintyRationale(source);
+  source.verificationStatus ??= 'not_independently_verified';
+  source.verificationNote ??= 'The repository does not retain an independent source-verification attestation for this record. The linked source and applicability note are retained; check the original document before relying on a claim.';
+}
 
 export const EVIDENCE_SOURCE_BY_ID = Object.fromEntries(
   EVIDENCE_SOURCES.map((source) => [source.id, source])

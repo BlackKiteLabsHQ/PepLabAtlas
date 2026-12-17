@@ -1,6 +1,6 @@
 # Audit remediation record — December 2026
 
-Branch: `audit/remediation-2026-12`
+Original work branch: `audit/remediation-2026-12`; consolidated into `audit/evidence-registry-license-2026-12`.
 
 This record documents the code changes made in response to the December 2026 static application audit. It describes software behaviour and test coverage; it is not a clinical validation or a claim that any compound combination, preparation, or protocol is safe.
 
@@ -32,8 +32,7 @@ This record documents the code changes made in response to the December 2026 sta
 
 ## Verification performed
 
-- `bun run lint` — TypeScript check passed.
-- `bunx eslint .` — passed.
+- `bun run lint` — TypeScript check and ESLint passed.
 - Focused calculation, synergy, and scheduler tests — 16 passed, 0 failed, including checkpoint move/delete coverage.
 - `bun run test:rules` — Firestore rules suite: 19 passed, 0 failed.
 - `bun run build` — production build passed.

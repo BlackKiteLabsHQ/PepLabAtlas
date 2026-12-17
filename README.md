@@ -7,6 +7,9 @@ An educational pharmacology and supportive nutrition reference application.
 ## Contents
 
 - [Requirements](#requirements)
+- [Project documentation](#project-documentation)
+- [Security automation and maintenance](#security-automation-and-maintenance)
+- [License](#license)
 - [Get the source code](#get-the-source-code)
 - [Install and run locally](#install-and-run-locally)
 - [Create and configure Firebase](#create-and-configure-firebase)
@@ -17,6 +20,23 @@ An educational pharmacology and supportive nutrition reference application.
 - [Account deletion behaviour and verification](#account-deletion-behaviour-and-verification)
 - [Deploy Firestore security rules](#deploy-firestore-security-rules)
 - [Troubleshooting and security notes](#troubleshooting-and-security-notes)
+
+## Project documentation
+
+- [Audit remediation record](docs/audit-remediation-2026-12.md)
+- [Evidence mapping and source traceability](docs/evidence-mapping-2026-12.md)
+- [Structured evidence data model](docs/structured-evidence-model-2026-12.md)
+- [Scientific content scope and review status](docs/scientific-content-review-2026-12.md)
+- [Deployment security policy](docs/deployment-security.md)
+- [Privacy and diagnostics](docs/privacy-diagnostics.md)
+- [Account deletion implementation and limitations](docs/account-deletion.md)
+- [Deployment configuration examples](deployment-examples/README.md)
+
+## Security automation and maintenance
+
+GitHub Actions runs the CI workflow on pushes and pull requests. It type-checks and lints the project, runs unit and Firestore rules tests, and builds the production bundle. CodeQL performs JavaScript/TypeScript security analysis on pushes to the default and audit branches, on pull requests to the default branch, and on its weekly schedule. Dependabot checks Bun dependencies and GitHub Actions monthly; minor and patch updates are grouped to reduce routine update noise.
+
+The project is in maintenance/finalised state after the December 2026 audit. Do not add features or perform routine refactoring. Dependency changes are limited to the scheduled monthly Dependabot process. Make additional changes only to address a major security vulnerability or a material defect that prevents the documented application from operating safely.
 
 ## Requirements
 
@@ -30,7 +50,7 @@ An educational pharmacology and supportive nutrition reference application.
 Clone the repository and enter the project directory:
 
 ```bash
-git clone https://github.com/BlackKiteLabs/PepLabAtlas.git
+git clone https://github.com/BlackKiteLabsHQ/PepLabAtlas.git
 cd PepLabAtlas
 ```
 
@@ -63,7 +83,7 @@ Open the local address printed by Vite (the default is `http://127.0.0.1:3000`).
 Useful project commands:
 
 ```bash
-bun run lint       # TypeScript type-check
+bun run lint       # TypeScript type-check and ESLint
 bun run test:unit  # Calculation, scheduler, interaction, diagnostics and pagination tests
 bun run test:rules # Firestore security-rules tests using the Firestore emulator
 bun run test:all   # Run unit and Firestore rules tests
@@ -306,3 +326,14 @@ Do not deploy rules copied from an old project or replace these rules with permi
 | `docs/deployment-security.md` | Hosting-agnostic security-header policy and verification guidance |
 | `deployment-examples/` | Optional Apache-compatible and Cloudflare Pages configuration examples; not included in the application build |
 | `dist/` | Generated production website; recreated by `bun run build` |
+
+
+## License
+
+PepLab Atlas is distributed under a custom source-available licence. Personal use,
+public forks and modifications, and qualifying commercial research/testing are
+permitted with attribution. Production and sales remain prohibited without a
+separate written commercial agreement. Unauthorised sales trigger a cease-and-
+desist requirement and a claim for 10% of the gross sale price of each
+infringing unit, without granting permission to sell. See [LICENSE](LICENSE)
+for the complete terms. This is not an OSI-approved open-source licence.

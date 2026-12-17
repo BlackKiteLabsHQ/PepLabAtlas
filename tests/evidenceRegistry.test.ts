@@ -27,6 +27,42 @@ describe('structured evidence source registry', () => {
     }
   });
 
+  test('source provenance fields distinguish recorded metadata from unknown metadata', () => {
+    for (const source of EVIDENCE_SOURCES) {
+      expect(source.sourceLocation).toEqual(source.sections ?? []);
+      expect(source.supportsClaimIds).toBeDefined();
+      expect(source.certaintyRationale?.length).toBeGreaterThan(30);
+      expect(source.verificationStatus).toBe('not_independently_verified');
+      expect(source.verificationNote).toContain('does not retain an independent');
+      // Do not manufacture access dates, authors, or verbatim passages.
+      expect(source.accessedAt).toBeUndefined();
+      expect(source.lastReviewedAt).toBeUndefined();
+      expect(source.supportingPassage).toBeUndefined();
+    }
+  });
+
+  test('available DOI, PMID and issuing-agency metadata are extracted without guessing', () => {
+    expect(EVIDENCE_SOURCE_BY_ID['study-pt141-ev-1']?.pmid).toBe('31599840');
+    expect(EVIDENCE_SOURCE_BY_ID['nejm-redefine1-cagrisema-2025']?.doi).toBe('10.1056/NEJMoa2502081');
+    expect(EVIDENCE_SOURCE_BY_ID['fda-zepbound-pi-2026']?.issuingAgency).toBe('U.S. Food and Drug Administration');
+  });
+
+  test('source claim links are generated from canonical compound and interaction sourceIds', () => {
+    const semaglutideSource = EVIDENCE_SOURCE_BY_ID['fda-zepbound-pi-2026'];
+    expect(semaglutideSource?.supportsClaimIds).toContain('rule-tirz-insulin');
+    const compoundSource = EVIDENCE_SOURCE_BY_ID['study-reta-ev-1'];
+    expect(compoundSource?.supportsClaimIds).toContain('reta-ev-1');
+    for (const source of EVIDENCE_SOURCES) {
+      for (const claimId of source.supportsClaimIds ?? []) {
+        const isRule = INTERACTION_RULES.some((rule) => rule.id === claimId && rule.sourceIds?.includes(source.id));
+        const isEvidenceItem = PEPTIDE_COMPOUNDS.some((compound) =>
+          compound.evidenceItems.some((item) => item.id === claimId && item.sourceIds?.includes(source.id))
+        );
+        expect(isRule || isEvidenceItem).toBe(true);
+      }
+    }
+  });
+
   test('all interaction rules declare an explicit evidence basis', () => {
     expect(INTERACTION_RULES).toHaveLength(66);
     for (const rule of INTERACTION_RULES) {
