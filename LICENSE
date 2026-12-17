@@ -1,0 +1,63 @@
+PepLab Atlas Source-Available Licence v1.0
+Copyright (c) 2026 BlackKite Labs / the original project author.
+
+This licence applies to the PepLab Atlas source code, documentation and other
+project materials distributed with this notice (the "Work"), unless a file
+contains a separate licence notice.
+
+1. Attribution
+You may use, copy, modify and redistribute the Work under the permissions below,
+provided that you retain this copyright notice and a copy of this licence.
+If you publish the Work, a fork, or a derivative based on it, you must clearly
+acknowledge that it is based on PepLab Atlas and identify BlackKite Labs as the
+original project source. Do not imply that the original author endorses your
+fork, derivative, product or claims.
+
+2. Free personal use
+Personal, non-commercial use is permitted without charge, subject to the
+attribution requirements above.
+
+3. Public forks and modifications
+You may publish, fork, modify and redistribute the Work without charge, subject
+to the attribution requirements above and the restrictions in this licence.
+
+4. Commercial research and testing
+Commercial organisations may use, copy and modify the Work without charge
+solely for internal research, evaluation, development and testing, provided
+that the Work is not used in a production environment, operational service,
+customer-facing deployment, or activity that generates revenue.
+
+5. Production and revenue-generating use
+Production use, commercial deployment, provision of the Work as part of a
+revenue-generating service, or other revenue-generating use is not permitted
+under this licence. Such use requires a separate written commercial agreement
+signed by the rights holder. Paying a royalty does not, by itself, grant
+permission to undertake a use prohibited by this licence.
+
+6. Royalty under a separate commercial agreement
+Unless the separate written agreement expressly states otherwise, the
+commercial agreement will require a royalty equal to ten percent (10%) of gross
+sales revenue directly attributable to the licensed commercial product or
+service. The agreement must define the licensed product, reporting period,
+revenue attribution, reporting and payment terms, audit rights, and any
+minimum fees or exclusions. This licence alone does not create a right to
+commercially deploy the Work or a standalone obligation to pay royalties.
+
+7. No additional rights
+No trademark, logo, patent, or other intellectual-property right is granted
+except the limited copyright permissions expressly stated here. All rights not
+expressly granted are reserved.
+
+8. Disclaimer
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE WORK OR ITS USE.
+
+9. Licence classification
+This is a custom source-available licence. It is not an OSI-approved open-source
+licence and does not grant unrestricted commercial use.
+
+For commercial licensing enquiries, contact the project rights holder through
+the BlackKite Labs project repository.
