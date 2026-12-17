@@ -6,6 +6,10 @@ An educational pharmacology and supportive nutrition reference application.
 
 > **Support BlackKite Labs:** If you find this project useful, consider [supporting independent development](https://donatr.ee/blackkitelabshq?utm_source=copy&utm_medium=share). Contributions help fund development hardware, AI tools and inference, and project hosting.
 
+**Or scan to donate:**
+
+![Donate to BlackKite Labs](docs/images/donatr-qr.png)
+
 ## Contents
 
 - [Requirements](#requirements)
